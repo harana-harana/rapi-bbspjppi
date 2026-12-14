@@ -205,8 +205,8 @@ body.ro details.card>summary,body.ro [data-act=sradd]{display:none}
 <div id="toast" role="status" aria-live="polite"></div>
 <textarea id="cpbox" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;top:0;width:1px;height:1px"></textarea>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
 <script src="rapi.js"></script>
 <script>
@@ -284,7 +284,7 @@ const KCH = [['rencana','Rencana'],['kirim','Terkirim'],['dibaca','Dibaca'],['ba
 const KLV = {rencana:0,kirim:1,dibaca:2,balas:3,tolak:3,penawaran:4,order:5};
 const TAHAP = ['Penjajakan','Penyusunan draf','Penandatanganan','Berjalan','Berakhir'];
 
-const S = {master: [], byId: {}, R: null, kontak: {}, kontakMeta: null, fu: {}, kampanye: [], penawaran: [], konten: [], kerjasama: [], agenda: [], jadwal: [], petugas: [], pegawai: [], dinas: [], klien: [], terbit: [], sla: [], kons: [], lph: [], pup: [], kontrak: [], bast: [], ctpl: [], umum: {tim: []},
+const S = {master: [], byId: {}, R: null, kontak: {}, kontakMeta: null, fu: {}, kampanye: [], penawaran: [], konten: [], kerjasama: [], agenda: [], jadwal: [], petugas: [], pegawai: [], dinas: [], klien: [], terbit: [], sla: [], kons: [], lph: [], pup: [], kontrak: [], bast: [], ctpl: [], sindi: [], umum: {tim: []},
   rev: {}, kop: null, sel: new Set(), ptab: 'analisa', pentab: 'pipeline', sr: null, T: [], skm: null, skmBase: null, prospek: [], ident: [], iedit: null, base: [], akses: null, uid: null, user: null, names: {}, isOwner: false, canEditArt: false, canWriteData: null, skp: null, skl: '', skpop: null, kq: '', klu: '', kst: '', seg: 'semua', kf: '', q: '', kat: '', src: '', lay: '', lim: 40, detail: null, mtab: 'timeplan', mon: TODAY.slice(0, 7), mpic: '', camp: null, me: ''};
 try { S.refs = JSON.parse(localStorage.getItem('rk-refs') || '[]'); } catch (e) {}
 document.addEventListener('input', (e) => { const el = e.target.closest && e.target.closest('[data-ed]'); if (!el || !S.sr) return; const k = el.dataset.ed, v = el.innerText.replace(/\u00a0/g, ' ').replace(/\n$/, ''); if (k === 'pembuka') { S.sr.pembuka = v; const ta = document.querySelector('[data-sr=pembuka]'); if (ta) ta.value = v; } else if (k.startsWith('kc:')) { const e2 = S.sr.kl[+k.slice(3)]; if (e2) e2.t = v.replace(/\s*\n\s*/g, ' '); const ta = document.querySelector(`[data-kt="${k.slice(3)}"]`); if (ta) ta.value = e2.t; } else { S.sr.ov = S.sr.ov || {}; S.sr.ov[k] = v.replace(/\s*\n\s*/g, ' '); } try { localStorage.setItem('rk-sr', JSON.stringify(S.sr)); } catch (er) {} }, true);
@@ -292,7 +292,7 @@ document.addEventListener('keydown', (e) => { const el = e.target.closest && e.t
 try { S.me = localStorage.getItem('rk-me') || ''; const d = localStorage.getItem('rk-sr'); if (d) S.sr = JSON.parse(d); } catch (e) {}
 
 /* ---------- penyimpanan: database tim bila tersedia, kalau tidak di browser ini ---------- */
-const COLS = {followup: 'fu', kampanye: 'kampanye', penawaran: 'penawaran', konten: 'konten', kerjasama: 'kerjasama', agenda: 'agenda', prospek: 'prospek', instansi: 'ident', jadwal: 'jadwal', petugas: 'petugas', pegawai: 'pegawai', dinas: 'dinas', klien: 'klien', terbit: 'terbit', sla: 'sla', kons: 'kons', lph: 'lph', pup: 'pup', kontrak: 'kontrak', bast: 'bast', ctpl: 'ctpl'};
+const COLS = {followup: 'fu', kampanye: 'kampanye', penawaran: 'penawaran', konten: 'konten', kerjasama: 'kerjasama', agenda: 'agenda', prospek: 'prospek', instansi: 'ident', jadwal: 'jadwal', petugas: 'petugas', pegawai: 'pegawai', dinas: 'dinas', klien: 'klien', terbit: 'terbit', sla: 'sla', kons: 'kons', lph: 'lph', pup: 'pup', kontrak: 'kontrak', bast: 'bast', ctpl: 'ctpl', sindi: 'sindi'};
 function rebuildMaster() { const P = S.prospek.map((p) => [p.id, p.nama, p.kat || 'I', 0, '', '', p.sumber || 'Impor', p.minat || '', 'lead', 1]); const O = {}; (S.ident || []).forEach((o) => O[o.id] = o); S.identBy = O; S.master = S.base.concat(P).map((x) => { const o = O[x[0]]; if (!o) return x; const y = x.slice(); if (o.nama) y[1] = o.nama; if (o.kat) y[2] = o.kat; if (o.minat !== undefined) y[7] = o.minat; return y; }); S.byId = {}; const TX = new Set((S.penawaran || []).filter((p) => p.iid && (p.status === 'spk' || p.status === 'lunas') && String(p.tgl || '').slice(0, 4) === '2026').map((p) => p.iid)); S.master = S.master.map((x) => { if (x[8] === 'internal') return x; const st = (+x[3] > 0 || TX.has(x[0])) ? 'pelanggan' : 'calon'; if (x[8] === st) return x; const y = x.slice(); y[8] = st; return y; }); S.master.forEach((x) => S.byId[x[0]] = x); }
 const store = {
   db: null, mode: 'memuat', canWrite: true,
@@ -802,7 +802,7 @@ function pPendapatan() {
 <div class="kpi"><span class="l">Median per pelanggan</span><span class="v">${rpS(R.pend.median)}</span><span class="s">rata-rata ${rpS(R.pend.rata)}</span></div>
 <div class="kpi"><span class="l">Porsi 10 terbesar</span><span class="v">${Math.round(R.pend.top10share * 100)}%</span><span class="s">dari total pendapatan</span></div></section>`;
   const tabs = `<div class="tabs" role="tablist">${[['analisa','Analisa & rekomendasi'],['ikhtisar','Rincian data']].map(([k, t]) => `<button role="tab" aria-selected="${S.ptab === k}" class="${S.ptab === k ? 'on' : ''}" data-act="ptab" data-k="${k}">${t}</button>`).join('')}</div>`;
-  return tabs + kp + (S.ptab === 'analisa' && S.A ? pAnalisa() : pIkhtisar());
+  return tabs + sindiBar() + kp + (S.ptab === 'analisa' && S.A ? pAnalisa() : pIkhtisar());
 }
 function pIkhtisar() {
   const R = S.R, b = R.bulan, mx = Math.max(...b.map((x) => x.v)), L = R.layanan, lm = Math.max(...L.map((x) => x.v));
@@ -815,10 +815,11 @@ function pIkhtisar() {
 function pAnalisa() {
   const A = S.A, R = S.R, tot = R.pend.total, pct = (v) => Math.round(v / tot * 100) + '%';
   const mn = (b) => BLN[+b.slice(5) - 1];
-  const up = (A.h2_avg - A.h1_avg) / A.h1_avg * 100;
+  const cmI = A.cm != null ? A.cm : +R.periode.sindi_akhir.slice(5, 7) - 1, lfI = A.lastFull != null ? A.lastFull : cmI - 1, CMN = BULAN[cmI], LFN = BULAN[Math.max(0, lfI)], hasH2 = A.h2_avg != null && lfI >= 6;
+  const up = hasH2 && A.h1_avg ? (A.h2_avg - A.h1_avg) / A.h1_avg * 100 : 0, rest = BULAN.slice(cmI, 12);
   const fin = [
-    ['Pendapatan naik di paruh kedua tahun', `Rata-rata Juli–Oktober ${rpS(A.h2_avg)} per bulan, ${Math.round(up)}% lebih tinggi dari Januari–Juni (${rpS(A.h1_avg)}). Puncaknya ${mn(A.max[0])} (${rpS(A.max[1])}), terendah ${mn(A.min[0])} (${rpS(A.min[1])}), bertepatan dengan Ramadan dan Lebaran.`, 'ok'],
-    ['November berjalan di atas rata-rata', `Sampai tanggal ${A.nov_hari}, November sudah ${rpS(A.nov)}. Rata-rata ${A.nov_hari} hari pertama di bulan-bulan sebelumnya ${rpS(A.avg_1_18)}. Kalau November dan Desember setara rata-rata bulanan, pendapatan setahun sekitar ${rpS(A.proj)} (perkiraan kasar).`, 'ok'],
+    hasH2 ? [`Pendapatan ${up >= 0 ? 'naik' : 'turun'} di paruh kedua tahun`, `Rata-rata Juli–${LFN} ${rpS(A.h2_avg)} per bulan, ${Math.abs(Math.round(up))}% ${up >= 0 ? 'lebih tinggi' : 'lebih rendah'} dari Januari–Juni (${rpS(A.h1_avg)}). Puncaknya ${mn(A.max[0])} (${rpS(A.max[1])}), terendah ${mn(A.min[0])} (${rpS(A.min[1])})${/-0[34]$/.test(A.min[0]) ? ', bertepatan dengan Ramadan dan Lebaran' : ''}.`, up >= 0 ? 'ok' : 'warn'] : ['Rata-rata pendapatan per bulan', `Rata-rata bulan penuh ${rpS(A.bulan_avg)}. Puncaknya ${mn(A.max[0])} (${rpS(A.max[1])}), terendah ${mn(A.min[0])} (${rpS(A.min[1])}).`, 'ok'],
+    [`${CMN} berjalan ${A.nov >= A.avg_1_18 ? 'di atas' : 'di bawah'} rata-rata`, `Sampai tanggal ${A.nov_hari}, ${CMN} sudah ${rpS(A.nov)}. Rata-rata ${A.nov_hari} hari pertama di bulan-bulan sebelumnya ${rpS(A.avg_1_18)}. Kalau ${rest.length > 1 ? rest.slice(0, -1).join(', ') + ' dan ' + rest[rest.length - 1] : rest[0]} setara rata-rata bulanan, pendapatan setahun sekitar ${rpS(A.proj)} (perkiraan kasar).`, A.nov >= A.avg_1_18 ? 'ok' : 'warn'],
     ['Pendapatan sangat bergantung pada sedikit pelanggan', `Hanya ${A.n50} pelanggan menyumbang separuh pendapatan, dan ${A.n80} pelanggan menyumbang 80%. ${esc(A.top1[0])} sendiri ${pct(A.top1[1])}; seluruh entitas Pertamina ${rpS(A.pertamina)} (${pct(A.pertamina)}). Kalau satu kontrak besar lepas, target bisa langsung terganggu.`, 'bad'],
     ['Banyak pelanggan hanya datang sekali', `${A.freq[0].n} dari ${A.ncust} pelanggan (${Math.round(A.freq[0].n / A.ncust * 100)}%) membayar di satu bulan saja. ${fmt.format(A.hilang)} pelanggan terakhir membayar di semester I (nilai ${rpS(A.hilang_v)}) dan belum kembali sejak Juli, sementara ada ${fmt.format(A.baru_h2)} pelanggan baru sejak Juli.`, 'warn'],
     ['Pelanggan yang memakai lebih dari satu layanan bernilai lebih besar', `Rata-rata pelanggan satu layanan ${rpS(A.avg_single)}, pelanggan multi-layanan ${rpS(A.avg_multi)} (${Math.round((A.avg_multi / A.avg_single - 1) * 100)}% lebih besar). Ada ${A.single[0].n} pelanggan yang hanya memakai ${esc(A.single[0].l.toLowerCase())}.`, 'ok'],
@@ -834,9 +835,9 @@ function pAnalisa() {
     ['Antisipasi bulan sepi', `${mn(A.min[0])} adalah bulan terendah. Siapkan promo atau jadwal pengujian rutin yang ditagih sebelum Ramadan, dan dorong kontrak tahunan supaya pendapatan lebih rata.`, ''],
     ['Garap layanan yang turun di paruh kedua', A.lay_trend.filter((x) => x.chg !== null && x.chg < -20).map((x) => `${x.l} (${Math.round(x.chg)}%)`).join(', ') + '. Cek apakah karena musim (misalnya jadwal uji profisiensi) atau memang perlu promosi.', '']
   ];
-  return `<div class="card" style="border-left:5px solid var(--org)"><h2>Ringkasan analisa</h2><p class="lead">Dari export SINDI 2026 (2 Januari – ${dd(R.periode.sindi_akhir)}). Bulan November belum penuh, jadi perbandingan memakai Januari–Oktober.</p>
+  return `<div class="card" style="border-left:5px solid var(--org)"><h2>Ringkasan analisa</h2><p class="lead">Dari data SINDI ${R.periode.sindi_akhir.slice(0, 4)} (${dd(R.periode.sindi_awal)} – ${dd(R.periode.sindi_akhir)}). Bulan ${CMN} belum penuh, jadi perbandingan memakai Januari–${LFN}.</p>
 ${fin.map(([t, d, c], i) => `<div class="att" style="cursor:default"><span class="dot" style="background:var(--${c === 'ok' ? 'ok' : c === 'bad' ? 'bad' : 'warn'})"></span><div><b>${i + 1}. ${t}</b><span style="font-size:13.5px;color:var(--ink);opacity:.85">${d}</span></div></div>`).join('')}</div>
-<div class="g2"><div class="card"><h2>Tren per layanan</h2><p class="lead">Rata-rata per bulan: Januari–Juni (abu-abu) dibanding Juli–Oktober (hijau).</p>
+<div class="g2"><div class="card"><h2>Tren per layanan</h2><p class="lead">Rata-rata per bulan: Januari–Juni (abu-abu) dibanding Juli–${LFN} (hijau).</p>
 ${A.lay_trend.map((x) => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13.5px"><span>${esc(x.l)}</span><b style="color:${x.chg === null ? 'var(--mute)' : x.chg >= 0 ? 'var(--ok)' : 'var(--bad)'};white-space:nowrap">${x.chg === null ? 'baru' : (x.chg >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(x.chg)) + '%'}</b></div>
 <div class="bar" style="margin-top:4px;height:7px"><i style="width:${x.h1 / mxL * 100}%;background:var(--line)"></i></div><div class="bar" style="margin-top:3px;height:7px"><i style="width:${x.h2 / mxL * 100}%"></i></div><div class="note" style="margin:2px 0 0">${rpS(x.h1)} → ${rpS(x.h2)} per bulan</div></div>`).join('')}
 <p class="note">Kalibrasi termasuk audit CEMS dan AiMS (dibukukan sebagai kalibrasi lingkungan).</p></div>
@@ -2721,7 +2722,7 @@ function ctCustomB64(key) { const m = (S.ctpl || []).find((x) => x.id === key); 
 async function ctFiles(key) {
   const cus = ctCustomB64(key), sig = cus ? 'c' + cus.length : 'd';
   if (CTC[key] && CTC[key].sig === sig) return CTC[key];
-  const buf = b64u8(cus || (await (await fetch('tpl/' + key + '.json')).json()).d);
+  const buf = b64u8(cus || (await (await fetch(key + '.json')).json()).d);
   const files = await unzipB(buf), ph = new Set(), td = new TextDecoder();
   files.forEach(([n, d]) => { if (/^word\/(document|header\d*|footer\d*)\.xml$/.test(n)) (td.decode(d).replace(/<[^>]+>/g, '').match(/\{\{\w+\}\}/g) || []).forEach((x) => ph.add(x.slice(2, -2))); });
   return (CTC[key] = {sig, files, ph});
@@ -2890,7 +2891,7 @@ ${(ps.pasal || []).map((x, i) => `<div style="border:1px solid var(--line);borde
 }
 let CPAS = null;
 async function ctLoadSet(k) {
-  if (!CPAS) { try { CPAS = await (await fetch('tpl/pasal.json')).json(); } catch (e) { CPAS = {}; } }
+  if (!CPAS) { try { CPAS = await (await fetch('pasal.json')).json(); } catch (e) { CPAS = {}; } }
   const s = CPAS[k.set];
   k.pasal = s ? {pembuka: '', rec: s.rec.slice(), pasal: s.pasal.map((x) => ({j: x.j, isi: x.isi.join('\n')})), penutup: s.penutup.join('\n')} : {pembuka: '', rec: [], pasal: [{j: 'Ruang Lingkup', isi: ''}, {j: 'Jangka Waktu', isi: 'Perjanjian ini berlaku untuk jangka waktu {{JANGKA_WAKTU}} terhitung sejak tanggal ditandatangani oleh PARA PIHAK.'}, {j: 'Biaya dan Pembayaran', isi: 'Biaya pelaksanaan PEKERJAAN adalah sebesar Rp {{NILAI}},- ({{NILAI_HURUF}}).'}], penutup: ''};
 }
@@ -3011,7 +3012,125 @@ document.addEventListener('click', async (e) => {
   if (a === 'bsdrive') { const x = S.bast.find((y) => y.id === id); if (!x) return; toast('Menyimpan Word BAST ke Drive…'); const y = JSON.parse(JSON.stringify(x)); try { y.drive = Object.assign({}, y.drive, {word: await ctSaveWordDrive(y), err: ''}); toast('Word BAST tersimpan di Drive'); } catch (er) { y.drive = Object.assign({}, y.drive, {err: 'Gagal menyimpan ke Drive: ' + (er.message || 'error')}); toast('Gagal menyimpan ke Drive'); } await bsPut(y); render(); return; }
 });
 
-window.__ct = {ctNew, ctBuild, ctLoadSet, bsNew, ctWordName, driveSave, pens: () => S.penawaran};
+window.__ct = {ctNew, ctBuild, ctLoadSet, bsNew, ctWordName, driveSave, pens: () => S.penawaran, ra: () => ({R: S.R, A: S.A, nm: S.master.length, paid: S.master.filter((m) => +m[3] > 0).length})};
+/* ================= PENERIMAAN SINDI: tarik gsheet berjalan & hitung ulang ================= */
+const SINDI_URL0 = 'https://docs.google.com/spreadsheets/d/1fIqvo_Eagmd1ZWz64HdDVp_r7EyjCVM1pyiwBKMfGM8/edit';
+const sindiUrl = () => (S.umum || {}).sindiUrl || SINDI_URL0;
+const SALIAS0 = {'perusahaan umum daerah perumda air minum tirta moedal kota semarang amdk': 'PLG-0077', 'sariguna primatirta plant sigi': 'PLG-0032', 'sariguna primatirta plant bali': 'PLG-0040', 'cirebon energi prasarana': 'PLG-0005', 'perumda perusahaan umum daerah perumda air minum tirta moedal kota semarang': 'PLG-0077', 'dlh kabupaten semarang': 'PLG-0282', 'perum perusahaan umum daerah air minum tirta mulia kabupaten pemalang': 'PLG-0133'};
+const snrm = (s) => String(s || '').toLowerCase().replace(/â€“|–|—/g, ' ').replace(/\b(pt|cv|tbk|persero|ud|pd|koperasi)\b\.?/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+const snum = (x) => { if (typeof x === 'number') return x; let s = String(x || '').trim(); s = s.replace(/[,.]\d{1,2}$/, ''); return +s.replace(/[^\d-]/g, '') || 0; };
+function sindiRows(A) {
+  const hi = A.findIndex((r) => r.some((c) => /^tanggal([ _]bayar)?$/i.test(String(c).trim())) && r.some((c) => /nama_perusahaan|nama perusahaan/i.test(String(c))) && r.some((c) => /^jumlah$/i.test(String(c).trim())));
+  if (hi < 0) return null;
+  const H = A[hi].map((c) => String(c).trim().toLowerCase()), ix = (re) => H.findIndex((h) => re.test(h));
+  const I = {t: ix(/^tanggal[ _]bayar$/) >= 0 ? ix(/^tanggal[ _]bayar$/) : ix(/^tanggal$/), n: ix(/nama_perusahaan|nama perusahaan/), k: ix(/nomor_kuitansi|kuitansi/), l: ix(/^layanan$/), s: ix(/sub_layanan|sub layanan/), v: ix(/^jumlah$/)};
+  const out = [];
+  for (const r of A.slice(hi + 1)) {
+    if (String(r[0] || '').startsWith('##')) break;
+    const t = isoDate(r[I.t]); if (!t || !String(r[I.n] || '').trim()) continue;
+    out.push({t, n: String(r[I.n]).trim(), k: String(r[I.k] ?? '').trim(), l: String(r[I.l] || 'Lainnya').trim() || 'Lainnya', s: String(r[I.s] || '').trim(), v: snum(r[I.v])});
+  }
+  return out;
+}
+function sindiCompute(rows0, base) {
+  const yr = rows0.reduce((a, x) => x.t > a ? x.t : a, '').slice(0, 4), X = rows0.filter((x) => x.t.startsWith(yr)).sort((a, b) => a.t.localeCompare(b.t));
+  const byN = {}; base.forEach((m) => { const k = snrm(m[1]); if (!(k in byN)) byN[k] = m[0]; });
+  const AL = Object.assign({}, SALIAS0, (S.umum || {}).sindiAlias || {}), keys = Object.keys(byN);
+  const baru = {}; let nid = Math.max(0, ...base.map((m) => +String(m[0]).replace(/\D/g, '') || 0));
+  const idOf = (nm) => { const k = snrm(nm); if (byN[k]) return byN[k]; if (AL[k]) return AL[k]; if (k.length >= 12) { const c = keys.filter((x) => x.length >= 12 && (x.startsWith(k) || k.startsWith(x))); if (c.length === 1) return (byN[k] = byN[c[0]]); } const id = 'PLG-' + String(++nid).padStart(4, '0'); byN[k] = id; keys.push(k); baru[id] = [id, nm, /dinas|dlh|pemerintah|pemkab|pemkot|kabupaten|kota|provinsi|universitas|politeknik|sekolah|balai|kementerian|badan|rsud|perumda|pdam|uptd/i.test(nm) ? 'P' : 'I', 0, '', '', 'SINDI', '', 'lengkapi', 0]; return id; };
+  X.forEach((x) => x.id = idOf(x.n));
+  const sum = (L) => L.reduce((a, x) => a + x.v, 0), uniq = (L, f) => new Set(L.map(f)).size;
+  const last = X.length ? X[X.length - 1].t : TODAY, cm = +last.slice(5, 7) - 1, months = [...new Set(X.map((x) => x.t.slice(0, 7)))].sort();
+  const C = {}; X.forEach((x) => { const c = C[x.id] = C[x.id] || {v: 0, L: {}, last: '', mon: new Set(), first: x.t}; c.v += x.v; c.L[x.l] = (c.L[x.l] || 0) + x.v; if (x.t > c.last) c.last = x.t; c.mon.add(x.t.slice(0, 7)); });
+  const top1 = (o) => Object.keys(o).sort().join(', ');
+  const ids = Object.keys(C), vals = ids.map((i) => C[i].v).sort((a, b) => b - a), tot = sum(X);
+  const med = vals.length ? (vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2) : 0;
+  const nameOf = (id) => (baru[id] || base.find((m) => m[0] === id) || [id, id])[1], katOf = (id) => (baru[id] || base.find((m) => m[0] === id) || [0, 0, 'I'])[2];
+  const R = {periode: {sindi_awal: X.length ? X[0].t : '', sindi_akhir: last}};
+  R.pend = {total: tot, transaksi: uniq(X, (x) => x.k), baris: X.length, pelanggan: ids.length, top10share: tot ? vals.slice(0, 10).reduce((a, v) => a + v, 0) / tot : 0, multi: ids.filter((i) => Object.keys(C[i].L).length > 1).length, median: med, rata: ids.length ? tot / ids.length : 0};
+  R.bulan = months.map((b) => { const L = X.filter((x) => x.t.startsWith(b)); return {b, v: sum(L), n: uniq(L, (x) => x.id)}; });
+  const lays = [...new Set(X.map((x) => x.l))];
+  R.layanan = lays.map((l) => { const L = X.filter((x) => x.l === l); return {l, v: sum(L), n: uniq(L, (x) => x.id), k: uniq(L, (x) => x.k)}; }).sort((a, b) => b.v - a.v);
+  R.layanan_bulan = {}; lays.sort().forEach((l) => R.layanan_bulan[l] = months.map((b) => sum(X.filter((x) => x.l === l && x.t.startsWith(b)))));
+  R.top = ids.sort((a, b) => C[b].v - C[a].v).slice(0, 15).map((id) => ({id, nama: nameOf(id), v: C[id].v, lay: top1(C[id].L)}));
+  const inM = (a, b) => uniq(X.filter((x) => { const m = +x.t.slice(5, 7); return m >= a && m <= b; }), (x) => x.id);
+  R.pop = {tw1: inM(1, 3), tw2: inM(4, 6), tw3: inM(7, 9), tw4: inM(10, 12), s1: inM(1, 6), s2: inM(7, 12), th: ids.length, all: ids.length};
+  /* analisa */
+  const full = months.filter((b) => b < last.slice(0, 7)), mv = (b) => sum(X.filter((x) => x.t.startsWith(b))), F = full.map((b) => [b, mv(b)]);
+  const H1 = F.filter(([b]) => +b.slice(5) <= 6), H2 = F.filter(([b]) => +b.slice(5) >= 7), avg = (L) => L.length ? L.reduce((a, x) => a + x[1], 0) / L.length : 0;
+  const day = +last.slice(8, 10), cur = mv(last.slice(0, 7)), first = full.map((b) => sum(X.filter((x) => x.t.startsWith(b) && +x.t.slice(8, 10) <= day)));
+  let acc = 0, n50 = 0, n80 = 0; vals.forEach((v, i) => { acc += v; if (!n50 && acc >= tot * 0.5) n50 = i + 1; if (!n80 && acc >= tot * 0.8) n80 = i + 1; });
+  const fb = [['1 bulan', 1, 1], ['2–3 bulan', 2, 3], ['4–6 bulan', 4, 6], ['7 bulan atau lebih', 7, 99]], tb = [['< Rp1 jt', -1, 1e6], ['Rp1–5 jt', 1e6, 5e6], ['Rp5–25 jt', 5e6, 25e6], ['Rp25–100 jt', 25e6, 1e8], ['> Rp100 jt', 1e8, 1e18]];
+  const single = ids.filter((i) => Object.keys(C[i].L).length === 1), multi = ids.filter((i) => Object.keys(C[i].L).length > 1), sv = sum(single.map((i) => ({v: C[i].v}))), mvv = sum(multi.map((i) => ({v: C[i].v})));
+  const sc = {}; single.forEach((i) => { const l = Object.keys(C[i].L)[0]; sc[l] = (sc[l] || 0) + 1; });
+  const subs = [...new Set(X.map((x) => x.s).filter(Boolean))].map((s) => { const L = X.filter((x) => x.s === s); return {s, v: sum(L), n: uniq(L, (x) => x.id)}; }).sort((a, b) => b.v - a.v).slice(0, 10);
+  const hil = ids.filter((i) => +C[i].last.slice(5, 7) <= 6 && cm >= 6);
+  const A = {bulan_avg: avg(F), h1_avg: avg(H1), h2_avg: H2.length ? avg(H2) : null, max: F.length ? F.reduce((a, x) => x[1] > a[1] ? x : a) : [last.slice(0, 7), cur], min: F.length ? F.reduce((a, x) => x[1] < a[1] ? x : a) : [last.slice(0, 7), cur], nov: cur, nov_hari: day, avg_1_18: first.length ? first.reduce((a, v) => a + v, 0) / first.length : 0, proj: tot - cur + avg(F) * (12 - full.length), n50, n80, ncust: ids.length, cm, lastFull: full.length ? +full[full.length - 1].slice(5) - 1 : -1,
+    top1: R.top[0] ? [R.top[0].nama, R.top[0].v, tot ? R.top[0].v / tot : 0] : ['-', 0, 0], pertamina: sum(ids.filter((i) => /pertamina/i.test(nameOf(i))).map((i) => ({v: C[i].v}))),
+    lay_trend: R.layanan.slice().sort((a, b) => b.n - a.n).map(({l}) => { const s = (L) => L.reduce((a, [b]) => a + sum(X.filter((x) => x.l === l && x.t.startsWith(b))), 0), h1 = H1.length ? s(H1) / H1.length : 0, h2 = H2.length ? s(H2) / H2.length : 0, FX = X.filter((x) => x.l === l && full.includes(x.t.slice(0, 7))); return {l, h1, h2, chg: H2.length && h1 ? (h2 - h1) / h1 * 100 : null, avgcust: FX.length ? sum(FX) / uniq(FX, (x) => x.id) : 0}; }),
+    freq: fb.map(([g, a, b]) => { const L = ids.filter((i) => C[i].mon.size >= a && C[i].mon.size <= b); return {g, n: L.length, v: L.reduce((s, i) => s + C[i].v, 0)}; }),
+    tiket: tb.map(([g, a, b]) => { const L = ids.filter((i) => C[i].v > a && C[i].v <= b); return {g, n: L.length, v: L.reduce((s, i) => s + C[i].v, 0)}; }),
+    kat: [['Industri/swasta', (k) => k !== 'P'], ['Pemerintah/pendidikan', (k) => k === 'P']].map(([k, f]) => { const L = ids.filter((i) => f(katOf(i))); return {k, n: L.length, v: L.reduce((s, i) => s + C[i].v, 0)}; }),
+    single: Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([l, n]) => ({l, n})), multi_v: mvv, single_v: sv, avg_single: single.length ? sv / single.length : 0, avg_multi: multi.length ? mvv / multi.length : 0, sub: subs,
+    baru_h2: ids.filter((i) => +C[i].first.slice(5, 7) >= 7).length, hilang: hil.length, hilang_v: hil.reduce((s, i) => s + C[i].v, 0)};
+  const cust = {}; ids.forEach((i) => cust[i] = [Math.round(C[i].v), top1(C[i].L), C[i].last]);
+  return {R, A, cust, baru: Object.values(baru).filter((b) => cust[b[0]]), meta: {at: new Date().toISOString(), akhir: last, baris: X.length, total: tot, src: ''}};
+}
+function sindiApply() {
+  const d = (S.sindi || []).find((x) => x.id === 'hasil');
+  if (!S.sindiOrig) { if (!S.R || !S.base) return; S.sindiOrig = {R: S.R, A: S.A, base: S.base}; }
+  const sig = d ? d.meta && d.meta.at : '';
+  if (S.sindiSig === sig) return; S.sindiSig = sig;
+  const O = S.sindiOrig;
+  if (!d) { S.R = O.R; S.A = O.A; S.base = O.base; rebuildMaster(); return; }
+  S.R = Object.assign({}, O.R, d.R); S.A = Object.assign({}, O.A, d.A);
+  const c = d.cust || {};
+  S.base = O.base.map((m) => { const x = c[m[0]]; if (!x && !+m[3]) return m; const y = m.slice(); if (x) { y[3] = x[0]; y[4] = x[1]; y[5] = x[2]; } else { y[3] = 0; } return y; }).concat((d.baru || []).filter((b) => !O.base.some((m) => m[0] === b[0])).map((b) => { const y = b.slice(); const x = c[b[0]] || []; y[3] = x[0] || 0; y[4] = x[1] || ''; y[5] = x[2] || ''; return y; }));
+  rebuildMaster();
+}
+async function sindiSave(res, src) {
+  res.meta.src = src;
+  const o = {R: res.R, A: res.A, cust: res.cust, baru: res.baru, meta: res.meta};
+  if (canWrite() && store.mode !== 'memuat') await store.put('sindi', 'hasil', o);
+  else { S.sindi = [Object.assign({id: 'hasil'}, o)]; }
+  sindiApply(); render();
+}
+function sindiSame(res) { const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d ? d.meta : {akhir: S.R.periode.sindi_akhir, baris: S.R.pend.baris, total: S.R.pend.total}; return m && m.akhir === res.meta.akhir && m.baris === res.meta.baris && Math.round(m.total) === Math.round(res.meta.total); }
+async function sindiPull(quiet) {
+  const url = sindiUrl(); if (!url) { if (!quiet) { S.sindiForm = true; render(); toast('Tempel dulu tautan gsheet penerimaan SINDI'); } return; }
+  S.sindiBusy = true; if (!quiet) render();
+  try {
+    const rows = sindiRows(await sheetRows(url)); if (!rows || !rows.length) throw new Error('Kolom tanggal, nama_perusahaan dan jumlah tidak ditemukan');
+    const res = sindiCompute(rows, S.sindiOrig ? S.sindiOrig.base : S.base); S.sindiAt = new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'}); S.sindiErr = '';
+    if (sindiSame(res)) { if (!quiet) toast('Data SINDI sudah terbaru (sampai ' + dd(res.meta.akhir) + ')'); }
+    else { await sindiSave(res, 'gsheet'); if (!quiet) toast('Pendapatan diperbarui sampai ' + dd(res.meta.akhir) + ': ' + rpS(res.meta.total)); }
+  } catch (e) { S.sindiErr = window.RAPI ? 'Gagal membaca gsheet SINDI. Pastikan akun pemasang Apps Script bisa membukanya. (' + (e.message || '') + ')' : 'Gagal membaca gsheet SINDI. Pastikan gsheet dibagikan "Siapa saja yang memiliki link: Pelihat". (' + (e.message || '') + ')'; if (!quiet) toast('Gagal menarik data SINDI'); }
+  S.sindiBusy = false; render();
+}
+async function sindiFile(f) {
+  if (!(await xlReady()) && !/\.csv$/i.test(f.name)) { toast('Pembaca Excel belum termuat, coba lagi'); return; }
+  try {
+    let A; if (/\.csv$/i.test(f.name) || !/\.xlsx?$/i.test(f.name)) A = csvParse(await f.text()); else { const wb = XLSX.read(await f.arrayBuffer(), {type: 'array', cellDates: false}); const sh = wb.SheetNames.find((n) => /penerimaan/i.test(n)) || wb.SheetNames[0]; A = XLSX.utils.sheet_to_json(wb.Sheets[sh], {header: 1, defval: '', raw: false}); }
+    const rows = sindiRows(A); if (!rows || !rows.length) { toast('Kolom tanggal, nama_perusahaan dan jumlah tidak ditemukan'); return; }
+    const res = sindiCompute(rows, S.sindiOrig ? S.sindiOrig.base : S.base); await sindiSave(res, 'file ' + f.name); toast('Pendapatan diperbarui sampai ' + dd(res.meta.akhir) + ': ' + rpS(res.meta.total));
+  } catch (e) { console.error(e); toast('File tidak bisa dibaca: ' + e.message); }
+}
+function sindiBar() {
+  const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d && d.meta, u = sindiUrl();
+  return `<div class="card" style="padding:10px 14px"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><span class="note" style="flex:1 1 260px;margin:0">Sumber: ${u ? 'gsheet penerimaan SINDI (berjalan)' : 'export SINDI'} · data sampai <b>${dd(S.R.periode.sindi_akhir)}</b>${m ? ' · diperbarui ' + dd(m.at.slice(0, 10)) : ''}${S.sindiAt ? ' · dicek ' + S.sindiAt : ''}${S.sindiErr ? `<br><span style="color:var(--bad)">${esc(S.sindiErr)}</span>` : ''}</span>
+<button class="btn sm pri" data-act="sindipull"${S.sindiBusy ? ' disabled' : ''}>${S.sindiBusy ? 'Menarik…' : '🔄 Perbarui dari gsheet'}</button>${canWrite() ? `<button class="btn sm" data-act="sindiform">⚙ Tautan</button><label class="btn sm" style="cursor:pointer">⬆ Impor file export<input type="file" accept=".xlsx,.xls,.csv" data-sindifile="1" hidden></label>` : ''}</div>
+${S.sindiForm ? `<div class="row" style="margin-top:8px;align-items:flex-end"><label style="flex:1 1 320px">Tautan gsheet penerimaan SINDI (berjalan; dipakai sheet pertama, kolom tanggal_bayar)<input id="sindiurl" value="${esc(u)}" placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn sm pri" data-act="sindisave">Simpan & tarik</button></div><p class="note" style="margin:4px 0 0">Data diperbarui otomatis tiap 30 menit selama aplikasi terbuka. Pendapatan, tren bulanan, layanan, pelanggan terbesar, analisa, dan status bayar di daftar pelanggan ikut dihitung ulang.</p>` : ''}</div>`;
+}
+document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act^="sindi"]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'sindipull') { S.sindiLast = Date.now(); sindiPull(false); }
+  if (a === 'sindiform') { S.sindiForm = !S.sindiForm; render(); }
+  if (a === 'sindisave') { if (!canWrite()) return; const v = val('sindiurl').trim(); if (/\/forms\//.test(v)) { toast('Itu tautan formulir, bukan gsheet'); return; } await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {sindiUrl: v})); S.sindiForm = false; sindiPull(false); }
+});
+document.addEventListener('change', (e) => { if (e.target && e.target.dataset && e.target.dataset.sindifile) { const f = e.target.files[0]; if (f && canWrite()) sindiFile(f); } });
+function sindiAuto() { if (!sindiUrl() || (S.sindiLast && Date.now() - S.sindiLast < 1800000)) return; S.sindiLast = Date.now(); sindiPull(true); }
+setInterval(() => { if (document.visibilityState === 'visible' && store.mode === 'tim') sindiAuto(); }, 60000);
+setTimeout(() => { try { if (store.mode === 'tim' && canWrite()) sindiAuto(); } catch (e) {} }, 12000);
+
 function pUnit(u) {
   if (S.ju !== u) { S.jdMap = S.jdMap || {}; if (S.ju) S.jdMap[S.ju] = S.jd; S.jd = S.jdMap[u] || null; if (S.jd && !jInU(S.jd, u)) S.jd = null; S.ju = u; S.jf = ''; S.jho = null; S.jpn = null; S.jtolak = null; }
   if (S.jd && !jInU(S.jd, u)) S.jd = null;
@@ -3904,6 +4023,7 @@ const PAGES = {pegawai: pPegawai, dinasumum: pDinasUmum, dashboard: pDashboard, 
 let lastAlerts = [];
 function render() {
   if (!S.R) return;
+  try { sindiApply(); } catch (e) { console.error(e); }
   const v = cur();
   const ae = document.activeElement, aid = ae && ae.id, sel = aid && ae.selectionStart;
   lastAlerts = alerts();

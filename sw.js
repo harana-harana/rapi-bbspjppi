@@ -1,7 +1,7 @@
 /* RAPI · cache agar aplikasi cepat dibuka dan tetap tampil saat sinyal lemah */
-const V = 'rapi-v1';
+const V = 'rapi-v2';
 const PRIV = /(?:^|\/)(?:data\/[\w-]+|[\w-]+_seed)\.json/;
-const SHELL = ['./', 'index.html', 'rapi.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const SHELL = ['./', 'index.html', 'rapi.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
@@ -13,5 +13,5 @@ self.addEventListener('fetch', (e) => {
   }
   if (u.origin !== location.origin || PRIV.test(u.pathname)) return;
   /* jaringan dulu (agar pembaruan langsung terpakai), cache bila luring */
-  e.respondWith(fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then((hit) => hit || caches.match('index.html'))));
+  e.respondWith(fetch(r, {cache: 'no-cache'}).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then((hit) => hit || caches.match('index.html'))));
 });
