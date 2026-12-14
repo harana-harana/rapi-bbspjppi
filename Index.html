@@ -3014,14 +3014,16 @@ document.addEventListener('click', async (e) => {
 
 window.__ct = {ctNew, ctBuild, ctLoadSet, bsNew, ctWordName, driveSave, pens: () => S.penawaran, ra: () => ({R: S.R, A: S.A, nm: S.master.length, paid: S.master.filter((m) => +m[3] > 0).length})};
 /* ================= PENERIMAAN SINDI: tarik gsheet berjalan & hitung ulang ================= */
-const SALIAS0 = {'perusahaan umum daerah perumda air minum tirta moedal kota semarang amdk': 'PLG-0077', 'sariguna primatirta plant sigi': 'PLG-0032', 'sariguna primatirta plant bali': 'PLG-0040', 'cirebon energi prasarana': 'PLG-0005'};
+const SINDI_URL0 = 'https://docs.google.com/spreadsheets/d/1fIqvo_Eagmd1ZWz64HdDVp_r7EyjCVM1pyiwBKMfGM8/edit';
+const sindiUrl = () => (S.umum || {}).sindiUrl || SINDI_URL0;
+const SALIAS0 = {'perusahaan umum daerah perumda air minum tirta moedal kota semarang amdk': 'PLG-0077', 'sariguna primatirta plant sigi': 'PLG-0032', 'sariguna primatirta plant bali': 'PLG-0040', 'cirebon energi prasarana': 'PLG-0005', 'perumda perusahaan umum daerah perumda air minum tirta moedal kota semarang': 'PLG-0077', 'dlh kabupaten semarang': 'PLG-0282', 'perum perusahaan umum daerah air minum tirta mulia kabupaten pemalang': 'PLG-0133'};
 const snrm = (s) => String(s || '').toLowerCase().replace(/â€“|–|—/g, ' ').replace(/\b(pt|cv|tbk|persero|ud|pd|koperasi)\b\.?/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 const snum = (x) => { if (typeof x === 'number') return x; let s = String(x || '').trim(); s = s.replace(/[,.]\d{1,2}$/, ''); return +s.replace(/[^\d-]/g, '') || 0; };
 function sindiRows(A) {
-  const hi = A.findIndex((r) => r.some((c) => /^tanggal$/i.test(String(c).trim())) && r.some((c) => /nama_perusahaan|nama perusahaan/i.test(String(c))) && r.some((c) => /^jumlah$/i.test(String(c).trim())));
+  const hi = A.findIndex((r) => r.some((c) => /^tanggal([ _]bayar)?$/i.test(String(c).trim())) && r.some((c) => /nama_perusahaan|nama perusahaan/i.test(String(c))) && r.some((c) => /^jumlah$/i.test(String(c).trim())));
   if (hi < 0) return null;
   const H = A[hi].map((c) => String(c).trim().toLowerCase()), ix = (re) => H.findIndex((h) => re.test(h));
-  const I = {t: ix(/^tanggal$/), n: ix(/nama_perusahaan|nama perusahaan/), k: ix(/nomor_kuitansi|kuitansi/), l: ix(/^layanan$/), s: ix(/sub_layanan|sub layanan/), v: ix(/^jumlah$/)};
+  const I = {t: ix(/^tanggal[ _]bayar$/) >= 0 ? ix(/^tanggal[ _]bayar$/) : ix(/^tanggal$/), n: ix(/nama_perusahaan|nama perusahaan/), k: ix(/nomor_kuitansi|kuitansi/), l: ix(/^layanan$/), s: ix(/sub_layanan|sub layanan/), v: ix(/^jumlah$/)};
   const out = [];
   for (const r of A.slice(hi + 1)) {
     if (String(r[0] || '').startsWith('##')) break;
@@ -3095,7 +3097,7 @@ async function sindiSave(res, src) {
 }
 function sindiSame(res) { const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d ? d.meta : {akhir: S.R.periode.sindi_akhir, baris: S.R.pend.baris, total: S.R.pend.total}; return m && m.akhir === res.meta.akhir && m.baris === res.meta.baris && Math.round(m.total) === Math.round(res.meta.total); }
 async function sindiPull(quiet) {
-  const url = (S.umum || {}).sindiUrl; if (!url) { if (!quiet) { S.sindiForm = true; render(); toast('Tempel dulu tautan gsheet penerimaan SINDI'); } return; }
+  const url = sindiUrl(); if (!url) { if (!quiet) { S.sindiForm = true; render(); toast('Tempel dulu tautan gsheet penerimaan SINDI'); } return; }
   S.sindiBusy = true; if (!quiet) render();
   try {
     const rows = sindiRows(await sheetRows(url)); if (!rows || !rows.length) throw new Error('Kolom tanggal, nama_perusahaan dan jumlah tidak ditemukan');
@@ -3114,10 +3116,10 @@ async function sindiFile(f) {
   } catch (e) { console.error(e); toast('File tidak bisa dibaca: ' + e.message); }
 }
 function sindiBar() {
-  const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d && d.meta, u = (S.umum || {}).sindiUrl || '';
+  const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d && d.meta, u = sindiUrl();
   return `<div class="card" style="padding:10px 14px"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><span class="note" style="flex:1 1 260px;margin:0">Sumber: ${u ? 'gsheet penerimaan SINDI (berjalan)' : 'export SINDI'} · data sampai <b>${dd(S.R.periode.sindi_akhir)}</b>${m ? ' · diperbarui ' + dd(m.at.slice(0, 10)) : ''}${S.sindiAt ? ' · dicek ' + S.sindiAt : ''}${S.sindiErr ? `<br><span style="color:var(--bad)">${esc(S.sindiErr)}</span>` : ''}</span>
 <button class="btn sm pri" data-act="sindipull"${S.sindiBusy ? ' disabled' : ''}>${S.sindiBusy ? 'Menarik…' : '🔄 Perbarui dari gsheet'}</button>${canWrite() ? `<button class="btn sm" data-act="sindiform">⚙ Tautan</button><label class="btn sm" style="cursor:pointer">⬆ Impor file export<input type="file" accept=".xlsx,.xls,.csv" data-sindifile="1" hidden></label>` : ''}</div>
-${S.sindiForm ? `<div class="row" style="margin-top:8px;align-items:flex-end"><label style="flex:1 1 320px">Tautan gsheet penerimaan SINDI 2026 (berjalan)<input id="sindiurl" value="${esc(u)}" placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn sm pri" data-act="sindisave">Simpan & tarik</button></div><p class="note" style="margin:4px 0 0">Data diperbarui otomatis tiap 30 menit selama aplikasi terbuka. Pendapatan, tren bulanan, layanan, pelanggan terbesar, analisa, dan status bayar di daftar pelanggan ikut dihitung ulang.</p>` : ''}</div>`;
+${S.sindiForm ? `<div class="row" style="margin-top:8px;align-items:flex-end"><label style="flex:1 1 320px">Tautan gsheet penerimaan SINDI (berjalan; dipakai sheet pertama, kolom tanggal_bayar)<input id="sindiurl" value="${esc(u)}" placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn sm pri" data-act="sindisave">Simpan & tarik</button></div><p class="note" style="margin:4px 0 0">Data diperbarui otomatis tiap 30 menit selama aplikasi terbuka. Pendapatan, tren bulanan, layanan, pelanggan terbesar, analisa, dan status bayar di daftar pelanggan ikut dihitung ulang.</p>` : ''}</div>`;
 }
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act^="sindi"]'); if (!b) return; const a = b.dataset.act;
   if (a === 'sindipull') { S.sindiLast = Date.now(); sindiPull(false); }
@@ -3125,7 +3127,7 @@ document.addEventListener('click', async (e) => { const b = e.target.closest && 
   if (a === 'sindisave') { if (!canWrite()) return; const v = val('sindiurl').trim(); if (/\/forms\//.test(v)) { toast('Itu tautan formulir, bukan gsheet'); return; } await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {sindiUrl: v})); S.sindiForm = false; sindiPull(false); }
 });
 document.addEventListener('change', (e) => { if (e.target && e.target.dataset && e.target.dataset.sindifile) { const f = e.target.files[0]; if (f && canWrite()) sindiFile(f); } });
-function sindiAuto() { if (!(S.umum || {}).sindiUrl || (S.sindiLast && Date.now() - S.sindiLast < 1800000)) return; S.sindiLast = Date.now(); sindiPull(true); }
+function sindiAuto() { if (!sindiUrl() || (S.sindiLast && Date.now() - S.sindiLast < 1800000)) return; S.sindiLast = Date.now(); sindiPull(true); }
 setInterval(() => { if (document.visibilityState === 'visible' && store.mode === 'tim') sindiAuto(); }, 60000);
 setTimeout(() => { try { if (store.mode === 'tim' && canWrite()) sindiAuto(); } catch (e) {} }, 12000);
 
