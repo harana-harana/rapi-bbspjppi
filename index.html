@@ -69,6 +69,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.bp-blue{background:#1d5fb8;border-color:#1d5fb8;color:#fff}
 .bp-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.bp-tabs button{border:0;background:none;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer}.bp-tabs button.on{color:var(--teal2);border-bottom-color:var(--teal2)}
 .bp-a4wrap{background:light-dark(#e9eeec,#0a1110);border-radius:12px;padding:16px;overflow:auto;max-height:80vh}.bp-a4{background:#fff;color:#111;width:min(100%,794px);margin:0 auto;padding:40px 48px;box-shadow:0 4px 18px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;color-scheme:light}.bp-a4.serif{font-family:'Times New Roman',Times,serif;font-size:14px}.bp-a4 p{margin:0 0 3px}.bp-a4 table{border-collapse:collapse;width:100%;margin:4px 0}.bp-a4 td{border:1px solid #888;padding:3px 5px;vertical-align:top}.bp-a4 td.vm{border-top:0}.bp-a4 .bp-hd{border-bottom:2px solid #333;margin-bottom:10px;padding-bottom:4px}.bp-a4 hr.pb{border:0;border-top:2px dashed #bbb;margin:18px -48px}
+.bp-pages{margin:0 auto;width:max-content}.bp-pg{position:relative;background:#fff;color:#000;margin:0 auto 18px;box-shadow:0 4px 18px rgba(0,0,0,.18);overflow:hidden;box-sizing:border-box;color-scheme:light;line-height:1.15}.bp-pg p{margin:0}.bp-pg table{border-collapse:collapse}.bp-pg td{padding:0 5px}.bp-pgh{position:absolute;overflow:hidden;pointer-events:none;z-index:0}.bp-pgb{position:relative;z-index:1}.bp-pg img{display:inline-block}
 .bp-drop{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:14px;border:1.5px dashed var(--teal3);border-radius:12px;background:var(--panel2);cursor:pointer}.bp-drop span{font-size:13px;color:var(--mute);font-weight:400}.bp-drop input{margin-top:6px}
 .bp-edit{border:2px solid var(--teal3);border-radius:12px;padding:12px;margin-bottom:12px;background:var(--panel)}
 .bp-warn{border-left:5px solid var(--org)}
@@ -3327,23 +3328,91 @@ ${S.bpdocs ? bpDocPanel(f) : ''}`;
 function bpDocPanel(f) {
   const k = S.bpdoc || 'jadwal', keys = ['jadwal', 'ba', 'label'].concat(bpVals(f).SUBKON ? ['subkon'] : []), NM = {jadwal: '1. Jadwal (F8.11.0.1)', ba: '2. Berita Acara (F8.11.0.2)', label: '3. Label Contoh Uji (F8.11.0.3)', subkon: '4. Persetujuan Subkontrak (F8.11.0.4)'};
   return `<div class="card" id="bpdocs"><div class="bp-ch"><h2>Preview Dokumen PPC (A4)</h2><button class="btn sm" data-act="bpdocx">Tutup</button></div><div class="bp-tabs">${keys.map((x) => `<button class="${x === k ? 'on' : ''}" data-act="bpdoc" data-k="${x}">${NM[x]}</button>`).join('')}</div>
-<div class="row" style="gap:8px;margin:8px 0"><button class="btn bp-blue" data-act="bpwordc" data-k="${k}">⬇ Unduh ${esc(BPTPL[k][1])} (.docx)</button><span class="note" style="margin:auto 0">Teks bisa diubah di Word setelah diunduh.</span></div><div class="bp-a4wrap"><div class="bp-a4" id="bpa4">Memuat pratinjau…</div></div></div>`;
+<div class="row" style="gap:8px;margin:8px 0"><button class="btn bp-blue" data-act="bpwordc" data-k="${k}">⬇ Unduh ${esc(BPTPL[k][1])} (.docx)</button><span class="note" style="margin:auto 0">Teks bisa diubah di Word setelah diunduh.</span></div><div class="bp-a4wrap"><div class="bp-pages" id="bpa4">Memuat pratinjau…</div></div></div>`;
 }
-/* ---------- pratinjau docx → html ---------- */
+/* ---------- pratinjau Word (.docx) → HTML halaman ---------- */
 function bpDocHtml(files) {
   const td = new TextDecoder(), get = (n) => { const x = files.find((y) => y[0] === n); return x ? (typeof x[1] === 'string' ? x[1] : td.decode(x[1])) : ''; };
-  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', P = new DOMParser();
-  const kids = (el, n) => [...el.childNodes].filter((c) => c.namespaceURI === W && c.localName === n);
-  const run = (r) => { let t = ''; r.childNodes.forEach((c) => { if (c.localName === 'drawing' || c.localName === 'pict') { const bl = c.getElementsByTagNameNS('*', 'blip')[0] || c.getElementsByTagNameNS('*', 'imagedata')[0], rid = bl && (bl.getAttribute('r:embed') || bl.getAttribute('r:id')), src = rid && IMG[CUR][rid]; if (src) t += `<img src="${src}" alt="" style="max-width:100%;max-height:70px">`; } else if (c.localName === 't') t += esc(c.textContent); else if (c.localName === 'tab') t += '&emsp;'; else if (c.localName === 'br') t += c.getAttribute('w:type') === 'page' ? '<hr class="pb">' : '<br>'; }); const rp = kids(r, 'rPr')[0]; return rp && kids(rp, 'b').length ? `<b>${t}</b>` : t; };
-  const para = (p) => { const pp = kids(p, 'pPr')[0], jc = pp && kids(pp, 'jc')[0], al = jc ? jc.getAttribute('w:val') : ''; let h = ''; p.childNodes.forEach((c) => { if (c.localName === 'r') h += run(c); else if (c.localName === 'hyperlink' || c.localName === 'smartTag' || c.localName === 'ins') c.childNodes.forEach((x) => { if (x.localName === 'r') h += run(x); }); }); return `<p style="${al === 'center' ? 'text-align:center;' : al === 'right' ? 'text-align:right;' : al === 'both' ? 'text-align:justify;' : ''}">${h || '&nbsp;'}</p>`; };
-  const tbl = (t) => `<table>${kids(t, 'tr').map((tr) => `<tr>${kids(tr, 'tc').map((tc) => { const pr = kids(tc, 'tcPr')[0], gs = pr && kids(pr, 'gridSpan')[0], vm = pr && kids(pr, 'vMerge')[0]; if (vm && vm.getAttribute('w:val') !== 'restart') return '<td class="vm"></td>'; return `<td${gs ? ` colspan="${gs.getAttribute('w:val')}"` : ''}>${blk(tc)}</td>`; }).join('')}</tr>`).join('')}</table>`;
-  const blk = (el) => [...el.childNodes].map((c) => c.localName === 'p' ? para(c) : c.localName === 'tbl' ? tbl(c) : c.localName === 'sdt' ? blk(kids(c, 'sdtContent')[0] || c) : '').join('');
-  const IMG = {}; let CUR = 'word/document.xml';
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', P = new DOMParser(), X = (s) => P.parseFromString(s || '<x/>', 'application/xml').documentElement;
+  const ch = (el, n) => el ? [...el.childNodes].filter((c) => c.nodeType === 1 && c.localName === n) : [], c1 = (el, n) => ch(el, n)[0], av = (el, a) => el ? el.getAttributeNS(W, a) || el.getAttribute('w:' + a) : null;
+  const tw = (v) => (+v || 0) / 15, on = (el) => !!el && !['0', 'false', 'off'].includes(av(el, 'val'));
   const b64s = (u) => { let s2 = ''; for (let i = 0; i < u.length; i += 0x8000) s2 += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s2); };
-  files.forEach(([n]) => { const m = n.match(/^word\/_rels\/(.+)\.rels$/); if (!m) return; const R = {}; (get(n).match(/<Relationship [^>]+>/g) || []).forEach((x) => { const id = (x.match(/Id="([^"]+)"/) || [])[1], tg = (x.match(/Target="([^"]+)"/) || [])[1]; if (id && tg && /image/.test(x)) { const f2 = files.find((y) => y[0] === 'word/' + tg.replace(/^\.?\//, '')); if (f2 && typeof f2[1] !== 'string') R[id] = 'data:image/' + (tg.split('.').pop() === 'jpg' ? 'jpeg' : tg.split('.').pop()) + ';base64,' + b64s(f2[1]); } }); IMG['word/' + m[1]] = R; });
-  const doc = P.parseFromString(get('word/document.xml'), 'application/xml'), body = doc.getElementsByTagNameNS(W, 'body')[0];
-  const hn = files.map((x) => x[0]).filter((n) => /^word\/header\d*\.xml$/.test(n)).sort()[0], hd = hn ? P.parseFromString(get(hn), 'application/xml').documentElement : null;
-  IMG[hn] = IMG[hn] || {}; IMG['word/document.xml'] = IMG['word/document.xml'] || {}; CUR = hn; const hh = hd ? `<div class="bp-hd">${blk(hd)}</div>` : ''; CUR = 'word/document.xml'; return hh + blk(body);
+  /* gambar per bagian */
+  const IMG = {}; files.forEach(([n]) => { const m = n.match(/^word\/_rels\/(.+)\.rels$/); if (!m) return; const R = {}; (get(n).match(/<Relationship [^>]+>/g) || []).forEach((x) => { const id = (x.match(/Id="([^"]+)"/) || [])[1], tg = (x.match(/Target="([^"]+)"/) || [])[1]; if (id && tg) R[id] = tg; }); IMG['word/' + m[1]] = R; });
+  let CUR = 'word/document.xml';
+  const img = (rid) => { const tg = (IMG[CUR] || {})[rid]; if (!tg) return ''; const f2 = files.find((y) => y[0] === 'word/' + tg.replace(/^\.?\//, '')); if (!f2 || typeof f2[1] === 'string') return ''; const ext = tg.split('.').pop().toLowerCase(); return 'data:image/' + (ext === 'jpg' ? 'jpeg' : ext) + ';base64,' + b64s(f2[1]); };
+  /* gaya dasar */
+  const ST = X(get('word/styles.xml')), DEF = {sz: 20, font: 'Times New Roman', after: 0, line: 240}, SM = {};
+  const dd = c1(ST, 'docDefaults'), rpd = dd && c1(c1(c1(dd, 'rPrDefault'), 'rPr'), 'sz'), rfd = dd && c1(c1(c1(dd, 'rPrDefault'), 'rPr'), 'rFonts'), ppd = dd && c1(c1(c1(dd, 'pPrDefault'), 'pPr'), 'spacing');
+  if (rpd) DEF.sz = +av(rpd, 'val'); if (rfd && av(rfd, 'ascii')) DEF.font = av(rfd, 'ascii'); if (ppd) { if (av(ppd, 'after') != null) DEF.after = +av(ppd, 'after'); if (av(ppd, 'line')) DEF.line = +av(ppd, 'line'); }
+  ch(ST, 'style').forEach((s) => SM[av(s, 'styleId')] = s);
+  const sty = (id, seen = 0) => { const s = SM[id]; if (!s || seen > 5) return []; const b = c1(s, 'basedOn'); return (b ? sty(av(b, 'val'), seen + 1) : []).concat([s]); };
+  const defP = (() => { const d = Object.values(SM).find((s) => av(s, 'type') === 'paragraph' && av(s, 'default') === '1'); return d ? av(d, 'styleId') : 'Normal'; })();
+  /* penomoran */
+  const NU = X(get('word/numbering.xml')), ABS = {}, NUM = {}, CNT = {};
+  ch(NU, 'abstractNum').forEach((a) => ABS[av(a, 'abstractNumId')] = a); ch(NU, 'num').forEach((n) => NUM[av(n, 'numId')] = av(c1(n, 'abstractNumId'), 'val'));
+  const numTxt = (numId, ilvl) => { const a = ABS[NUM[numId]]; if (!a) return ''; const l = ch(a, 'lvl').find((x) => av(x, 'ilvl') === String(ilvl)); if (!l) return ''; const fmt = av(c1(l, 'numFmt'), 'val'), t = av(c1(l, 'lvlText'), 'val') || ''; const k = numId + ':' + ilvl; CNT[k] = (CNT[k] || 0) + 1; if (fmt === 'bullet') return t.replace(/[]/g, '•').replace(//g, '-') || '•'; const n = CNT[k], v = fmt === 'lowerLetter' ? String.fromCharCode(96 + n) : fmt === 'upperLetter' ? String.fromCharCode(64 + n) : fmt === 'upperRoman' ? ROMAWI[n - 1] || n : fmt === 'lowerRoman' ? String(ROMAWI[n - 1] || n).toLowerCase() : n; return t.replace(/%\d/, v); };
+  /* properti run */
+  const rpOf = (rPr, base) => { const o = Object.assign({}, base); if (!rPr) return o; const g = (n) => c1(rPr, n); if (g('b')) o.b = on(g('b')); if (g('i')) o.i = on(g('i')); if (g('u')) o.u = av(g('u'), 'val') !== 'none'; if (g('caps')) o.caps = on(g('caps')); if (g('smallCaps')) o.sc = on(g('smallCaps')); if (g('sz')) o.sz = +av(g('sz'), 'val'); if (g('color') && av(g('color'), 'val') !== 'auto') o.color = '#' + av(g('color'), 'val'); if (g('rFonts') && av(g('rFonts'), 'ascii')) o.font = av(g('rFonts'), 'ascii'); if (g('vertAlign')) o.va = av(g('vertAlign'), 'val'); if (g('vanish')) o.hide = on(g('vanish')); return o; };
+  const css = (o) => `font-size:${(o.sz || DEF.sz) / 2}pt;${o.b ? 'font-weight:700;' : ''}${o.i ? 'font-style:italic;' : ''}${o.u ? 'text-decoration:underline;' : ''}${o.caps ? 'text-transform:uppercase;' : ''}${o.sc ? 'font-variant:small-caps;' : ''}${o.color ? 'color:' + o.color + ';' : ''}${o.font ? `font-family:'${o.font}',Arial,sans-serif;` : ''}${o.va === 'superscript' ? 'vertical-align:super;font-size:70%;' : o.va === 'subscript' ? 'vertical-align:sub;font-size:70%;' : ''}`;
+  const styR = (id) => sty(id).reduce((o, s) => rpOf(c1(s, 'rPr'), o), {}), styP = (id) => sty(id).map((s) => c1(s, 'pPr')).filter(Boolean);
+  /* paragraf */
+  const CV = document.createElement('canvas').getContext('2d');
+  const tw2 = (t, o) => { CV.font = `${o.i ? 'italic ' : ''}${o.b ? '700 ' : ''}${(o.sz || DEF.sz) / 2}pt '${o.font || DEF.font}', Arial, sans-serif`; let s2 = o.caps ? t.toUpperCase() : t; return CV.measureText(s2).width * 15; };
+  const lvlOf = (numId, ilvl) => { const a = ABS[NUM[numId]]; return a && ch(a, 'lvl').find((x) => av(x, 'ilvl') === String(ilvl)); };
+  const para = (p, cellRp) => {
+    const pPr = c1(p, 'pPr'), sid = pPr && c1(pPr, 'pStyle') ? av(c1(pPr, 'pStyle'), 'val') : defP, numPr = pPr && c1(pPr, 'numPr'), nid = numPr && c1(numPr, 'numId') ? av(c1(numPr, 'numId'), 'val') : null, ilv = numPr && c1(numPr, 'ilvl') ? av(c1(numPr, 'ilvl'), 'val') : '0', lvl = nid && nid !== '0' ? lvlOf(nid, ilv) : null;
+    const PP = styP(sid).concat(lvl && c1(lvl, 'pPr') ? [c1(lvl, 'pPr')] : [], pPr ? [pPr] : []);
+    const pick = (n) => PP.reduce((r, x) => c1(x, n) || r, null), attr = (n, a2) => PP.reduce((r, x) => { const e = c1(x, n); const v = e && av(e, a2); return v != null && v !== '' ? v : r; }, null);
+    const jc = av(pick('jc'), 'val'), L = tw(attr('ind', 'left') ?? attr('ind', 'start') ?? 0), H = tw(attr('ind', 'hanging') ?? 0), F = tw(attr('ind', 'firstLine') ?? 0), R2 = tw(attr('ind', 'right') ?? 0);
+    const stops = []; PP.forEach((x) => { const t = c1(x, 'tabs'); if (t) ch(t, 'tab').forEach((e) => { const ps = +av(e, 'pos'), v = av(e, 'val'); const i = stops.findIndex((y) => y.p === ps); if (v === 'clear') { if (i >= 0) stops.splice(i, 1); } else if (i < 0) stops.push({p: ps, v}); else stops[i].v = v; }); }); stops.sort((a2, b2) => a2.p - b2.p);
+    const bef = attr('spacing', 'before'), aft = attr('spacing', 'after'), ln = +(attr('spacing', 'line') ?? DEF.line), lr = attr('spacing', 'lineRule');
+    const base = Object.assign({}, cellRp || {}, styR(sid)); let pageBreak = false;
+    const items = []; /* {t:'txt',h,w} | {t:'tab'} */
+    const run = (r) => { const o = rpOf(c1(r, 'rPr'), base); if (o.hide) return; const st = css(o); r.childNodes.forEach((c) => { if (c.nodeType !== 1) return; const n = c.localName;
+      if (n === 't') { const t = c.textContent; items.push({sz: o.sz || DEF.sz, h: `<span style="${st}">${esc(t).replace(/ {2,}/g, (m) => '&nbsp;'.repeat(m.length))}</span>`, w: tw2(t, o)}); }
+      else if (n === 'tab' || n === 'ptab') items.push({tab: 1});
+      else if (n === 'br') { if (av(c, 'type') === 'page') pageBreak = true; else items.push({h: '<br>', w: 0, br: 1}); }
+      else if (n !== 'rPr') { const bl = c.getElementsByTagNameNS('*', 'blip')[0] || c.getElementsByTagNameNS('*', 'imagedata')[0], rid = bl && (bl.getAttribute('r:embed') || bl.getAttribute('r:id')), ex = c.getElementsByTagNameNS('*', 'extent')[0], src = rid && img(rid); if (src) { const w = ex ? +ex.getAttribute('cx') / 9525 : 0; items.push({h: `<img src="${src}" alt="" style="${ex ? `width:${w.toFixed(0)}px;height:${(+ex.getAttribute('cy') / 9525).toFixed(0)}px` : 'max-width:100%'}">`, w: w * 15}); } } }); };
+    p.childNodes.forEach((c) => { if (c.nodeType !== 1) return; if (c.localName === 'r') run(c); else if (['hyperlink', 'smartTag', 'ins', 'fldSimple', 'customXml'].includes(c.localName)) c.childNodes.forEach((x) => { if (x.localName === 'r') run(x); }); });
+    /* nomor/butir */
+    let x = L - H + F; const twL = L; let out = '';
+    const nextTab = (x1) => { const cand = [(Math.floor(x1 / 720) + 1) * 720], s2 = stops.find((t) => t.p > x1 + 1 && t.v !== 'bar'); if (s2) cand.push(s2.p); if (H && x1 < twL * 15 - 1) cand.push(twL * 15); return Math.min(...cand); };
+    x = x * 15; /* ke twips */
+    const xt = (v) => (v / 15);
+    if (lvl) { const nt = numTxt(nid, ilv), lo = rpOf(c1(lvl, 'rPr'), base); const w = tw2(nt, lo); out += `<span style="${css(lo)}">${esc(nt)}</span>`; x += w; const suf = av(c1(lvl, 'suff'), 'val') || 'tab'; if (suf === 'tab') { const n2 = nextTab(x); out += `<span style="display:inline-block;width:${xt(n2 - x).toFixed(1)}px"></span>`; x = n2; } else if (suf === 'space') { out += ' '; x += 60; } }
+    items.forEach((it) => { if (it.tab) { const n2 = nextTab(x); out += `<span style="display:inline-block;width:${xt(n2 - x).toFixed(1)}px"></span>`; x = n2; } else { out += it.h; x = it.br ? L * 15 : x + it.w; } });
+    const szs = items.filter((it) => it.sz).map((it) => it.sz), fs = (szs.length ? Math.max(...szs) : (base.sz || DEF.sz)) / 2, lh = lr === 'exact' || lr === 'atLeast' ? `${(ln / 20).toFixed(1)}pt` : (ln / 240 * 1.15).toFixed(2);
+    return {pb: pageBreak, h: `<p style="margin:${bef ? tw(bef) : 0}px ${R2.toFixed(0)}px ${tw(aft != null ? aft : DEF.after)}px ${L.toFixed(0)}px;text-indent:${(F - H).toFixed(0)}px;line-height:${lh};font-size:${fs}pt;white-space:pre-wrap;${jc === 'center' ? 'text-align:center;' : jc === 'right' || jc === 'end' ? 'text-align:right;' : jc === 'both' ? 'text-align:justify;' : ''}">${out || '&#8203;'}</p>`};
+  };
+  /* tabel */
+  const bd = (e) => { if (!e) return null; const v = av(e, 'val'); if (!v || v === 'nil' || v === 'none') return 'none'; const sz = Math.max(1, Math.round((+av(e, 'sz') || 4) / 8)); const c = av(e, 'color'); return `${v === 'double' ? 3 : sz}px ${v === 'double' ? 'double' : v === 'dotted' ? 'dotted' : v === 'dashed' ? 'dashed' : 'solid'} ${c && c !== 'auto' ? '#' + c : '#000'}`; };
+  const tbl = (t) => {
+    const tp = c1(t, 'tblPr'), tb = tp && c1(tp, 'tblBorders'), G = ch(c1(t, 'tblGrid'), 'gridCol').map((g) => tw(av(g, 'w'))), rows = ch(t, 'tr'), jcT = tp && c1(tp, 'jc') && av(c1(tp, 'jc'), 'val');
+    const tbd = (n) => tb ? bd(c1(tb, n)) : null, sty0 = tp && c1(tp, 'tblStyle') ? av(c1(tp, 'tblStyle'), 'val') : null, tsb = sty0 && SM[sty0] && c1(c1(SM[sty0], 'tblPr'), 'tblBorders');
+    const tdef = (n) => tbd(n) ?? (tsb ? bd(c1(tsb, n)) : null) ?? 'none';
+    /* rentang vertikal (vMerge) */
+    const grid = rows.map((tr) => { let col = 0; return ch(tr, 'tc').map((tc) => { const pr = c1(tc, 'tcPr'), gs = +av(pr && c1(pr, 'gridSpan'), 'val') || 1, vm = pr && c1(pr, 'vMerge'); const o = {tc, col, gs, vm: vm ? (av(vm, 'val') === 'restart' ? 'r' : 'c') : ''}; col += gs; return o; }); });
+    grid.forEach((R, ri) => R.forEach((c) => { if (c.vm === 'r') { let n = 1; for (let k = ri + 1; k < grid.length; k++) { const d = grid[k].find((x) => x.col === c.col); if (d && d.vm === 'c') n++; else break; } c.rs = n; } }));
+    const total = G.reduce((a, b) => a + b, 0), RH = rows.map((tr) => { const th = c1(c1(tr, 'trPr'), 'trHeight'); return th ? tw(av(th, 'val')) : 0; }), RX = rows.map((tr) => { const th = c1(c1(tr, 'trPr'), 'trHeight'); return !!th && av(th, 'hRule') === 'exact'; }), cm = tp && c1(tp, 'tblCellMar'), pl = cm && c1(cm, 'left') ? tw(av(c1(cm, 'left'), 'w')) : 7.2, pr2 = cm && c1(cm, 'right') ? tw(av(c1(cm, 'right'), 'w')) : 7.2;
+    const body = rows.map((tr, ri) => { const trp = c1(tr, 'trPr'), th = trp && c1(trp, 'trHeight'), hh = th ? tw(av(th, 'val')) : 0, ex = th && av(th, 'hRule') === 'exact';
+      return `<tr style="${hh ? `height:${hh.toFixed(0)}px;` : ''}">${grid[ri].map((c) => { if (c.vm === 'c') return ''; const pr = c1(c.tc, 'tcPr'), cb = pr && c1(pr, 'tcBorders'), va = pr && c1(pr, 'vAlign') ? av(c1(pr, 'vAlign'), 'val') : 'top', shd = pr && c1(pr, 'shd'), fill = shd && av(shd, 'fill');
+        const edge = (side, inner) => { const own = cb ? bd(c1(cb, side) || c1(cb, side === 'left' ? 'start' : side === 'right' ? 'end' : side)) : null; return own ?? tdef(inner); };
+        const lastRow = ri + (c.rs || 1) - 1 === rows.length - 1;
+        const B = `border-top:${edge('top', ri === 0 ? 'top' : 'insideH')};border-bottom:${edge('bottom', lastRow ? 'bottom' : 'insideH')};border-left:${edge('left', c.col === 0 ? 'left' : 'insideV')};border-right:${edge('right', c.col + c.gs >= G.length ? 'right' : 'insideV')};`;
+        const inner = blk(c.tc), span = RH.slice(ri, ri + (c.rs || 1)), allEx = RX.slice(ri, ri + (c.rs || 1)).every(Boolean), mh = span.reduce((a2, b2) => a2 + b2, 0);
+        return `<td${c.gs > 1 ? ` colspan="${c.gs}"` : ''}${c.rs > 1 ? ` rowspan="${c.rs}"` : ''} style="${B}padding:0 ${pr2.toFixed(1)}px 0 ${pl.toFixed(1)}px;vertical-align:${va === 'center' ? 'middle' : va};${fill && fill !== 'auto' ? 'background:#' + fill + ';' : ''}">${allEx && mh ? `<div style="max-height:${mh.toFixed(0)}px;overflow:hidden;margin:0 -${pr2.toFixed(1)}px 0 -${pl.toFixed(1)}px;padding:0 ${pr2.toFixed(1)}px 0 ${pl.toFixed(1)}px">${inner}</div>` : inner}</td>`; }).join('')}</tr>`; }).join('');
+    return `<table style="table-layout:fixed;width:${total.toFixed(0)}px;${jcT === 'center' ? 'margin:0 auto;' : ''}"><colgroup>${G.map((w) => `<col style="width:${w.toFixed(0)}px">`).join('')}</colgroup>${body}</table>`;
+  };
+  let PB = false;
+  const blk = (el) => [...el.childNodes].map((c) => { if (c.nodeType !== 1) return ''; if (c.localName === 'p') { const r = para(c); if (r.pb) { PB = true; return r.h + '<!--PB-->'; } return r.h; } if (c.localName === 'tbl') return tbl(c); if (c.localName === 'sdt') return blk(c1(c, 'sdtContent') || c); return ''; }).join('');
+  /* halaman */
+  const doc = X(get('word/document.xml')), body = c1(doc, 'body'), sp = c1(body, 'sectPr'), pg = c1(sp, 'pgSz'), mg = c1(sp, 'pgMar');
+  const pw = tw(av(pg, 'w') || 11906), ph = tw(av(pg, 'h') || 16838), mt = tw(Math.abs(+av(mg, 'top') || 1440)), ml = tw(av(mg, 'left') || 1440), mr = tw(av(mg, 'right') || 1440), hd = tw(av(mg, 'header') || 720);
+  const href = ch(sp, 'headerReference').find((h) => av(h, 'type') === 'default') || ch(sp, 'headerReference')[0], rid = href && href.getAttribute('r:id'), hfile = rid && (IMG['word/document.xml'] || {})[rid] ? 'word/' + IMG['word/document.xml'][rid] : null;
+  let hh = ''; if (hfile) { CUR = hfile; hh = blk(X(get(hfile))); CUR = 'word/document.xml'; }
+  const pages = blk(body).split('<!--PB-->');
+  return {w: pw, html: pages.map((pgh) => `<div class="bp-pg" style="width:${pw.toFixed(0)}px;min-height:${ph.toFixed(0)}px;padding:${mt.toFixed(0)}px ${mr.toFixed(0)}px ${tw(720).toFixed(0)}px ${ml.toFixed(0)}px;font-family:'${DEF.font}',Arial,sans-serif;font-size:${DEF.sz / 2}pt">${hh ? `<div class="bp-pgh" style="top:${hd.toFixed(0)}px;left:${ml.toFixed(0)}px;width:${(pw - ml).toFixed(0)}px;height:${(ph - hd).toFixed(0)}px">${hh}</div>` : ''}<div class="bp-pgb">${pgh}</div></div>`).join('')};
 }
 async function bpBuild(f, key) {
   const T = await ctFiles('bp_' + key), V = bpVals(f), td = new TextDecoder(), out = [];
@@ -3355,7 +3424,7 @@ async function bpBuild(f, key) {
   }
   return out;
 }
-async function bpPrevRender() { const el = $('bpa4'); if (!el || !S.bpf) return; try { el.innerHTML = bpDocHtml(await bpBuild(bpFix(S.bpf), S.bpdoc || 'jadwal')); } catch (e) { el.textContent = 'Pratinjau gagal: ' + e.message; } }
+async function bpPrevRender() { const el = $('bpa4'); if (!el || !S.bpf) return; try { const r = bpDocHtml(await bpBuild(bpFix(JSON.parse(JSON.stringify(S.bpf))), S.bpdoc || 'jadwal')); el.innerHTML = r.html; const fit = () => { const w = el.parentNode.clientWidth - 24; el.style.zoom = Math.min(1, w / r.w).toFixed(3); }; fit(); } catch (e) { console.error(e); el.textContent = 'Pratinjau gagal: ' + e.message; } }
 /* ---------- upload BAP & disposisi ---------- */
 function bpUpload() {
   const y = bpYr(), F = S.ppcform.filter((f) => String(f.thn) === y).sort((a, b) => (b.tgl || '').localeCompare(a.tgl || '')), f = S.ppcform.find((x) => x.id === (S.bpup || {}).id), u = S.bpup || {};
