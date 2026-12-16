@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hasil Survei Kepuasan Pengguna Layanan Digital BBSPJPPI</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1a2523}.kw{max-width:860px;margin:0 auto;padding:18px 14px 30px}.emb body,.emb{background:transparent}.emb .kw{padding:0 0 6px}
+.hd{background:#0f6b5f;color:#fff;border-radius:16px;padding:18px}.hd small{opacity:.85;font-size:13px}.hd h1{font-size:21px;margin:4px 0 6px;line-height:1.25}.hd p{margin:0;font-size:14px;opacity:.92;line-height:1.5}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:12px 0}.kp div{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.kp span{display:block;font-size:13px;color:#5b6b68}.kp b{display:block;font-size:34px;line-height:1.15;margin:4px 0 2px}.kp em{font-style:normal;font-size:12.5px;color:#5b6b68}
+.cd{background:#fff;border-radius:14px;padding:16px;margin:0 0 12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.cd h2{font-size:17px;margin:0 0 10px;color:#0f6b5f}
+.rw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(70px,2fr) 44px minmax(0,1fr);gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid #edf1f0;font-size:14px}.rw b{text-align:right}.rw em{font-style:normal;font-size:12.5px;color:#5b6b68}.rw.lo{background:#fff4e5;border-radius:8px}.rw.tot{border-bottom:0;font-weight:600}
+.br{display:block;height:9px;border-radius:9px;background:#edf1f0;overflow:hidden}.br i{display:block;height:100%;border-radius:9px}
+.nt{font-size:13.5px;color:#44535f;margin:10px 0 0}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid #edf1f0;text-align:left;vertical-align:top}th{font-size:12.5px;color:#5b6b68}td.c,th.c{text-align:center}.dm{font-size:12px;color:#5b6b68;margin-top:2px}
+.st{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;white-space:nowrap}.st.ok{background:#e3f4ea;color:#1d6b43}.st.pr{background:#fff1d6;color:#8a5a00}.st.pl{background:#edf1f0;color:#44535f}
+.msg{background:#fff;border-radius:12px;padding:14px;font-size:14px;color:#44535f}
+.rk .kw{max-width:none;padding:0}.rkc{background:#fff;border-radius:14px;padding:16px 18px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}.rkt{font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#0f6b5f;line-height:1.35}.rkv{font-size:44px;font-weight:700;margin:6px 0 0;line-height:1.1}.rkv small{font-size:15px;color:#5b6b68;font-weight:400}.rkk{font-weight:700;font-size:15px}.rkn{font-size:12.5px;color:#5b6b68;margin-top:4px}.rkl{display:inline-block;margin-top:10px;color:#0f6b5f;font-weight:600;font-size:14px;text-decoration:none}
+@media(max-width:560px){.rw{grid-template-columns:minmax(0,1fr) 40px;row-gap:4px}.rw .br{grid-column:1/-1;grid-row:2}.rw em{display:none}.kp b{font-size:28px}th:nth-child(4),td:nth-child(4){display:none}}</style>
+<script src="config.js" onerror="void 0"></script></head>
+<body><div class="kw" id="kh"><p class="msg">Memuat hasil survei…</p></div>
+<script>const API = (window.RAPI_API && !/TEMPEL/.test(window.RAPI_API) ? window.RAPI_API : '') || "TEMPEL_ALAMAT_APPS_SCRIPT_DI_SINI";
+const Q = new URLSearchParams(location.search), RINGKAS = Q.has('ringkas'), LENGKAP = Q.get('lengkap') || "", TH = Q.get('tahun') || String(new Date().getFullYear());
+const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const F = (v, d = 2) => v == null || isNaN(v) ? '-' : (+v).toFixed(d).replace('.', ',');
+const P = (v) => v == null || isNaN(v) ? '-' : (v * 100).toFixed(1).replace('.', ',') + '%';
+const COL = (v) => v == null ? '#cfd8d6' : v > 4.2 ? '#1d8f5a' : v > 3.4 ? '#0f6b5f' : v > 2.6 ? '#d68a00' : '#c0392b';
+const BAR = (v) => '<span class="br"><i style="width:' + (v == null ? 0 : Math.max(2, (v - 1) / 4 * 100)).toFixed(0) + '%;background:' + COL(v) + '"></i></span>';
+const postH = () => { try { if (parent !== window) parent.postMessage({kldHasilH: Math.ceil(document.body.getBoundingClientRect().height)}, '*'); } catch (e) {} };
+try { new ResizeObserver(postH).observe(document.body); } catch (e) {}
+if (parent !== window) document.documentElement.classList.add('emb');
+const root = document.getElementById('kh');
+if (RINGKAS) document.documentElement.classList.add('rk');
+const tgl = (s) => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}); };
+(async function () {
+  if (!(API.startsWith('https://script.google.com/') || API.startsWith('https://script.googleusercontent.com/'))) { root.innerHTML = '<p class="msg">Hasil survei belum tersambung ke server RAPI.</p>'; return; }
+  let d; try { const r = await fetch(API, {method: 'POST', body: JSON.stringify({a: 'kldHasil', y: TH})}); d = await r.json(); if (d.err) throw new Error(d.err); } catch (e) { root.innerHTML = '<p class="msg">Hasil survei belum dapat dimuat. Silakan muat ulang halaman.</p>'; return; }
+  if (d.tutup) { root.innerHTML = '<p class="msg">Hasil survei tahun ' + E(d.thn) + ' belum dipublikasikan.</p>'; return; }
+  if (RINGKAS) {
+    root.innerHTML = '<div class="rkc"><div class="rkt">Indeks Kepuasan Pengguna Layanan Digital<br>Tahun ' + E(d.thn) + '</div><div class="rkv">' + F(d.ik) + '<small> / 5,00</small></div><div class="rkk" style="color:' + COL(d.ik) + '">' + E(d.kat) + '</div><div class="rkn">' + d.n + ' responden · ' + P(d.puas) + ' jawaban puas</div>' + (LENGKAP ? '<a class="rkl" href="' + E(LENGKAP) + '" target="_top">Lihat hasil lengkap →</a>' : '') + '</div>';
+    postH(); return;
+  }
+  const low = d.dim.filter((x) => x.m != null).sort((a, b) => a.m - b.m)[0];
+  const ST = {'Selesai': 'ok', 'Dalam proses': 'pr', 'Direncanakan': 'pl'};
+  root.innerHTML = '<header class="hd"><small>BBSPJPPI · Kementerian Perindustrian</small><h1>Hasil Survei Kepuasan Pengguna Layanan Digital ' + E(d.thn) + '</h1><p>Rekapitulasi jawaban pengguna SINDI, website, dan layanan digital BBSPJPPI lainnya. Diperbarui ' + E(tgl(d.upd)) + '.</p></header>'
+  + '<section class="kp"><div><span>Indeks kepuasan (IKPLD)</span><b style="color:' + COL(d.ik) + '">' + F(d.ik) + '</b><em>' + E(d.kat) + ' · skala 1–5</em></div><div><span>Responden</span><b>' + d.n + '</b><em>pengguna layanan digital</em></div><div><span>Jawaban puas</span><b>' + P(d.puas) + '</b><em>nilai 4 dan 5</em></div></section>'
+  + '<section class="cd"><h2>Nilai per dimensi</h2>' + d.dim.map((x) => '<div class="rw' + (low && x.nm === low.nm ? ' lo' : '') + '"><span class="nm">' + E(x.nm) + '</span>' + BAR(x.m) + '<b>' + F(x.m) + '</b><em>' + E(x.kat) + '</em></div>').join('')
+  + '<div class="rw tot"><span class="nm">Kepuasan keseluruhan</span>' + BAR(d.akhir[0]) + '<b>' + F(d.akhir[0]) + '</b><em></em></div>' + (low ? '<p class="nt">Dimensi dengan nilai terendah, <b>' + E(low.nm.toLowerCase()) + '</b>, menjadi prioritas perbaikan.</p>' : '') + '</section>'
+  + '<section class="cd"><h2>Per layanan digital</h2><table><thead><tr><th>Layanan digital</th><th class="c">Responden</th><th class="c">Indeks</th></tr></thead><tbody>' + d.ld.filter((x) => x.n).map((x) => '<tr><td>' + E(x.ld) + '</td><td class="c">' + x.n + '</td><td class="c">' + F(x.ik) + '</td></tr>').join('') + '</tbody></table></section>'
+  + '<section class="cd"><h2>Tindak lanjut hasil survei</h2>' + (d.tl.length ? '<table><thead><tr><th class="c">No</th><th>Temuan</th><th>Tindak lanjut</th><th>Target</th><th>Status</th></tr></thead><tbody>' + d.tl.map((t, i) => '<tr><td class="c">' + (i + 1) + '</td><td>' + E(t.temuan) + (t.dim ? '<div class="dm">' + E(t.dim) + '</div>' : '') + '</td><td>' + E(t.tl) + '</td><td>' + E(t.target) + '</td><td><span class="st ' + (ST[t.status] || 'pl') + '">' + E(t.status || 'Direncanakan') + '</span></td></tr>').join('') + '</tbody></table>' : '<p class="nt">Tindak lanjut sedang disusun dan akan ditampilkan di sini.</p>') + '</section>';
+  postH();
+})();</script></body></html>
