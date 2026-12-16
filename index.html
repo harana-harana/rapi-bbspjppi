@@ -4192,6 +4192,9 @@ function spState() {
   return S[K];
 }
 const spSave = () => { const K = S.dumum ? 'spU' : 'sp' + (jU() === 'sert' ? '' : '_' + jU()); try { localStorage.setItem('rk-' + K, JSON.stringify(S[K])); localStorage.setItem('rk-spttd', JSON.stringify(S[K].ttd)); } catch (e) {} };
+const spKets = (T) => ['ket', 'ket2', 'ket3', 'ket4'].slice(0, Math.max(1, +T.nKet || 1)).map((k) => T[k] || {nama: '', nip: ''});
+const spSigs = (T) => [['', 'Pejabat Pembuat Komitmen', T.ppk], ['Mengetahui :', (T.kep || {}).jab || 'Kepala', T.kep]].concat(spKets(T).map((k) => ['', 'Ketua Tim', k]));
+const spRows3 = (L) => { const R = []; for (let i = 0; i < L.length; i += 3) R.push(L.slice(i, i + 3)); R.forEach((r) => { while (r.length < 3) r.push(null); }); return R; };
 const spLama = (s) => s.pergi && s.pulang ? Math.max(1, diff(s.pulang, s.pergi) + 1) : '';
 function spFrom(j) { const s = spState(); s.jid = j.id; s.rid = '';
   s.org = (j.slots || []).filter((x) => x.pid && x.st !== 'tolak').map((x) => { const n = petBy(x.pid).nama, g = pegFind(n); return {nama: n, nip: g ? g.nip || '' : '', gol: g ? pgFmt(g) : ''}; });
@@ -4200,7 +4203,8 @@ function spUI() {
   const s = spState(), J = S.jadwal.filter((j) => jInU(j) && j.status === 'final' && j.mulai).sort((a, b) => b.mulai.localeCompare(a.mulai)).slice(0, 80);
   const fld = (k, l, ty, ex) => `<label ${ex || ''}>${l}<input data-sp="${k}" type="${ty || 'text'}" value="${esc(s[k] || '')}"></label>`;
   const org = s.org.length ? s.org : [{nama: '', nip: '', gol: ''}];
-  const ttd = (k, l) => { const t = s.ttd[k] || {}; return `<div class="spttd"><b>${l}</b><label>Nama (pilih pegawai atau ketik)<input data-spt="${k}" data-k="nama" value="${esc(t.nama || '')}" data-cbx="pegt" autocomplete="off" placeholder="Ketik nama atau NIP"></label><label>NIP<input data-spt="${k}" data-k="nip" value="${esc(t.nip || '')}"></label></div>`; };
+  const ttd = (k, l, ex) => { const t = s.ttd[k] || {}; return `<div class="spttd"><div class="row" style="justify-content:space-between;align-items:center;gap:6px"><b>${l}</b>${ex || ''}</div>${k === 'kep' ? `<label>Jabatan<select data-spt="kep" data-k="jab">${['Kepala', 'Kepala Bagian Tata Usaha'].map((v) => `<option${(t.jab || 'Kepala') === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}<label>Nama (pilih pegawai atau ketik)<input data-spt="${k}" data-k="nama" value="${esc(t.nama || '')}" data-cbx="pegt" autocomplete="off" placeholder="Ketik nama atau NIP"></label><label>NIP<input data-spt="${k}" data-k="nip" value="${esc(t.nip || '')}"></label></div>`; };
+  const nK = Math.max(1, +s.ttd.nKet || 1);
   return `<div class="card"><h2>Form permintaan SPPD dan surat tugas</h2>${S.dumum ? `<p class="lead">Isi nama, tujuan, keperluan dan tanggal secara manual. NIP dan pangkat terisi otomatis bila nama dipilih dari Data pegawai.</p><button class="btn" data-act="spnew">Kosongkan form</button>` : `<p class="lead">Pilih jadwal final untuk mengisi nama petugas, tujuan, keperluan dan tanggal secara otomatis, atau isi manual. NIP dan pangkat diambil dari Data pegawai.</p>
 <div class="row" style="align-items:flex-end"><label style="flex:1 1 320px">Ambil dari jadwal final<select id="sp_j"><option value="">— isi manual —</option>${J.map((j) => `<option value="${j.id}"${s.jid === j.id ? ' selected' : ''}>${esc(dd(j.mulai) + ' · ' + j.nama + ' · ' + (JLN[j.layanan] || ''))}</option>`).join('')}</select></label><button class="btn" data-act="spnew">Kosongkan</button></div>`}</div>
 <div class="card"><h2>I. Nama yang berangkat</h2>${org.map((o, i) => `<div class="row sporg"><span class="note" style="margin:0;align-self:center;width:22px">${i + 1}.</span><label style="flex:2 1 220px">Nama<input data-spo="${i}" data-k="nama" value="${esc(o.nama)}" data-cbx="peg" autocomplete="off" placeholder="Ketik untuk mencari"></label><label style="flex:1 1 170px">NIP${o.nama && !o.nip ? ' <span style="color:var(--warn);font-weight:400">(tidak ada di Data pegawai)</span>' : ''}<input data-spo="${i}" data-k="nip" value="${esc(o.nip)}"></label><label style="flex:1 1 150px">Pangkat, Gol. Ruang<input data-spo="${i}" data-k="gol" value="${esc(o.gol || '')}"></label><button class="btn sm" data-act="spodel" data-i="${i}" style="align-self:flex-end" aria-label="Hapus nama">✕</button></div>`).join('')}
@@ -4208,7 +4212,7 @@ function spUI() {
 <div class="card"><h2>Rincian perjalanan</h2><div class="row">${fld('kota', 'II. Kota tujuan')}${fld('perlu', 'III. Keperluan', 'text', 'style="flex:2 1 320px"')}</div>
 <div class="row">${fld('pergi', 'V. Tanggal berangkat', 'date')}${fld('pulang', 'VI. Tanggal kembali', 'date')}<div class="note" style="align-self:flex-end;padding-bottom:10px">IV. Lama perjalanan dinas: <b>${spLama(s) ? spLama(s) + ' hari' : '–'}</b></div></div>
 <div class="row"><label>VII. Sumber / beban anggaran<select data-sp="beban">${[['', '— tidak diisi —'], ['RM', 'RM'], ['BLU', 'BLU']].map(([v, l]) => `<option value="${v}"${(['RM', 'BLU'].includes(s.beban) ? s.beban : '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>${fld('biaya', 'VIII. Biaya')}${fld('tempat', 'Tempat surat')}${fld('tgl', 'Tanggal surat', 'date')}</div></div>
-<div class="card"><h2>Penanda tangan</h2><div class="g3">${ttd('ppk', 'Pejabat Pembuat Komitmen')}${ttd('kep', 'Mengetahui: Kepala')}${ttd('ket', 'Ketua Tim')}</div><p class="note">Nama penanda tangan diingat untuk form berikutnya. Pilih dari daftar pegawai agar NIP terisi otomatis.</p>
+<div class="card"><h2>Penanda tangan</h2><div class="g3">${ttd('ppk', 'Pejabat Pembuat Komitmen')}${ttd('kep', 'Mengetahui')}${['ket', 'ket2', 'ket3', 'ket4'].slice(0, nK).map((k, i) => ttd(k, 'Ketua Tim' + (nK > 1 ? ' ' + (i + 1) : ''), nK > 1 && i === nK - 1 ? '<button class="btn sm" data-act="spketdel" aria-label="Hapus ketua tim">✕</button>' : '')).join('')}</div>${nK < 4 ? '<button class="btn sm" data-act="spketadd" style="margin-top:8px">+ Tambah ketua tim</button>' : ''}<p class="note">Nama penanda tangan diingat untuk form berikutnya. Pilih dari daftar pegawai agar NIP terisi otomatis.</p>
 <div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="drsave" data-k="sp">💾 Simpan ke rekap</button><button class="btn" data-act="dpv" data-k="sp">👁 Pratinjau</button><button class="btn pri" data-act="spdl" data-k="docx">⬇ Word</button><button class="btn pri" data-act="spdl" data-k="pdf">⬇ PDF</button></div></div>`;
 }
 const DOTS = { no: '....................', nip: '.......................', gol: '....................................', nm: '............................................' };
@@ -4221,7 +4225,7 @@ function spHtml(s) {
 <table style="width:100%;border-collapse:collapse;margin-left:20px;font-size:13.5px"><tr><td></td><td style="text-align:center">No. SPPD</td><td style="text-align:center">Nama*</td><td style="text-align:center">NIP*</td><td style="text-align:center">Pangkat, Gol. Ruang*</td></tr>${spRows(s).map((o, i) => `<tr><td style="width:30px">${i + 1}.</td><td style="text-align:center">${DOTS.no}</td><td style="text-align:center">${o ? esc(o.nama) : DOTS.nm}</td><td style="text-align:center">${o && o.nip ? esc(o.nip) : DOTS.nip}</td><td style="text-align:center">${o && o.gol ? esc(o.gol) : DOTS.gol}</td></tr>`).join('')}</table>
 <table style="border-collapse:collapse;margin-top:12px">${spItems(s).slice(1).map(([n, l, v]) => `<tr><td style="width:42px;padding:3px 0">${n}</td><td style="width:240px">${l}</td><td>: ${esc(v || '')}</td></tr>`).join('')}</table>
 <p style="text-align:right;margin:16px 40px 14px 0">${esc(s.tempat || 'Semarang')}, ${esc(tglPanjang(s.tgl || TODAY))}</p>
-<table style="width:100%;border-collapse:collapse"><tr>${sig('Pejabat Pembuat Komitmen', '&nbsp;', T.ppk)}${sig('Kepala', 'Mengetahui :', T.kep)}${sig('Ketua Tim', '&nbsp;', T.ket)}</tr></table></div>`;
+<table style="width:100%;border-collapse:collapse">${spRows3(spSigs(T)).map((r, ri) => `<tr>${r.map((x) => x ? sig(x[1], x[0] || '&nbsp;', x[2]) : '<td style="width:33%"></td>').join('')}</tr>${ri ? '' : ''}`).join('<tr><td colspan="3" style="height:16px"></td></tr>')}</table></div>`;
 }
 function spDocx(s) {
   const F = 'Times New Roman', r = (t, o = {}) => RF(t, Object.assign({f: F, sz: 24}, o)), T = s.ttd;
@@ -4231,7 +4235,7 @@ function spDocx(s) {
   const names = TBLB([`<w:tr>${['', 'No. SPPD', 'Nama*', 'NIP*', 'Pangkat, Gol. Ruang*'].map((t, i) => cell(t, i)).join('')}</w:tr>`].concat(spRows(s).map((o, i) => `<w:tr>${cell((i + 1) + '.', 0, 'right')}${cell(DOTS.no, 1)}${cell(o ? o.nama : DOTS.nm, 2)}${cell(o && o.nip ? o.nip : DOTS.nip, 3)}${cell(o && o.gol ? o.gol : DOTS.gol, 4)}</w:tr>`)), W1, false);
   const W2 = [700, 3600, 5600], items = TBLB(spItems(s).slice(1).map(([n, l, v]) => `<w:tr>${TC_(P_(r(n), {after: 60}), W2[0])}${TC_(P_(r(l), {after: 60}), W2[1])}${TC_(P_(r(': ' + (v || '')), {after: 60}), W2[2])}</w:tr>`), W2, false);
   const W3 = [3300, 3300, 3300], sg = (lbl, pre, t) => TC_([pre, lbl, '', '', '', ''].map((x) => P_(r(x), {jc: 'center', after: 0})).join('') + P_(r((t || {}).nama || '', {b: true}).replace('<w:rPr>', '<w:rPr><w:u w:val="single"/>'), {jc: 'center', after: 0}) + P_(r((t || {}).nip ? 'NIP. ' + t.nip : ''), {jc: 'center', after: 0}), 3300);
-  const sig = TBLB([`<w:tr>${sg('Pejabat Pembuat Komitmen', '', T.ppk)}${sg('Kepala', 'Mengetahui :', T.kep)}${sg('Ketua Tim', '', T.ket)}</w:tr>`], W3, false);
+  const sig = TBLB(spRows3(spSigs(T)).map((r) => `<w:tr>${r.map((x) => x ? sg(x[1], x[0], x[2]) : TC_(P_('', {after: 0}), 3300)).join('')}</w:tr>`), W3, false);
   return plainDocx(title + dash + P_(r('I.\tNama Yang Berangkat :'), {after: 120}).replace('<w:t xml:space="preserve">I.\tNama', '<w:t xml:space="preserve">I.</w:t><w:tab/><w:t xml:space="preserve">Nama') + names + P_(r(''), {after: 120}) + items + P_(r(`${s.tempat || 'Semarang'}, ${tglPanjang(s.tgl || TODAY)}`), {jc: 'right', before: 240, after: 360}) + sig, {mar: [1134, 850, 1134, 1300]});
 }
 function spPdf(s) {
@@ -4244,7 +4248,7 @@ function spPdf(s) {
   d.table(spItems(s).slice(1).map(([n, l, v]) => ({cells: [{runs: [[n]]}, {runs: [[l]]}, {runs: [[': ' + (v || '')]]}]})), [700, 3300, 5900], {sz, border: false, after: 10});
   d.para([[`${s.tempat || 'Semarang'}, ${tglPanjang(s.tgl || TODAY)}`]], {sz, align: 'right', after: 14});
   const sg = (pre, lbl, t) => ({runs: [[`${pre}\n${lbl}\n\n\n\n\n${(t || {}).nama || ''}\n${(t || {}).nip ? 'NIP. ' + t.nip : ''}`]], align: 'center'});
-  d.table([{cells: [sg(' ', 'Pejabat Pembuat Komitmen', T.ppk), sg('Mengetahui :', 'Kepala', T.kep), sg(' ', 'Ketua Tim', T.ket)]}], [3300, 3300, 3300], {sz, border: false});
+  d.table(spRows3(spSigs(T)).map((r) => ({cells: r.map((x) => x ? sg(x[0] || ' ', x[1], x[2]) : {runs: [[' ']]})})), [3300, 3300, 3300], {sz, border: false});
   return d.build();
 }
 function dPreview() {
@@ -4275,7 +4279,7 @@ document.addEventListener('input', (e) => {
   if (d.epr) { const r = epState().rows[+d.epr]; if (r) { if (d.k === 'p0' || d.k === 'p1') { r.per = r.per && r.per.length ? r.per : [['', '']]; r.per[0][+d.k[1]] = t.value; if (d.k === 'p0' && (!r.per[0][1] || r.per[0][1] < t.value)) r.per[0][1] = t.value; } else r[d.k] = t.value; epSave(); } return; }
   if (d.sp && t.type !== 'date') { spState()[d.sp] = t.value; spSave(); return; }
   if (d.spo) { const s = spState(); if (!s.org.length) s.org = [{nama: '', nip: '', gol: ''}]; s.org[+d.spo][d.k] = t.value; spSave(); return; }
-  if (d.spt) { spState().ttd[d.spt][d.k] = t.value; spSave(); return; }
+  if (d.spt) { const T = spState().ttd; T[d.spt] = T[d.spt] || {nama: '', nip: ''}; T[d.spt][d.k] = t.value; spSave(); return; }
 });
 document.addEventListener('change', async (e) => {
   const t = e.target, d = t.dataset;
@@ -4286,7 +4290,7 @@ document.addEventListener('change', async (e) => {
   if (t.id === 'sp_j') { if (t.value) { const j = S.jadwal.find((x) => x.id === t.value); if (j) spFrom(j); } else spState().jid = ''; spSave(); render(); return; }
   if (d.sp && t.type === 'date') { spState()[d.sp] = t.value; spSave(); render(); return; }
   if (d.spo && d.k === 'nama') { const s = spState(), o = s.org[+d.spo], g = pegFind(t.value); if (o && g) { o.nama = g.nama; o.nip = g.nip || o.nip; o.gol = pgFmt(g) || o.gol; spSave(); render(); } return; }
-  if (d.spt && d.k === 'nama') { const s = spState(), P = pegs(), g = P.find((p) => p.ttd === t.value) || pegFind(t.value); if (g) { s.ttd[d.spt].nip = g.nip || ''; if (g.ttd) s.ttd[d.spt].nama = g.ttd; spSave(); render(); } return; }
+  if (d.spt && d.k === 'nama') { const s = spState(), P = pegs(), g = P.find((p) => p.ttd === t.value) || pegFind(t.value); s.ttd[d.spt] = s.ttd[d.spt] || {nama: '', nip: ''}; if (g) { s.ttd[d.spt].nip = g.nip || ''; if (g.ttd) s.ttd[d.spt].nama = g.ttd; spSave(); render(); } return; }
 });
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, k = b.dataset.k;
@@ -4312,6 +4316,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'drdel') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tekan lagi untuk hapus'; return; } await store.del('dinas', b.dataset.id); toast('Dokumen dihapus dari rekap'); render(); return; }
   if (a === 'epdl') { await dRecSave('ep', true); const s = epState(), nm = `Exit permit ${dd(s.from)} - ${dd(s.to)}`.replace(/\//g, '-'); await saveFile(k === 'pdf' ? epPdf(s) : epDocx(s), nm + (k === 'pdf' ? '.pdf' : '.docx'), 'Exit permit diunduh'); return; }
   if (a === 'spnew') { const T = spState().ttd, K = S.dumum ? 'spU' : 'sp' + (jU() === 'sert' ? '' : '_' + jU()); S[K] = null; try { localStorage.removeItem('rk-' + K); } catch (er) {} spState().ttd = T; spSave(); render(); return; }
+  if (a === 'spketadd' || a === 'spketdel') { const T = spState().ttd, n = Math.max(1, +T.nKet || 1); T.nKet = a === 'spketadd' ? Math.min(4, n + 1) : Math.max(1, n - 1); spSave(); render(); return; }
   if (a === 'spoadd') { const s = spState(); if (!s.org.length) s.org = [{nama: '', nip: '', gol: ''}]; if (s.org.length < 10) s.org.push({nama: '', nip: '', gol: ''}); spSave(); render(); return; }
   if (a === 'spodel') { spState().org.splice(+b.dataset.i, 1); spSave(); render(); return; }
   if (a === 'spdl') { const s = spState(); if (!s.org.some((o) => o.nama)) { toast('Isi minimal satu nama yang berangkat'); return; } await dRecSave('sp', true); const nm = `SPPD ${s.org.filter((o) => o.nama).map((o) => o.nama.split(' ')[0]).join('-')} ${s.pergi || ''}`.trim(); await saveFile(k === 'pdf' ? spPdf(s) : spDocx(s), nm + (k === 'pdf' ? '.pdf' : '.docx'), 'Form SPPD diunduh'); return; }
