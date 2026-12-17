@@ -1,5 +1,5 @@
 /* RAPI · cache agar aplikasi cepat dibuka dan tetap tampil saat sinyal lemah */
-const V = 'rapi-v21';
+const V = 'rapi-v23';
 const PRIV = /(?:^|\/)(?:data\/[\w-]+|[\w-]+_seed)\.json/;
 const SHELL = ['./', 'index.html', 'rapi.js', 'config.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
