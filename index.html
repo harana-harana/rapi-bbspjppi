@@ -66,7 +66,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bp-lok{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:8px;border:1px dashed var(--line);border-radius:10px}.bp-lok .note{margin:0}
 .bp-cdm{display:none}.bp-cd{border:1px solid var(--line);background:var(--panel);border-radius:6px;font-size:12px;line-height:1;padding:2px 5px;cursor:pointer;color:var(--teal2);margin-left:2px}
 .bp-st td{padding:6px}.bp-st input,.bp-st select{margin:0;min-height:36px;padding:5px 8px;font-size:13.5px;min-width:90px}.bp-st td[data-l="Tipe/Jenis"] select{min-width:150px}.bp-st td[data-l="Tgl Produksi"] input{min-width:140px}.bp-ro{display:inline-block;padding:6px 8px;border-radius:8px;background:var(--panel2);font-size:13px;color:var(--mute);white-space:nowrap}
-.btn.bp-blue{background:#1d5fb8;border-color:#1d5fb8;color:#fff}
+.btn.bp-blue{background:#1d5fb8;border-color:#1d5fb8;color:#fff}.bp-edbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff8e6;border:1px solid #f3d58a;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}#bpa4 [data-ti][contenteditable]{cursor:text;border-radius:2px}#bpa4 [data-ti][contenteditable]:hover{background:rgba(255,213,79,.35);outline:1px dashed #d6a400}#bpa4 [data-ti][contenteditable]:focus{background:#fff3c4;outline:1px solid #d6a400}#bpa4 .bp-edd{background:rgba(255,213,79,.25)}
 .kld-bar{display:block;height:8px;border-radius:9px;background:var(--panel2);overflow:hidden;min-width:60px}.kld-bar i{display:block;height:100%;border-radius:9px}.kld-t{width:100%;border-collapse:collapse;font-size:14px}.kld-t th,.kld-t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.kld-t th{font-size:12.5px;color:var(--mute);font-weight:600}.kld-t .n{text-align:center;white-space:nowrap}.kld-t tr.kld-low td{background:#fff4e5}.kld-t tr.kld-tot td{background:var(--panel2)}.kld-pfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px 18px}.kld-pf b{display:block;font-size:13px;margin-bottom:4px}.kld-pf div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0;border-bottom:1px dashed var(--line)}.kld-pf em{font-style:normal;color:var(--mute);white-space:nowrap}.kld-c1{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,2fr) 36px;gap:10px;align-items:center;font-size:14px;padding:4px 0}.kld-c1 b{text-align:right}#kldfx .kf{--kc:var(--teal2)}
 .bp-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.bp-tabs button{border:0;background:none;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer}.bp-tabs button.on{color:var(--teal2);border-bottom-color:var(--teal2)}
 .bp-a4wrap{background:light-dark(#e9eeec,#0a1110);border-radius:12px;padding:16px;overflow:auto;max-height:80vh}.bp-a4{background:#fff;color:#111;width:min(100%,794px);margin:0 auto;padding:40px 48px;box-shadow:0 4px 18px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;color-scheme:light}.bp-a4.serif{font-family:'Times New Roman',Times,serif;font-size:14px}.bp-a4 p{margin:0 0 3px}.bp-a4 table{border-collapse:collapse;width:100%;margin:4px 0}.bp-a4 td{border:1px solid #888;padding:3px 5px;vertical-align:top}.bp-a4 td.vm{border-top:0}.bp-a4 .bp-hd{border-bottom:2px solid #333;margin-bottom:10px;padding-bottom:4px}.bp-a4 hr.pb{border:0;border-top:2px dashed #bbb;margin:18px -48px}
@@ -224,6 +224,48 @@ body.ro details.card>summary,body.ro [data-act=sradd]{display:none}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-105%);transition:transform .25s;height:100%}
 .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}#mbtn{display:inline-flex}.hero{grid-template-columns:1fr}.hero .bars{height:120px}}
 @media (max-width:600px){.kpi .v{font-size:21px}.kpi{padding:12px}.it{grid-template-columns:auto minmax(0,1fr)}.it .amt{grid-column:2;text-align:left}.hb{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;font-size:13px}.top .chip{display:none}}
+
+/* ===== Tema 2 (Des 2026): huruf lebih ringkas, warna pembeda per kartu ===== */
+:root{--bg:light-dark(#f1f4f6,#0b1413);--line:light-dark(#e1e7ea,#233533);--r:12px;--shadow:0 1px 2px rgba(16,35,31,.05),0 6px 18px -8px rgba(16,35,31,.12);
+--c1:#0f766e;--c2:#2563eb;--c3:#d97706;--c4:#7c3aed;--c5:#e11d48;--c6:#0891b2}
+body{font-size:13.5px;line-height:1.5}
+@media (min-width:861px){.app{grid-template-columns:240px minmax(0,1fr)}}
+.hero .bars span{font-size:10px}
+.side{background:linear-gradient(180deg,#0c524b 0%,#083c37 100%);padding:16px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.brand{padding:2px 8px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:4px}.brand b{font-size:15px}.brand span{font-size:11px}.mark{width:34px;height:34px;border-radius:10px}
+.grp{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;opacity:.55;padding:14px 10px 4px}
+.nav a{min-height:34px;padding:6px 10px;font-size:13px;border-radius:8px;gap:9px;color:#d5ebe6;position:relative}
+.nav a svg{width:16px;height:16px;opacity:.75}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.on{background:rgba(255,255,255,.13);color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--org)}
+.nav a.on svg{opacity:1;color:#ffc46b}
+.nav a.sub{margin-left:22px;min-height:30px;font-size:12.5px;padding:5px 10px}
+.side .foot{font-size:11px}
+.top{padding:12px clamp(14px,2.6vw,28px)}
+.top h1{font-size:clamp(16px,1.8vw,19px);font-weight:750;letter-spacing:-.1px}
+.wrap{gap:14px;padding:clamp(14px,2.4vw,26px)}
+.card{border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);border-color:light-dark(#e6ecee,#223432)}
+.card h2,h2{font-size:15px}.card h2{font-weight:700;letter-spacing:-.1px}
+.lead{font-size:13px}.note{font-size:12px}label{font-size:12px}
+input,select,textarea{min-height:38px;padding:7px 11px;font-size:13.5px;border-radius:8px;background:light-dark(#f7f9fa,#162523)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--teal3);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal3) 18%,transparent);background:var(--panel)}
+.btn{min-height:36px;padding:7px 14px;font-size:13px;border-radius:8px}.btn.sm{min-height:30px;padding:4px 10px;font-size:12.5px}
+.btn.pri{background:var(--teal2)}.btn.pri:hover{background:var(--teal)}
+.tabs{border-radius:12px;padding:4px}.tabs button{min-height:32px;padding:6px 13px;font-size:12.5px}
+.tag{font-size:11.5px}
+.kpis{gap:12px}
+.kpi{--ac:var(--c1);position:relative;overflow:hidden;padding:13px 15px 13px 18px;border-color:light-dark(#e6ecee,#223432);box-shadow:var(--shadow);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 8%,var(--panel)) 0%,var(--panel) 55%)}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac)}
+.kpis>.kpi:nth-child(6n+2),.kpis>div:nth-child(6n+2)>.kpi{--ac:var(--c2)}.kpis>.kpi:nth-child(6n+3){--ac:var(--c3)}.kpis>.kpi:nth-child(6n+4){--ac:var(--c4)}.kpis>.kpi:nth-child(6n+5){--ac:var(--c5)}.kpis>.kpi:nth-child(6n+6){--ac:var(--c6)}
+.kpi .l{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:color-mix(in srgb,var(--ac) 75%,var(--ink));font-weight:700}
+.kpi .v{font-size:22px;color:var(--ink)}.kpi .s,.kpi .note{font-size:11.5px}
+.bp-tbl,.kld-t{font-size:12.5px}.bp-tbl th{font-size:10.5px}.bp-tbl td{padding:8px 10px}
+.sx{min-height:38px;border-radius:8px}.sx .sx-in{min-height:28px}.sx-o{font-size:13px}.sx-chip{font-size:12px}
+.it{padding:10px 4px}
+.bp-step{box-shadow:var(--shadow)}.bp-flow>.bp-step:nth-child(4n+1){border-top:3px solid var(--c1)}.bp-flow>.bp-step:nth-child(4n+2){border-top:3px solid var(--c2)}.bp-flow>.bp-step:nth-child(4n+3){border-top:3px solid var(--c3)}.bp-flow>.bp-step:nth-child(4n+4){border-top:3px solid var(--c4)}
+.hero{border-radius:16px;background:linear-gradient(135deg,#0c524b,#0f6e64 60%,#13857a)}
+.appfoot{font-size:11.5px}
+@media (max-width:640px){input,select,textarea{font-size:16px}body{font-size:14px}}
 </style>
 </head>
 <body>
@@ -3366,8 +3408,8 @@ ${canWrite() ? `<div class="row" style="gap:6px;margin-top:8px;align-items:flex-
 function kldMount() { const sl = $('kldslot'); if (!sl) return; if (!S.kldNode) { const n = document.createElement('div'); n.id = 'kldfx'; n.innerHTML = kldFormHtml({p: 'kfi', email: kldSet().email}); kldBind(n); S.kldNode = n; } sl.appendChild(S.kldNode); }
 function kldDetail(r) { const b = r.b || {}, s = r.s || {}; return `<div class="kld-pfs">${KLD.profil.map(([k, q]) => `<div><b>${k}. ${esc(q)}</b><div>${esc(Array.isArray(b[k]) ? b[k].join(', ') : b[k] || '-')}</div></div>`).join('')}</div><div style="margin-top:8px">${KLD.dim.concat([['P', 'Keseluruhan', KLD.akhir]]).map(([c, nm, it]) => `<span class="tag">${esc(nm)}: ${it.map(([k]) => k + '=' + (s[k] || '-')).join(' ')}</span>`).join(' ')}</div><p style="margin:8px 0 0"><b>Perlu diperbaiki:</b> ${esc((r.c1 || []).join(', ') || '-')}</p>${['c2', 'c3', 'c4'].map((k, i) => r[k] ? `<p style="margin:4px 0 0"><b>${['Paling membantu', 'Kendala/keluhan', 'Saran'][i]}:</b> ${esc(r[k])}</p>` : '').join('')}<p style="margin:4px 0 0"><b>Bersedia dihubungi:</b> ${esc(r.c5 || '-')} ${r.c6 ? '· ' + esc(r.c6) : ''}</p>`; }
 function kldTLTab() {
-  const L = kldTL(), st = kldCalc(kldRows()), low = st.DM.filter((d) => d.m != null).sort((a, b) => a.m - b.m).slice(0, 3), c3 = kldRows().filter((r) => r.c3 || r.c4).slice(0, 30);
-  return `<div class="card"><h2>Daftar tindak lanjut ${kldY()}</h2><p class="lead">LKE 15.1 nilai 1,52 mensyaratkan lebih dari 2 tindak lanjut yang dipublikasikan daring. Isi tautan publikasinya di Pengaturan.</p>
+  const L = S.kldtlE || kldTL(), st = kldCalc(kldRows()), low = st.DM.filter((d) => d.m != null).sort((a, b) => a.m - b.m).slice(0, 3), c3 = kldRows().filter((r) => r.c3 || r.c4).slice(0, 30);
+  return `<div class="card"><h2>Daftar tindak lanjut ${kldY()}</h2><p class="lead">Setiap isian langsung tersimpan dan tampil di halaman hasil survei di website (paling lambat beberapa detik setelah tersimpan). LKE 15.1 nilai 1,52 mensyaratkan lebih dari 2 tindak lanjut yang dipublikasikan daring.</p>
 <div class="bp-tw"><table class="bp-tbl"><thead><tr><th>No</th><th>Temuan</th><th>Dimensi</th><th>Tindak lanjut</th><th>Penanggung jawab</th><th>Target</th><th>Status</th><th>Bukti/tautan</th><th class="r"></th></tr></thead><tbody>${L.map((x, i) => `<tr><td data-l="No">${i + 1}</td>${['temuan', 'dim', 'tl', 'pj', 'target', 'status', 'bukti'].map((k) => `<td data-l="${k}">${k === 'dim' ? `<select data-kldtl="${i}|${k}"${canWrite() ? '' : ' disabled'}><option value="">—</option>${KLD.dim.map(([c, nm]) => `<option${x[k] === nm ? ' selected' : ''}>${esc(nm)}</option>`).join('')}</select>` : k === 'status' ? `<select data-kldtl="${i}|${k}"${canWrite() ? '' : ' disabled'}>${['Direncanakan', 'Dalam proses', 'Selesai'].map((v) => `<option${x[k] === v ? ' selected' : ''}>${v}</option>`).join('')}</select>` : `<textarea data-kldtl="${i}|${k}" rows="2"${canWrite() ? '' : ' readonly'}>${esc(x[k] || '')}</textarea>`}</td>`).join('')}<td class="r">${canWrite() ? `<button class="btn sm" data-act="kldtldel" data-k="${i}" aria-label="Hapus">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
 ${canWrite() ? '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="kldtladd">+ Tambah tindak lanjut</button><button class="btn pri" data-act="kldtlsave">💾 Simpan</button></div>' : ''}</div>
 <div class="card"><h2>Bahan penyusunan</h2><p class="note">Dimensi terendah: ${low.map((d) => `<b>${esc(d.nm)}</b> (${kldF(d.m)})`).join(', ') || '-'}.</p>${c3.length ? c3.map((r) => `<div class="it"><div>${r.c3 ? `<b>Keluhan:</b> ${esc(r.c3)}` : ''}${r.c4 ? `<div><b>Saran:</b> ${esc(r.c4)}</div>` : ''}<div class="meta">${esc((r.b || {}).B2 || '')} · ${esc((r.c1 || []).join(', '))}</div></div></div>`).join('') : '<p class="note">Belum ada keluhan atau saran tertulis.</p>'}</div>`;
@@ -3383,7 +3425,7 @@ function kldSetTab() {
 <div class="row">${f('api', 'Alamat Apps Script RAPI (untuk file form di website)', {w: '1 1 300px', ph: 'https://script.google.com/macros/s/…/exec'})}${f('gsheet', 'Gsheet respons Google Form (opsional)', {w: '1 1 300px'})}</div>
 ${kldTtdUI(s)}${f('dasarST', 'Surat tugas/SK pelaksanaan survei (opsional)', {w: '1 1 100%'})}
 <h3 style="margin:14px 0 6px;font-size:15px">Layanan digital & fitur umpan balik</h3><div class="bp-tw"><table class="bp-tbl"><thead><tr><th>Layanan digital</th><th>Alamat</th><th>Fungsi</th><th>Tanggal pasang tombol "Berikan Masukan"</th></tr></thead><tbody>${s.ld.map((r, i) => `<tr>${r.map((v, k) => `<td data-l="${['Layanan', 'Alamat', 'Fungsi', 'Tombol'][k]}"><input data-kldld="${i}|${k}" value="${esc(v)}"${k === 3 ? ' type="date"' : ''}${canWrite() ? '' : ' disabled'}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
-${canWrite() ? '<button class="btn pri" data-act="kldsetsave" style="margin-top:10px">💾 Simpan pengaturan</button>' : ''}</div>`;
+<p class="note">Setiap isian langsung tersimpan begitu pindah ke kolom lain (muncul tulisan "Tersimpan").</p></div>`;
 }
 function kldTtdUI(s) {
   const ro = canWrite() ? '' : ' disabled', P = pegs().map((p) => ({v: p.nama, l: p.nama, d: [p.nip, p.jabatan].filter(Boolean).join(' · ')}));
@@ -3537,14 +3579,18 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', async (e) => {
   const t = e.target, d = t.dataset || {};
   if (t.id === 'kldy') { S.kldy = t.value; S.kldtlE = null; render(); return; }
-  if (d.kldttd) { if (!canWrite()) return; await kldSetPatch({[d.kldttd]: t.value.trim()}); toast('Tersimpan'); return; }
-  if (d.kldtl) { const [i, k] = d.kldtl.split('|'); S.kldtlE = S.kldtlE || JSON.parse(JSON.stringify(kldTL())); S.kldtlE[+i][k] = t.value; return; }
+  if (d.kldttd || d.kldset || d.kldld) { if (!canWrite()) return; await new Promise((r) => setTimeout(r, 30)); let patch;
+    if (d.kldttd) patch = {[d.kldttd]: t.value.trim()};
+    else if (d.kldset) patch = {[d.kldset]: d.kldset === 'tutup' || d.kldset === 'sembunyiHasil' ? !!t.value : t.value.trim()};
+    else { const [i, k] = d.kldld.split('|'), ld = kldSet().ld.map((r) => r.slice()); ld[+i][+k] = t.value.trim(); patch = {ld}; }
+    await kldSetPatch(patch); toast('Tersimpan'); return; }
+  if (d.kldtl) { if (!canWrite()) return; const [i, k] = d.kldtl.split('|'); S.kldtlE = S.kldtlE || JSON.parse(JSON.stringify(kldTL())); S.kldtlE[+i][k] = t.value; const L = S.kldtlE; await new Promise((r) => setTimeout(r, 30)); await store.put('kldm', 'tl-' + kldY(), {list: JSON.parse(JSON.stringify(L))}); toast('Tersimpan'); return; }
   if (t.id === 'kldimp' && t.files[0]) { const f = t.files[0]; try { let rows; if (/\.csv$/i.test(f.name)) rows = csvParse(await f.text()); else { if (!(await xlReady())) { toast('Pembaca Excel gagal dimuat'); return; } const wb = XLSX.read(await f.arrayBuffer(), {type: 'array', cellDates: true}); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, raw: false, defval: ''}); } await kldImport(rows); } catch (er) { console.error(er); toast('Gagal membaca file'); } t.value = ''; return; }
 });
 document.addEventListener('click', async (e) => {
   const b = e.target.closest && e.target.closest('[data-act^="kld"]'); if (!b) return; const a = b.dataset.act, id = b.dataset.id;
   if (['kldinput', 'klddel', 'kldtladd', 'kldtldel', 'kldtlsave', 'kldsetsave', 'kldpull'].includes(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
-  if (a === 'kldtab') { S.kldtab = b.dataset.k; render(); return; }
+  if (a === 'kldtab') { S.kldtab = b.dataset.k; S.kldtlE = null; render(); return; }
   if (a === 'kldcopy') { const x = $(b.dataset.k); try { await navigator.clipboard.writeText(x.value); toast('Disalin'); } catch (er) { x.select(); document.execCommand('copy'); toast('Disalin'); } return; }
   if (a === 'kldinput') { const r = $('kldfx'), x = kldRead(r); if (x.err) { toast(x.err); if (x.at) kldMark(r, x.at); return; } const o = Object.assign(x.rec, {t: new Date().toISOString(), thn: kldY(), src: 'app', by: myName()}); S.kldNode = null; await store.put('kld', 'A' + Date.now().toString(36) + uid().slice(-3), o); toast('Jawaban disimpan'); render(); const r2 = $('kldslot'); if (r2) r2.scrollIntoView({block: 'start'}); return; }
   if (a === 'kldop') { S.kldop = S.kldop === id ? null : id; render(); return; }
@@ -3572,10 +3618,11 @@ const bpSniLbl = (x) => x.tipe + ' · ' + x.std;
 const bpSniOpts = () => bpSni().map((x) => ({v: x.id, l: bpSniLbl(x), d: (x.no ? x.no + '. ' : '') + String(x.sub || x.lingkup || '').replace(/\s*\([\d.]+\)$/, '') + (x.subkon ? ' · subkon ' + x.subkon : '')}));
 const BPPPC0 = ['Aditya Pradhana', 'Argentha Ardhy', 'Catur Puspitasari', 'Erga Wahyuni', 'Fajar Ari Hidayat', 'Meyliza Fatmasari', 'Moushinta Putri Ali', 'Putri Erdia Ningrum', 'Rachmat A', 'Rado Hanna Piala', 'Rizky Pratama Nugroho', 'Sidna Kosim Amrulah', 'Patricia Lityaningtyas', 'Yuni Wulandari'];
 const bpPpcNames = () => ((S.ppcm || []).find((x) => x.id === 'ppcl') || {}).list || BPPPC0;
-const bpPpc = () => bpPpcNames().map((n) => { const p = pets().find((x) => nrm(x.nama) === nrm(n)) || {}; return {id: p.id || n, nick: n, full: n, jab: p.jabatan || 'PPC'}; }).sort((a, b) => a.full.localeCompare(b.full));
+const bpNickMap = () => { const m = {}; Object.entries(BPNICK0).forEach(([k, v]) => m[v] = k); return Object.assign(m, ((S.ppcm || []).find((x) => x.id === 'ppcl') || {}).nick || {}); };
+const bpPpc = () => { const nm = bpNickMap(); return bpPpcNames().map((n) => { const p = pets().find((x) => nrm(x.nama) === nrm(n)) || {}; return {id: p.id || n, nick: nm[n] || '', full: n, jab: p.jabatan || 'PPC'}; }).sort((a, b) => a.full.localeCompare(b.full)); };
 const bpPpcOpts = () => bpPpc().map((p) => ({v: p.full, l: p.full, d: p.jab || ''}));
 const BPNICK0 = {Tyas: 'Patricia Lityaningtyas', Putri: 'Putri Erdia Ningrum', Yuni: 'Yuni Wulandari', Erga: 'Erga Wahyuni', Fajar: 'Fajar Ari Hidayat', Aditya: 'Aditya Pradhana', Moshi: 'Moushinta Putri Ali', Rachmat: 'Rachmat A', Sidna: 'Sidna Kosim Amrulah', Rizky: 'Rizky Pratama Nugroho', MeyL: 'Meyliza Fatmasari', Rado: 'Rado Hanna Piala'};
-const bpFull = (n) => BPNICK0[n] || n;
+const bpFull = (n) => { if (BPNICK0[n]) return BPNICK0[n]; const e = Object.entries(bpNickMap()).find(([f, k]) => k && nrm(k) === nrm(n)); return e ? e[0] : n; };
 const BPTPL = {jadwal: ['F 8.11.0.1 Rencana pengambilan contoh', 'Rencana'], ba: ['F 8.11.0.2 Berita acara pengambilan contoh', 'BAPC'], label: ['F 8.11.0.3 Label contoh uji', 'Label'], subkon: ['F 8.11.0.4 Surat persetujuan subkontrak', 'Persetujuan subkontrak']};
 function bpVals(f) {
   const d = pd(f.tgl || TODAY), V = {NO_BA: f.noBA, KODE_LS: f.kode, HARI: HARI[d.getDay()], TGL: String(d.getDate()), TGL_HURUF: cap1(tbw(d.getDate())), BULAN: BULAN[d.getMonth()], TAHUN: String(d.getFullYear()), TAHUN_HURUF: cap1(tbw(d.getFullYear())), TANGGAL: tglPanjang(f.tgl || TODAY), TGL_ANGKA: f.tgl ? f.tgl.split('-').reverse().join('-') : '',
@@ -3694,7 +3741,7 @@ ${S.bpdocs ? bpDocPanel(f) : ''}`;
 function bpDocPanel(f) {
   const k = S.bpdoc || 'jadwal', keys = ['jadwal', 'ba', 'label'].concat(bpVals(f).SUBKON ? ['subkon'] : []), NM = {jadwal: '1. Jadwal (F8.11.0.1)', ba: '2. Berita Acara (F8.11.0.2)', label: '3. Label Contoh Uji (F8.11.0.3)', subkon: '4. Persetujuan Subkontrak (F8.11.0.4)'};
   return `<div class="card" id="bpdocs"><div class="bp-ch"><h2>Preview Dokumen PPC (A4)</h2><button class="btn sm" data-act="bpdocx">Tutup</button></div><div class="bp-tabs">${keys.map((x) => `<button class="${x === k ? 'on' : ''}" data-act="bpdoc" data-k="${x}">${NM[x]}</button>`).join('')}</div>
-<div class="row" style="gap:8px;margin:8px 0"><button class="btn bp-blue" data-act="bpwordc" data-k="${k}">⬇ Unduh ${esc(BPTPL[k][1])} (.docx)</button><span class="note" style="margin:auto 0">Teks bisa diubah di Word setelah diunduh.</span></div><div class="bp-a4wrap"><div class="bp-pages" id="bpa4">Memuat pratinjau…</div></div></div>`;
+<div class="bp-edbar"><span>✏ <b>Klik langsung teks pada kertas untuk mengubah isian.</b> Perubahan tersimpan di form ini dan ikut ke Word. <span id="bpedn"></span></span><span style="flex:1"></span>${canWrite() ? `<button class="btn sm" data-act="bpedreset" data-k="${k}">↺ Reset Teks</button>` : ''}<button class="btn sm bp-blue" data-act="bpwordc" data-k="${k}">⬇ Unduh ${esc(BPTPL[k][1])} (.docx)</button></div><div class="bp-a4wrap"><div class="bp-pages" id="bpa4">Memuat pratinjau…</div></div></div>`;
 }
 /* ---------- pratinjau Word (.docx) → HTML halaman ---------- */
 function bpDocHtml(files) {
@@ -3736,7 +3783,7 @@ function bpDocHtml(files) {
     const base = Object.assign({}, cellRp || {}, styR(sid)); let pageBreak = false;
     const items = []; /* {t:'txt',h,w} | {t:'tab'} */
     const run = (r) => { const o = rpOf(c1(r, 'rPr'), base); if (o.hide) return; const st = css(o); r.childNodes.forEach((c) => { if (c.nodeType !== 1) return; const n = c.localName;
-      if (n === 't') { const t = c.textContent; items.push({sz: o.sz || DEF.sz, h: `<span style="${st}">${esc(t).replace(/ {2,}/g, (m) => '&nbsp;'.repeat(m.length))}</span>`, w: tw2(t, o)}); }
+      if (n === 't') { const t = c.textContent, ti = CUR === 'word/document.xml' ? c.getAttribute('data-ti') : null; items.push({sz: o.sz || DEF.sz, h: `<span style="${st}"${ti != null ? ` data-ti="${ti}"` : ''}>${esc(t).replace(/ {2,}/g, (m) => '&nbsp;'.repeat(m.length))}</span>`, w: tw2(t, o)}); }
       else if (n === 'tab' || n === 'ptab') items.push({tab: 1});
       else if (n === 'br') { if (av(c, 'type') === 'page') pageBreak = true; else items.push({h: '<br>', w: 0, br: 1}); }
       else if (n !== 'rPr') { const bl = c.getElementsByTagNameNS('*', 'blip')[0] || c.getElementsByTagNameNS('*', 'imagedata')[0], rid = bl && (bl.getAttribute('r:embed') || bl.getAttribute('r:id')), ex = c.getElementsByTagNameNS('*', 'extent')[0], src = rid && img(rid); if (src) { const w = ex ? +ex.getAttribute('cx') / 9525 : 0; items.push({h: `<img src="${src}" alt="" style="${ex ? `width:${w.toFixed(0)}px;height:${(+ex.getAttribute('cy') / 9525).toFixed(0)}px` : 'max-width:100%'}">`, w: w * 15}); } } }); };
@@ -3773,24 +3820,37 @@ function bpDocHtml(files) {
   let PB = false;
   const blk = (el) => [...el.childNodes].map((c) => { if (c.nodeType !== 1) return ''; if (c.localName === 'p') { const r = para(c); if (r.pb) { PB = true; return r.h + '<!--PB-->'; } return r.h; } if (c.localName === 'tbl') return tbl(c); if (c.localName === 'sdt') return blk(c1(c, 'sdtContent') || c); return ''; }).join('');
   /* halaman */
-  const doc = X(get('word/document.xml')), body = c1(doc, 'body'), sp = c1(body, 'sectPr'), pg = c1(sp, 'pgSz'), mg = c1(sp, 'pgMar');
+  const doc = X(get('word/document.xml')); [...doc.getElementsByTagNameNS(W, 't')].forEach((t, i) => t.setAttribute('data-ti', i));
+  const body = c1(doc, 'body'), sp = c1(body, 'sectPr'), pg = c1(sp, 'pgSz'), mg = c1(sp, 'pgMar');
   const pw = tw(av(pg, 'w') || 11906), ph = tw(av(pg, 'h') || 16838), mt = tw(Math.abs(+av(mg, 'top') || 1440)), ml = tw(av(mg, 'left') || 1440), mr = tw(av(mg, 'right') || 1440), hd = tw(av(mg, 'header') || 720);
   const href = ch(sp, 'headerReference').find((h) => av(h, 'type') === 'default') || ch(sp, 'headerReference')[0], rid = href && href.getAttribute('r:id'), hfile = rid && (IMG['word/document.xml'] || {})[rid] ? 'word/' + IMG['word/document.xml'][rid] : null;
   let hh = ''; if (hfile) { CUR = hfile; hh = blk(X(get(hfile))); CUR = 'word/document.xml'; }
   const pages = blk(body).split('<!--PB-->');
   return {w: pw, html: pages.map((pgh) => `<div class="bp-pg" style="width:${pw.toFixed(0)}px;min-height:${ph.toFixed(0)}px;padding:${mt.toFixed(0)}px ${mr.toFixed(0)}px ${tw(720).toFixed(0)}px ${ml.toFixed(0)}px;font-family:'${DEF.font}',Arial,sans-serif;font-size:${DEF.sz / 2}pt">${hh ? `<div class="bp-pgh" style="top:${hd.toFixed(0)}px;left:${ml.toFixed(0)}px;width:${(pw - ml).toFixed(0)}px;height:${(ph - hd).toFixed(0)}px">${hh}</div>` : ''}<div class="bp-pgb">${pgh}</div></div>`).join('')};
 }
-async function bpBuild(f, key) {
+async function bpBuild(f, key, o) {
   const T = await ctFiles('bp_' + key), V = bpVals(f), td = new TextDecoder(), out = [];
   for (const [n, d] of T.files) {
     if (!/^word\/(document|header\d*|footer\d*)\.xml$/.test(n)) { out.push([n, d]); continue; }
     let x = td.decode(d);
     if (key === 'label' && n === 'word/document.xml') { const b0 = x.indexOf('<w:body>') + 8, sp = x.lastIndexOf('<w:sectPr'), body = x.slice(b0, sp); x = x.slice(0, b0) + (f.sampel || []).map((s, i) => ctFillXml(body, Object.assign({}, V, bpSV(s, i)))).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>') + x.slice(sp); }
-    out.push([n, ctFillXml(bpRowsXml(x, f), V)]);
+    let y2 = ctFillXml(bpRowsXml(x, f), V);
+    const ed = !(o && o.noEd) && n === 'word/document.xml' && f.ed && f.ed[key];
+    if (ed && Object.keys(ed).length) y2 = bpApplyEd(y2, ed);
+    out.push([n, y2]);
   }
   return out;
 }
-async function bpPrevRender() { const el = $('bpa4'); if (!el || !S.bpf) return; try { const r = bpDocHtml(await bpBuild(bpFix(JSON.parse(JSON.stringify(S.bpf))), S.bpdoc || 'jadwal')); el.innerHTML = r.html; const fit = () => { const w = el.parentNode.clientWidth - 24; el.style.zoom = Math.min(1, w / r.w).toFixed(3); }; fit(); } catch (e) { console.error(e); el.textContent = 'Pratinjau gagal: ' + e.message; } }
+function bpApplyEd(xml, ed) {
+  try { const d = new DOMParser().parseFromString(xml, 'application/xml'), T = d.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main', 't');
+    Object.entries(ed).forEach(([i, e]) => { const t = T[+i]; if (t && e && t.textContent === e.o) { t.textContent = e.n; t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); } });
+    return new XMLSerializer().serializeToString(d); } catch (e) { console.error(e); return xml; }
+}
+function bpEdCount() { const n = Object.keys(((S.bpf || {}).ed || {})[S.bpdoc || 'jadwal'] || {}).length, el = $('bpedn'); if (el) el.innerHTML = n ? `<span class="bp-pill o">${n} teks diubah</span>` : ''; }
+async function bpPrevRender() { const el = $('bpa4'); if (!el || !S.bpf) return; try { const k = S.bpdoc || 'jadwal', r = bpDocHtml(await bpBuild(bpFix(JSON.parse(JSON.stringify(S.bpf))), k, {noEd: 1})); const el2 = $('bpa4'); if (el2 !== el) return; el.innerHTML = r.html; el.dataset.k = k + '|' + (S.bpf.rid || ''); const ed = (S.bpf.ed || {})[k] || {}; el.querySelectorAll('[data-ti]').forEach((sp) => { const o = sp.textContent.replace(/\u00a0/g, ' '); sp.dataset.o = o; if (canWrite()) { sp.contentEditable = 'true'; sp.spellcheck = false; } const e = ed[sp.dataset.ti]; if (e && e.o === o) { sp.textContent = e.n; sp.classList.add('bp-edd'); } }); bpEdCount(); const fit = () => { const w = el.parentNode.clientWidth - 24; el.style.zoom = Math.min(1, w / r.w).toFixed(3); }; fit(); } catch (e) { console.error(e); el.textContent = 'Pratinjau gagal: ' + e.message; } }
+const bpEdSave = (e) => { const sp = e.target.closest && e.target.closest('#bpa4 [data-ti]'); if (!sp || !S.bpf || !canWrite()) return; const k = S.bpdoc || 'jadwal', ti = sp.dataset.ti, o = sp.dataset.o, n = sp.innerText.replace(/\u00a0/g, ' ').replace(/\n+/g, ' '); S.bpf.ed = S.bpf.ed || {}; const E = S.bpf.ed[k] = S.bpf.ed[k] || {}; if (n === o) delete E[ti]; else E[ti] = {o, n}; sp.classList.toggle('bp-edd', n !== o); bpDraft(); bpEdCount(); };
+document.addEventListener('focusout', bpEdSave); document.addEventListener('input', bpEdSave);
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#bpa4 [data-ti]')) { e.preventDefault(); e.target.blur(); } });
 /* ---------- upload BAP & disposisi ---------- */
 function bpUpload() {
   const y = bpYr(), F = S.ppcform.filter((f) => String(f.thn) === y).sort((a, b) => (b.tgl || '').localeCompare(a.tgl || '')), f = S.ppcform.find((x) => x.id === (S.bpup || {}).id), u = S.bpup || {};
@@ -3871,7 +3931,7 @@ function bpMaster() {
 <div class="row"><label style="flex:2 1 260px">Link TinyURL Disposisi (Untuk Pesan WA)<input data-bpset="tiny" value="${esc(s.tiny)}"></label><label>Offset Nomor LS Terakhir (${y})<input type="number" data-bpset="offLS" value="${esc((s.offLS || {})[y] || 0)}"></label><label>Offset Nomor BA Terakhir (${y})<input type="number" data-bpset="offBA" value="${esc((s.offBA || {})[y] || 0)}"></label></div>
 <label>Folder Drive scan BAP (sub-folder tahun dibuat otomatis)<input data-bpset="folder" value="${esc(s.folder)}"></label><div class="row"><label style="flex:1 1 300px">Metode sampling bawaan<textarea data-bpset="metode" rows="2">${esc(s.metode)}</textarea></label><label style="flex:1 1 300px">Keterangan BAPC bawaan<textarea data-bpset="ket" rows="2">${esc(s.ket)}</textarea></label></div>${canWrite() ? '<button class="btn pri" data-act="bpsetsave" style="margin-top:8px">💾 Simpan ke Server</button>' : ''}</div>
 <div class="card"><div class="bp-ch"><h2 style="margin:0">Master Petugas PPC (${bpPpc().length} Orang)</h2></div>
-<div class="bp-tw"><table class="bp-tbl"><thead><tr><th>No</th><th>Nama Lengkap (Register, Disposisi & Cetak Dokumen)</th><th>Jabatan</th><th class="r">Aksi</th></tr></thead><tbody>${bpPpc().map((p, i) => `<tr><td data-l="No">${i + 1}</td><td data-l="Nama"><b>${esc(p.full)}</b></td><td data-l="Jabatan">${esc(p.jab || '')}</td><td class="r">${canWrite() ? `<button class="btn sm" data-act="bpppcdel" data-k="${esc(p.full)}" aria-label="Hapus ${esc(p.full)}">Hapus</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+<div class="bp-tw"><table class="bp-tbl"><thead><tr><th>No</th><th>Nickname</th><th>Nama Lengkap (Register, Disposisi & Cetak Dokumen)</th><th>Jabatan</th><th class="r">Aksi</th></tr></thead><tbody>${bpPpc().map((p, i) => S.bpppced === p.full ? `<tr class="bp-erow"><td data-l="No">${i + 1}</td><td data-l="Nickname"><input id="bppe-nick" value="${esc(p.nick)}" placeholder="Panggilan"></td><td data-l="Nama"><input id="bppe-full" value="${esc(p.full)}"></td><td data-l="Jabatan">${esc(p.jab || '')}</td><td class="r bp-ak"><button class="btn sm pri" data-act="bpppcsave" data-k="${esc(p.full)}">Simpan</button><button class="btn sm" data-act="bpppcx">Batal</button></td></tr>` : `<tr><td data-l="No">${i + 1}</td><td data-l="Nickname">${esc(p.nick || '-')}</td><td data-l="Nama"><b>${esc(p.full)}</b></td><td data-l="Jabatan">${esc(p.jab || '')}</td><td class="r bp-ak">${canWrite() ? `<button class="btn sm" data-act="bpppced" data-k="${esc(p.full)}" aria-label="Edit ${esc(p.full)}">✏ Edit</button><button class="btn sm" data-act="bpppcdel" data-k="${esc(p.full)}" aria-label="Hapus ${esc(p.full)}">Hapus</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
 ${canWrite() ? `<label style="margin-top:10px">+ Tambah PPC (cari dari data pegawai)${sx('bpm-add', [...new Set([...(S.pegawai || []).filter((p) => !p.hapus).map((p) => p.nama), ...pets().map((p) => p.nama)].filter(Boolean))].filter((n) => !bpPpcNames().includes(n)).sort().map((n) => ({v: n, l: n})), [], {ph: 'Ketik nama pegawai…'})}</label>` : ''}</div>
 <div class="card"><div class="bp-ch"><div><h2 style="margin:0">Master Database SNI (${bpSni().length} Item)</h2><p class="lead">Sesuai lampiran sertifikat akreditasi LSPr-016-IDN (berlaku 4 Mei 2026 – 3 Mei 2031).</p></div><div class="row" style="gap:6px;flex:0 1 auto"><select id="bpmlf" style="margin:0;width:auto;min-height:38px;font-size:14px"><option value="">Semua Lingkup</option>${LG.map((x) => `<option${lf === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${canWrite() ? '<button class="btn sm pri" data-act="bpsninew">+ Tambah SNI</button>' : ''}</div></div>
 ${E ? `<div class="bp-edit"><div class="row"><label>Standar Produk *<input data-bpsn="std" value="${esc(E.std || '')}" placeholder="SNI 3553:2023"></label><label>Lingkup<input data-bpsn="lingkup" value="${esc(E.lingkup || '')}" list="bplg"></label><label style="flex:2 1 220px">Tipe/Jenis *<input data-bpsn="tipe" value="${esc(E.tipe || '')}"></label></div><div class="row"><label style="flex:2 1 240px">Type (pisah koma)<input data-bpsn="type" value="${esc(E.type || '')}" placeholder="Cup, Botol, Galon"></label><label>Subkon<input data-bpsn="subkon" value="${esc(E.subkon || '')}"></label></div><datalist id="bplg">${LG.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><div class="row" style="gap:6px;margin-top:8px"><button class="btn pri" data-act="bpsnisave">Simpan</button><button class="btn" data-act="bpsnix">Batal</button>${E.id ? '<button class="btn" data-act="bpsnidel">Hapus</button>' : ''}</div></div>` : ''}
@@ -3879,7 +3939,7 @@ ${E ? `<div class="bp-edit"><div class="row"><label>Standar Produk *<input data-
 <div class="card"><h2>Master Word</h2><p class="lead">Master bawaan diambil dari F 8.11.0.1–0.4. Bila formulir direvisi, unggah Word barunya; isian ditulis {{NAMA_ISIAN}} dan baris tabel contoh {{S_…}} diulang otomatis.</p>
 ${Object.entries(BPTPL).map(([k, [nm]]) => `<div class="it" style="grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center"><div><b>${esc(nm)}</b><div class="meta">${up(k) ? 'Memakai master unggahan' : 'Master bawaan'}</div></div><button class="btn sm" data-act="cttpldl" data-k="bp_${k}">⬇ Unduh</button>${canWrite() ? `<label class="btn sm" style="cursor:pointer">⬆ ${up(k) ? 'Ganti' : 'Unggah'}<input type="file" accept=".docx" data-cttpl="bp_${k}" hidden></label>` : '<span></span>'}</div>`).join('')}</div>`;
 }
-SXH.bpm = (k, v, rm) => { if (!canWrite()) { toast('Akun Anda hanya untuk memantau'); return; } if (k !== 'add' || rm) return; const list = bpPpcNames().concat([v]); store.put('ppcm', 'ppcl', {list}); const d = (S.ppcm || []).find((x) => x.id === 'ppcl'); if (d) d.list = list; else (S.ppcm = S.ppcm || []).push({id: 'ppcl', list}); toast(v + ' ditambahkan'); };
+SXH.bpm = (k, v, rm) => { if (!canWrite()) { toast('Akun Anda hanya untuk memantau'); return; } if (k !== 'add' || rm) return; const list = bpPpcNames().concat([v]); store.put('ppcm', 'ppcl', {list, nick: ((S.ppcm || []).find((x) => x.id === 'ppcl') || {}).nick || {}}); const d = (S.ppcm || []).find((x) => x.id === 'ppcl'); if (d) d.list = list; else (S.ppcm = S.ppcm || []).push({id: 'ppcl', list}); toast(v + ' ditambahkan'); };
 /* ---------- simpan & ekspor ---------- */
 function bpFix(f) {
   const sv = (f.sampel || []).map((x) => bpSni().find((z) => z.id === x.sniId)).filter(Boolean);
@@ -3934,7 +3994,7 @@ document.addEventListener('change', async (e) => {
 document.addEventListener('click', async (e) => {
   if (S.bpmenu && !(e.target.closest && e.target.closest('.bp-mw'))) { S.bpmenu = null; setTimeout(render, 0); }
   const b = e.target.closest && e.target.closest('[data-act^="bp"]'); if (!b) return; const a = b.dataset.act, id = b.dataset.id;
-  if (['bpbook', 'bpsave', 'bpgen', 'bpbatal', 'bpsetsave', 'bpsnisave', 'bpsnidel', 'bplsave', 'bpldel', 'bpopen', 'bplapor', 'bpedit', 'bpppcdel'].includes(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
+  if (['bpbook', 'bpsave', 'bpgen', 'bpbatal', 'bpsetsave', 'bpsnisave', 'bpsnidel', 'bplsave', 'bpldel', 'bpopen', 'bplapor', 'bpedit', 'bpppcdel', 'bpppced', 'bpppcsave', 'bpedreset'].includes(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
   if (a === 'bpgo') { bpGo(b.dataset.k); return; }
   if (a === 'bpmenu') { S.bpmenu = S.bpmenu === id ? null : id; render(); return; }
   if (a === 'bpmode') { S.bpbook = Object.assign({}, S.bpbook, {mode: b.dataset.k}); render(); return; }
@@ -3970,6 +4030,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'bpdoc') { S.bpdoc = b.dataset.k; render(); setTimeout(bpPrevRender, 20); return; }
   if (a === 'bpdocx') { S.bpdocs = false; render(); return; }
   if (a === 'bpwordc') { bpWord(S.bpf, b.dataset.k); return; }
+  if (a === 'bpedreset') { if (!S.bpf || !confirm('Kembalikan semua teks dokumen ini ke isian otomatis?')) return; if (S.bpf.ed) delete S.bpf.ed[b.dataset.k]; bpDraft(); bpPrevRender(); toast('Teks dikembalikan'); return; }
   if (a === 'bpword') { S.bpmenu = null; const f = S.ppcform.find((x) => x.id === id); if (f) bpWord(JSON.parse(JSON.stringify(f)), b.dataset.k); render(); return; }
   if (a === 'bpupgo') { S.bpmenu = null; S.bpup = {id}; bpGo('upload'); return; }
   if (a === 'bprefresh') { render(); toast('Daftar diperbarui'); return; }
@@ -3988,7 +4049,10 @@ document.addEventListener('click', async (e) => {
   if (a === 'bplsave') { const l = S.bplok; if (!(l.pt || '').trim()) { toast('Isi nama perusahaan'); return; } const m = String(l.ll ?? (l.lat ? l.lat + ',' + l.lng : '')).match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/); const o = Object.assign({}, l, {lat: m ? +m[1] : '', lng: m ? +m[2] : '', by: myName(), at: TODAY}); delete o.ll; const lid = o.id || 'LOK-' + Date.now().toString(36); delete o.id; await store.put('ppclok', lid, o); S.bplok = null; toast('Lokasi disimpan'); render(); return; }
   if (a === 'bpldel') { if (S.bplok && S.bplok.id && confirm('Hapus lokasi ini?')) { await store.del('ppclok', S.bplok.id); S.bplok = null; render(); } return; }
   if (a === 'bpsetsave') { const y = bpYr(), s = bpSet(), o = {}; document.querySelectorAll('[data-bpset]').forEach((x) => o[x.dataset.bpset] = x.value.trim()); const n = Object.assign({}, s, o, {offLS: Object.assign({}, s.offLS, {[y]: +o.offLS || 0}), offBA: Object.assign({}, s.offBA, {[y]: +o.offBA || 0})}); delete n.id; await store.put('ppcm', 'set', n); toast('Pengaturan disimpan ke server'); render(); return; }
-  if (a === 'bpppcdel') { const v = b.dataset.k; if (!confirm('Keluarkan ' + v + ' dari daftar PPC?')) return; const list = bpPpcNames().filter((x) => x !== v); await store.put('ppcm', 'ppcl', {list}); const d = (S.ppcm || []).find((x) => x.id === 'ppcl'); if (d) d.list = list; render(); return; }
+  if (a === 'bpppced') { S.bpppced = b.dataset.k; render(); setTimeout(() => { const x = $('bppe-nick'); if (x) x.focus(); }, 0); return; }
+  if (a === 'bpppcx') { S.bpppced = null; render(); return; }
+  if (a === 'bpppcsave') { if (!canWrite()) return; const old = b.dataset.k, full = ($('bppe-full').value || '').trim(), nick = ($('bppe-nick').value || '').trim(); if (!full) { toast('Nama lengkap wajib diisi'); return; } const d0 = (S.ppcm || []).find((x) => x.id === 'ppcl') || {}, list = bpPpcNames().map((x) => x === old ? full : x), nk = Object.assign({}, d0.nick || {}); delete nk[old]; nk[full] = nick; await store.put('ppcm', 'ppcl', {list, nick: nk}); S.bpppced = null; toast('Data PPC disimpan'); render(); return; }
+  if (a === 'bpppcdel') { const v = b.dataset.k; if (!confirm('Keluarkan ' + v + ' dari daftar PPC?')) return; const list = bpPpcNames().filter((x) => x !== v); await store.put('ppcm', 'ppcl', {list, nick: ((S.ppcm || []).find((x) => x.id === 'ppcl') || {}).nick || {}}); const d = (S.ppcm || []).find((x) => x.id === 'ppcl'); if (d) d.list = list; render(); return; }
   if (a === 'bpsninew') { S.bpsni = {}; render(); return; }
   if (a === 'bpsniedit') { S.bpsni = JSON.parse(JSON.stringify(bpSni().find((x) => x.id === id) || {})); render(); scrollTo(0, document.querySelector('.bp-edit') ? 0 : 0); return; }
   if (a === 'bpsnix') { S.bpsni = null; render(); return; }
@@ -4935,7 +4999,8 @@ function render() {
   $('nav').innerHTML = NAV.map(([g, it]) => (g ? `<div class="grp">${g}</div>` : '<div style="height:6px"></div>') + it.filter(([k]) => canMenu(k) && (!isSub(k) || inSvc(v, subPar(k))) && !(/^l_/.test(k) && layFold() && !inSvc(v, k))).map(([k, t, i]) => `<a href="#${k}" class="${k === v && !isSub(k) ? 'on' : ''}${isSub(k) ? ' sub' + (k === v ? ' par' : '') : ''}${/^l_/.test(k) && isSub(v) && subPar(v) === k ? ' par' : ''}">${ic(i)}<span>${t}</span>${isSub(k) ? `<span class="car fold" data-fold="${k}" role="button" aria-label="${navFold(k) ? 'Buka' : 'Lipat'} submenu ${t}" aria-expanded="${!navFold(k)}">${navFold(k) ? '▸' : '▾'}</span>` : ''}${/^l_/.test(k) && (LAYK[k.slice(2)] || [])[2] ? `<span class="car">${inSvc(v, k) ? '▾' : '▸'}</span>` : ''}${k === 'kegiatan' ? `<span class="car fold" data-fold="__lay" role="button" aria-label="${layFold() ? 'Tampilkan' : 'Lipat'} daftar layanan" aria-expanded="${!layFold()}">${layFold() ? '▸' : '▾'}</span>` : ''}${k === 'beranda' && lastAlerts.length ? `<span class="cnt">${lastAlerts.length}</span>` : ''}${k === 'kampanye' && S.sel.size ? `<span class="cnt">${S.sel.size}</span>` : ''}</a>${isSub(k) && !navFold(k) ? subTabs(k).map(([tk, tl, ti]) => { const nh = k[0] === 'j' && tk === 'hasil' ? jHasilN(k.slice(2)) : k === 'k_sert' && tk === 'berakhir' ? S.klien.filter((x) => klStat(x)[0] === 'soon').length : k === 'h_halal' && tk === 'lengkapi' ? lphPending().length : k === 'u_pup' && tk === 'konf' ? pupNew() : k === 'u_pup' && tk === 'timeline' ? pupRemind().length : k === 'b_sert' && tk === 'upload' ? bpPend() : 0; return `<a href="#${k}" class="sub2${v === k && subCur(k) === tk ? ' on' : ''}" ${k[0] === 'j' ? 'data-act="jtab"' : `data-act="svtab" data-p="${k}"`} data-k="${tk}">${ic(ti)}<span>${tl}</span>${nh ? `<span class="cnt">${nh}</span>` : ''}</a>`; }).join('') : ''}`).join('')).join('');
   $('ttl').textContent = v === 'pelanggan' && S.detail ? 'Detail pelanggan' : isSub(v) ? TTL[v] + ' · ' + ((subTabs(v).find((x) => x[0] === subCur(v)) || [, ''])[1]) : TTL[v];
   const keep = S.lastV !== v ? [] : [...document.querySelectorAll('#view .board, #view .col, #view .scrollx, #view .tblwrap')].map((n, i) => [n.className, i, n.scrollLeft, n.scrollTop]), wy = scrollY;
-  try { $('view').innerHTML = PAGES[v](); if (v === 'kld') kldMount(); } catch (e) { console.error(e); $('view').innerHTML = `<div class="empty"><b>Halaman ini gagal ditampilkan</b>${esc(e.message)}</div>`; }
+  const fa = document.activeElement, fattr = fa && fa.dataset && ['kldtl', 'kldset', 'kldld', 'kldttd'].find((x) => fa.dataset[x] != null), fk = fattr && `[data-${fattr}="${fa.dataset[fattr]}"]`; let fs = null; try { fs = fk && fa.selectionStart; } catch (e) {} const oldA4 = $('bpa4');
+  try { $('view').innerHTML = PAGES[v](); { const nA4 = $('bpa4'); if (nA4) { if (oldA4 && oldA4.dataset.k && oldA4.dataset.k === (S.bpdoc || 'jadwal') + '|' + ((S.bpf || {}).rid || '')) nA4.replaceWith(oldA4); else setTimeout(bpPrevRender, 0); } } if (v === 'kld') { kldMount(); if (fk) { const n = document.querySelector(fk); if (n) { n.focus(); try { if (fs != null) n.setSelectionRange(fs, fs); } catch (e) {} } } } } catch (e) { console.error(e); $('view').innerHTML = `<div class="empty"><b>Halaman ini gagal ditampilkan</b>${esc(e.message)}</div>`; }
   if (aid && $(aid) && ($(aid).tagName === 'INPUT' || $(aid).tagName === 'TEXTAREA')) { const n = $(aid); n.focus(); try { if (sel != null) n.setSelectionRange(sel, sel); } catch (e) {} }
   S.lastV = v;
   if (keep.length) { const ns = [...document.querySelectorAll('#view .board, #view .col, #view .scrollx, #view .tblwrap')]; keep.forEach(([c, i, l, t]) => { const n = ns[i]; if (n && n.className === c) { n.scrollLeft = l; n.scrollTop = t; } }); if (scrollY !== wy) scrollTo(scrollX, wy); }
