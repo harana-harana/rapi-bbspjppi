@@ -1711,24 +1711,92 @@ function dbxCollect() {
     if (k === 'ring') { const K = V ? [...V.querySelectorAll('.kpis .kpi')] : []; res.push({l, rows: [{h: 1, c: ['Indikator', 'Nilai', 'Keterangan']}].concat(dbxWalk(K))}); return; }
     if (k === 'dlt') { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;left:-99999px;width:1200px'; tmp.innerHTML = dtCard(rg); document.body.appendChild(tmp); const d = tmp.querySelector('.dtgrid'); res.push({l, rows: dbxWalk([...d.children])}); tmp.remove(); return; }
     const h = hs.find((x) => re.test(x.innerText.trim())); if (!h) return; const nodes = []; let n = h.nextElementSibling; while (n && n.tagName !== 'H2') { nodes.push(n); n = n.nextElementSibling; }
-    res.push({l: h.innerText.trim(), rows: dbxWalk(nodes)}); });
+    const rw = dbxWalk(nodes); res.push({l: h.innerText.trim(), rows: rw.some((r) => r.c.length) ? rw : []}); });
   return {rg, res};
+}
+function xBook(sheets) { /* xlsx bergaya: judul berpita, header berwarna, garis tipis, baris selang-seling, format angka */
+  const colL = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const cell = (r, i, v, st) => { const ref = colL(i) + r; if (v === '' || v == null) return `<c r="${ref}" s="${st}"/>`; if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}" s="${st}"><v>${v}</v></c>`; return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; };
+  const ws = sheets.map((s) => { const n = s.n, xr = [], mg = []; let r = 1;
+    xr.push(`<row r="1" ht="30" customHeight="1">${Array.from({length: n}, (_, i) => cell(1, i, i ? '' : s.title, 1)).join('')}</row>`); mg.push(`A1:${colL(n - 1)}1`);
+    xr.push(`<row r="2" ht="18" customHeight="1">${Array.from({length: n}, (_, i) => cell(2, i, i ? '' : s.sub, 2)).join('')}</row>`); mg.push(`A2:${colL(n - 1)}2`); r = 4;
+    let z = 0; s.rows.forEach((o) => {
+      if (o.k === 'blank') { r++; z = 0; return; }
+      if (o.k === 'sub') { xr.push(`<row r="${r}" ht="20" customHeight="1">${cell(r, 0, o.c[0], 3)}</row>`); r++; z = 0; return; }
+      if (o.k === 'note') { xr.push(`<row r="${r}">${cell(r, 0, o.c[0], 14)}</row>`); r++; return; }
+      const base = o.k === 'h' ? 4 : o.k === 'tot' ? 11 : z % 2 ? 8 : 5; if (o.k === 'b') z++;
+      xr.push(`<row r="${r}"${o.k === 'h' ? ' ht="30" customHeight="1"' : ''}>${Array.from({length: n}, (_, i) => { const v = o.c[i]; if (o.k === 'h') return cell(r, i, v ?? '', 4); const num = typeof v === 'number', st = num ? base + (Number.isInteger(v) ? 1 : 2) : v === '–' || v === '-' ? base + 1 : base; return cell(r, i, v ?? '', st); }).join('')}</row>`); r++; });
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="16"/><cols>${s.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${xr.join('')}</sheetData><mergeCells count="${mg.length}">${mg.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`; });
+  const TL = 'FF0F7366', bd = `<border><left style="thin"><color rgb="FFCFDDD9"/></left><right style="thin"><color rgb="FFCFDDD9"/></right><top style="thin"><color rgb="FFCFDDD9"/></top><bottom style="thin"><color rgb="FFCFDDD9"/></bottom><diagonal/></border>`;
+  const xf = (f, fi, b, nf, al) => `<xf numFmtId="${nf || 0}" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0"${nf ? ' applyNumberFormat="1"' : ''} applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${al}/></xf>`;
+  const L = 'vertical="center" wrapText="1"', R = 'horizontal="right" vertical="center"';
+  const X = [xf(0, 0, 0, 0, ''), xf(1, 2, 0, 0, 'vertical="center" indent="1"'), xf(2, 0, 0, 0, 'vertical="center" indent="1"'), xf(3, 0, 0, 0, 'vertical="center"'), xf(4, 2, 1, 0, 'horizontal="center" vertical="center" wrapText="1"'),
+    xf(5, 0, 1, 0, L), xf(5, 0, 1, 164, R), xf(5, 0, 1, 165, R), xf(5, 3, 1, 0, L), xf(5, 3, 1, 164, R), xf(5, 3, 1, 165, R), xf(6, 4, 1, 0, L), xf(6, 4, 1, 164, R), xf(6, 4, 1, 165, R), xf(2, 0, 0, 0, '')];
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts><fonts count="7"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="15"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF5F6B68"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11.5"/><color rgb="${TL}"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font><font><sz val="10"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="10"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="${TL}"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEFF7F5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEEE9"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${X.length}">${X.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xe(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles], ...ws.map((x, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', x])];
+  return new Blob([zip(files)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 async function dbxXls(C, fn) {
   const {rg, res} = C || dbxCollect(); if (!res.length) { toast('Pilih minimal satu bagian'); return; }
-  const used = new Set(), nm = (s) => { let b = s.replace(/[\\/?*[\]:]/g, ' ').slice(0, 28).trim(), x = b, i = 2; while (used.has(x)) x = b.slice(0, 26) + ' ' + i++; used.add(x); return x; };
-  const sheets = res.map((s) => { const w = Math.max(3, ...s.rows.map((r) => r.c.length)); return {name: nm(s.l), title: s.l + ' · ' + rg.l, head: Array.from({length: w}, (_, i) => i ? '' : 'Dashboard RAPI BBSPJPPI'), widths: Array.from({length: w}, (_, i) => i ? 13 : 42), rows: s.rows.map((r) => r.c.map((v) => r.h || r.t ? v : dbxNum(v)))}; });
-  saveFile(buildBook(sheets), (fn || 'Dashboard RAPI') + ' ' + rg.l.replace(/[\\/:*?"<>|]/g, '-') + '.xlsx', 'Excel dashboard diunduh');
+  const used = new Set(), nm = (s) => { let b = s.replace(/[\\/?*[\]:]/g, ' ').replace(/·/g, '-').slice(0, 28).trim(), x = b, i = 2; while (used.has(x)) x = b.slice(0, 26) + ' ' + i++; used.add(x); return x; };
+  const app = fn || 'Dashboard RAPI', cetak = 'Periode: ' + rg.l + '   ·   dicetak ' + dd(TODAY) + ' ' + TODAY.slice(0, 4) + '   ·   RAPI BBSPJPPI';
+  const sheets = res.map((s) => { const R = [], isTot = (c) => /^(jumlah|total)$/i.test(String(c[0] || '').trim());
+    s.rows.forEach((r, i) => { if (r.t) { if (R.length && R[R.length - 1].k !== 'blank') R.push({k: 'blank'}); R.push({k: 'sub', c: [String(r.c[0]).replace(/\n/g, ' ')]}); } else if (!r.c.length) { if (R.length && R[R.length - 1].k !== 'blank') R.push({k: 'blank'}); } else R.push({k: r.h ? 'h' : isTot(r.c) ? 'tot' : 'b', c: r.c.map((v) => r.h ? String(v).replace(/\n/g, ' ') : dbxNum(String(v).replace(/\n/g, ' ')))}); });
+    if (!R.some((o) => o.k === 'b' || o.k === 'h')) R.push({k: 'note', c: ['Tidak ada data pada periode ini.']});
+    const n = Math.max(4, ...R.map((o) => (o.c || []).length)), len = (j) => Math.max(0, ...R.filter((o) => o.k === 'b' || o.k === 'tot' || o.k === 'h').map((o) => String(o.c[j] ?? '').length));
+    const body = R.filter((o) => o.k === 'b' || o.k === 'tot'), txt = (j) => body.filter((o) => typeof o.c[j] === 'string' && o.c[j] !== '' && o.c[j] !== '–').length > body.length / 2;
+    const widths = Array.from({length: n}, (_, j) => txt(j) ? Math.min(j ? 44 : 55, Math.max(14, len(j) + 2)) : Math.min(16, Math.max(j ? 10 : 6, len(j) + 2)));
+    return {name: nm(s.l), title: s.l, sub: cetak, n, widths, rows: R}; });
+  saveFile(xBook(sheets), app + ' ' + rg.l.replace(/[\\/:*?"<>|]/g, '-') + '.xlsx', 'Excel diunduh');
 }
 function dbxPdf(C, ttl, fn) {
   const {rg, res} = C || dbxCollect(); if (!res.length) { toast('Pilih minimal satu bagian'); return; }
-  const d = new PdfDoc({ml: 30, mr: 30, mt: 34, mb: 34}); d.W = 841.89; d.H = 595.28; d.pages = []; d.newPage();
-  d.para([[ttl || 'Dashboard Pemantauan BBSPJPPI', 'b']], {sz: 14, after: 2}); d.para([['Periode: ' + rg.l + ' · dicetak ' + dd(TODAY) + ' ' + TODAY.slice(0, 4)]], {sz: 9, after: 8});
-  res.forEach((s) => { d.ensure(60); d.para([[s.l, 'b']], {sz: 11.5, before: 8, after: 4}); let blk = [];
-    const flush = () => { if (!blk.length) return; const n = Math.max(...blk.map((r) => r.c.length)); const W = Array.from({length: n}, (_, j) => Math.min(j ? 14 : 46, Math.max(j ? 5 : 12, ...blk.map((r) => String(r.c[j] || '').length)))); const sz = n > 10 ? 6.8 : n > 6 ? 7.8 : 8.8;
-      d.table(blk.map((r) => ({fill: r.h ? 0.9 : 0, cells: Array.from({length: n}, (_, j) => ({runs: [[String(r.c[j] ?? ''), r.h || j === 0 && /^(Jumlah|Total)$/i.test(r.c[0]) ? 'b' : '']], align: j && typeof dbxNum(r.c[j] || '') === 'number' ? 'right' : 'left'}))})), W, {sz, after: 6}); blk = []; };
-    s.rows.forEach((r) => { if (r.t) { flush(); d.para([[r.c[0], 'b']], {sz: 9.5, before: 4, after: 2}); } else if (!r.c.length) flush(); else blk.push(r); }); flush(); });
-  saveFile(d.build(), (fn || 'Dashboard RAPI') + ' ' + rg.l.replace(/[\\/:*?"<>|]/g, '-') + '.pdf', 'PDF dashboard diunduh');
+  const T = ttl || 'Dashboard Pemantauan BBSPJPPI', TEAL = '0.059 0.451 0.400', LIGHT = '0.937 0.969 0.961', GREY = '0.45';
+  const DP = class extends PdfDoc { newPage() { this.c = []; this.pages.push(this.c); this.y = this.H - this.mt; if (this.pages.length > 1 && this.land) { this.c.push(GREY + ' g'); this.txt(this.ml, this.y - 8, winStr(T + ' · ' + rg.l), 7.5, 1, 0); this.c.push('0 g', `0.8 G 0.5 w ${this.ml} ${(this.y - 13).toFixed(2)} m ${(this.W - this.mr).toFixed(2)} ${(this.y - 13).toFixed(2)} l S 0 G`); this.y -= 24; } } };
+  const d = new DP({ml: 34, mr: 34, mt: 30, mb: 44}); d.W = 841.89; d.H = 595.28; d.pages = []; d.land = true; d.newPage();
+  const foot = (i, n) => { const r = 'Halaman ' + i + ' dari ' + n, l = 'RAPI · Ruang Kerja Terpadu BBSPJPPI · dicetak ' + dd(TODAY) + ' ' + TODAY.slice(0, 4); return [`0.8 G 0.5 w ${d.ml} 30 m ${(d.W - d.mr).toFixed(2)} 30 l S 0 G`, GREY + ' g', `BT /F1 7.5 Tf ${d.ml} 18 Td (${pesc(winStr(l))}) Tj ET`, `BT /F1 7.5 Tf ${(d.W - d.mr - tw(winStr(r), 7.5, 0)).toFixed(2)} 18 Td (${pesc(winStr(r))}) Tj ET`, '0 g']; };
+  d.footer = foot;
+  /* pita judul halaman pertama */
+  d.c.push(`${TEAL} rg 0 ${(d.H - 64).toFixed(2)} ${d.W.toFixed(2)} 64 re f`, '1 1 1 rg'); d.txt(d.ml, d.H - 32, winStr(T), 17, 1, 0); d.txt(d.ml, d.H - 50, winStr('Periode: ' + rg.l + '   ·   dicetak ' + dd(TODAY) + ' ' + TODAY.slice(0, 4)), 9.5, 0, 0); d.c.push('0 0 0 rg'); d.y = d.H - 64 - 18;
+  const fx = (v) => String(v ?? '').replace(/≤/g, '<=').replace(/≥/g, '>='), spw = (sz) => tw(' ', sz, 0), isN = (v) => typeof dbxNum(v || '') === 'number', isTot = (r) => /^(jumlah|total)$/i.test(String(r.c[0] || '').trim());
+  let pend = []; /* judul menunggu: digambar bersama tabel berikutnya agar tidak terpisah */
+  const drawSec = (t) => { d.c.push(`${TEAL} rg ${d.ml} ${(d.y - 16).toFixed(2)} 4 15 re f 0 0 0 rg`); d.txt(d.ml + 10, d.y - 12.5, winStr(fx(t)), 12, 1, 0); d.y -= 24; }, drawSub = (t) => { d.c.push(`${TEAL} rg`); d.txt(d.ml, d.y - 10, winStr(fx(t)), 9.5, 1, 0); d.c.push('0 0 0 rg'); d.y -= 15; };
+  const pendH = () => pend.reduce((a, x) => a + (x[0] === 's' ? 24 : 15), 0), flushPend = () => { pend.forEach((x) => x[0] === 's' ? drawSec(x[1]) : drawSub(x[1])); pend = []; };
+  function sectionTitle(t) { pend.push(['s', t]); }
+  function subTitle(t) { pend.push(['t', t]); }
+  function table(blk) {
+    const n = Math.max(...blk.map((r) => r.c.length)), sz = n > 12 ? 6.6 : n > 8 ? 7.4 : 8.6, lh = sz * 1.28, pad = 3.6;
+    const nat = Array.from({length: n}, (_, j) => Math.min(j ? 16 : 52, Math.max(j ? 5 : 10, ...blk.map((r) => String(r.c[j] ?? '').length))) * sz * 0.56 + pad * 2);
+    const natW = nat.reduce((a, b) => a + b, 0), full = d.cw, tgt = n >= 6 ? full : Math.min(full, Math.max(full * 0.6, natW * 1.35)), W = nat.map((w) => w * tgt / natW), x0 = d.ml;
+    const lines = (t, w, b) => d.layout([[fx(t), b ? 'b' : '']], w - pad * 2, sz);
+    const prep = (r, kind) => { const b = kind === 'h' || isTot(r), L = r.c.concat(Array(n - r.c.length).fill('')).map((t, j) => lines(t, W[j], b)); return {r, kind, b, L, h: Math.max(1, ...L.map((x) => x.length)) * lh + pad * 2}; };
+    const H = [], B = []; blk.forEach((r) => (r.h && !B.length ? H : B).push(r));
+    const HP = H.map((r) => prep(r, 'h')), BP = B.map((r) => prep(r, r.h ? 'h' : 'b')), hh = HP.reduce((a, p) => a + p.h, 0);
+    const draw = (p, zebra) => { const top = d.y;
+      if (p.kind === 'h') d.c.push(`${TEAL} rg ${x0.toFixed(2)} ${(top - p.h).toFixed(2)} ${tgt.toFixed(2)} ${p.h.toFixed(2)} re f 0 0 0 rg`); else if (zebra || isTot(p.r)) d.c.push(`${isTot(p.r) ? '0.88 0.94 0.92' : LIGHT} rg ${x0.toFixed(2)} ${(top - p.h).toFixed(2)} ${tgt.toFixed(2)} ${p.h.toFixed(2)} re f 0 0 0 rg`);
+      let xx = x0; p.L.forEach((ls, j) => { const cv = String(p.r.c[j] ?? '').trim(), al = p.kind === 'h' ? (j ? 'center' : 'left') : j && (isN(cv) || /^[–-]?$/.test(cv) || /^[\d.,]+\n/.test(cv)) ? 'right' : 'left'; if (p.kind === 'h') d.c.push('1 1 1 rg');
+        ls.forEach((ln, li) => { const tot = ln.ws.reduce((a, w) => a + w.w, 0) + spw(sz) * Math.max(0, ln.ws.length - 1); let x = al === 'right' ? xx + W[j] - pad - tot : al === 'center' ? xx + (W[j] - tot) / 2 : xx + pad; const yy = top - pad - (li + 1) * lh + lh * 0.24; ln.ws.forEach((w) => { d.txt(x, yy, w.t, sz, w.b, w.i); x += w.w + spw(sz); }); });
+        if (p.kind === 'h') d.c.push('0 0 0 rg'); xx += W[j]; });
+      d.c.push(`0.82 G 0.4 w ${x0.toFixed(2)} ${(top - p.h).toFixed(2)} m ${(x0 + tgt).toFixed(2)} ${(top - p.h).toFixed(2)} l S 0 G`); d.y = top - p.h; };
+    const heads = () => HP.forEach((p) => draw(p));
+    const totH = hh + BP.reduce((a, p) => a + p.h, 0), small = totH < (d.H - d.mt - d.mb) * 0.45; /* tabel kecil tidak dipecah */
+    d.ensure(pendH() + (small ? totH : hh + (BP[0] ? BP[0].h : 0) + (BP[1] ? BP[1].h : 0))); flushPend(); heads();
+    BP.forEach((p, i) => { const rest = BP.length - i, need = rest <= 2 && i >= 2 ? BP.slice(i).reduce((a, q) => a + q.h, 0) : p.h; if (d.y - need < d.mb) { d.newPage(); heads(); } draw(p, i % 2 === 1); }); /* hindari 1–2 baris terakhir sendirian di halaman baru */
+    d.y -= 10;
+  }
+  res.forEach((s, si) => {
+    const rows = s.rows, firstBlk = rows.findIndex((r) => r.c.length && !r.t), est = 24 + 4 * 16 + (rows[0] && rows[0].t ? 15 : 0);
+    if (si) d.y -= 6; sectionTitle(s.l);
+    let blk = []; const flush = () => { if (blk.length) table(blk); blk = []; };
+    if (!rows.some((r) => r.c.length)) { d.ensure(pendH() + 22); flushPend(); d.c.push(GREY + ' g'); d.txt(d.ml + 10, d.y - 9, winStr('Tidak ada data pada periode ini.'), 9, 0, 1); d.c.push('0 g'); d.y -= 20; return; }
+    rows.forEach((r, i) => { if (r.t) { flush(); subTitle(r.c[0]); } else if (!r.c.length) flush(); else blk.push(r); }); flush();
+  });
+  saveFile(d.build(), (fn || 'Dashboard RAPI') + ' ' + rg.l.replace(/[\\/:*?"<>|]/g, '-') + '.pdf', 'PDF diunduh');
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-act^="dbx"],[data-act="dbexp"]'); if (!b) return; const a = b.dataset.act;
   if (a === 'dbexp') { S.dbExp = !S.dbExp; render(); return; }
@@ -2227,19 +2295,20 @@ const dltxSel = () => { try { const v = JSON.parse(localStorage.getItem('rk-dltx
 function dltExpPanel(rg) { const sel = dltxSel(), y = rg.b.slice(0, 4);
   return `<div class="card" style="padding:12px 14px;border:2px solid var(--teal2)"><b style="font-size:14px">Ekspor data layanan teknis</b><p class="note" style="margin:2px 0 8px">Centang bagian yang ingin diekspor. Rekap mengikuti periode yang dipilih.</p><div style="display:flex;gap:18px;flex-wrap:wrap">${[['rek', 'Rekap data layanan teknis · ' + rg.l], ['daf', 'Daftar data tersimpan (isian manual) ' + y]].map(([k, l]) => `<label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:400;cursor:pointer"><input type="checkbox" data-dltx="${k}"${sel.includes(k) ? ' checked' : ''} style="width:auto;min-height:0">${esc(l)}</label>`).join('')}</div>
 <div class="row" style="gap:8px;margin-top:10px"><span style="flex:1"></span><button class="btn sm pri" data-act="dltxxls">⬇ Excel</button><button class="btn sm pri" data-act="dltxpdf">⬇ PDF</button></div></div>`; }
-function dltxCollect() {
+function dltxCollect(forPdf) {
   const rg = dbRange(), sel = dltxSel(), res = [], y = rg.b.slice(0, 4);
   if (sel.includes('rek')) { const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;left:-99999px;width:1200px'; tmp.innerHTML = dtCard(rg); document.body.appendChild(tmp); res.push({l: 'Data jasa layanan teknis', rows: dbxWalk([...tmp.querySelector('.dtgrid').children])}); tmp.remove(); }
   if (sel.includes('daf')) { const D = dltAll(), ds = Object.keys(D).filter((d) => d.slice(0, 4) === y).sort(), F = [['Uji: pelanggan', 'pgPi', 'pgPn'], ['Uji: LHU', 'pgLi', 'pgLn'], ['Kalibrasi: pelanggan', 'klPi', 'klPn'], ['Kalibrasi: alat', 'klAi', 'klAn'], ['Inspeksi', 'insp', 'inspN'], ['Konsultansi', 'kons', 'konsN'], ['TPM', 'tpm', 'tpmN'], ['RBPI', 'rbpi', 'rbpiN'], ['PUP: peserta', 'pupI', 'pupN'], ['PUP: laporan', 'pupL', 'pupLN'], ['Bahan acuan', 'ba', 'baN'], ['Lainnya', 'lain', 'lainN']];
     const v = (o, k) => o[k] == null || o[k] === '' ? '' : fmt.format(+o[k]);
     res.push({l: 'Isian manual ' + y + ' - jumlah', rows: [{h: 1, c: ['S.d. tanggal', ...F.map((f) => f[0])]}].concat(ds.map((d) => { const o = D[d]; return {c: [dd(d) + ' ' + y, ...F.map((f) => { const t = dltS(o, f[1], f[2]); return t == null ? '' : fmt.format(t); })]}; }))});
+    if (forPdf) { res[res.length - 1] = {l: 'Isian manual ' + y + ' (jumlah; industri / non industri di bawahnya)', rows: [{h: 1, c: ['S.d. tanggal', ...F.map((f) => f[0])]}].concat(ds.map((d) => { const o = D[d]; return {c: [dd(d) + ' ' + y, ...F.map((f) => { const t = dltS(o, f[1], f[2]); return t == null ? '' : fmt.format(t) + (o[f[2]] != null ? '\n' + v(o, f[1]) + ' / ' + v(o, f[2]) : ''); })]}; }))}; return {rg, res}; }
     res.push({l: 'Isian manual ' + y + ' - ind-non', rows: [{h: 1, c: ['S.d. tanggal', ...F.flatMap((f) => [f[0] + ' (I)', f[0] + ' (N)'])]}].concat(ds.map((d) => { const o = D[d]; return {c: [dd(d) + ' ' + y, ...F.flatMap((f) => [v(o, f[1]), v(o, f[2])])]}; }))}); }
   return {rg, res};
 }
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-act^="dltx"],[data-act="dltexp"]'); if (!b) return; const a = b.dataset.act;
   if (a === 'dltexp') { S.dltExp = !S.dltExp; render(); return; }
   if (a === 'dltxxls') { dbxXls(dltxCollect(), 'Data Layanan Teknis RAPI'); return; }
-  if (a === 'dltxpdf') { try { dbxPdf(dltxCollect(), 'Data Jasa Layanan Teknis BBSPJPPI', 'Data Layanan Teknis RAPI'); } catch (er) { console.error(er); toast('Gagal membuat PDF'); } return; }
+  if (a === 'dltxpdf') { try { dbxPdf(dltxCollect(true), 'Data Jasa Layanan Teknis BBSPJPPI', 'Data Layanan Teknis RAPI'); } catch (er) { console.error(er); toast('Gagal membuat PDF'); } return; }
 });
 document.addEventListener('change', (e) => { const t = e.target; if (t && t.dataset && t.dataset.dltx) { const s = new Set(dltxSel()); t.checked ? s.add(t.dataset.dltx) : s.delete(t.dataset.dltx); try { localStorage.setItem('rk-dltx', JSON.stringify([...s])); } catch (er) {} } });
 function pDlt() {
