@@ -399,7 +399,9 @@ try { S.me = localStorage.getItem('rk-me') || ''; const d = localStorage.getItem
 
 /* ---------- penyimpanan: database tim bila tersedia, kalau tidak di browser ini ---------- */
 const COLS = {followup: 'fu', kampanye: 'kampanye', penawaran: 'penawaran', konten: 'konten', kerjasama: 'kerjasama', agenda: 'agenda', prospek: 'prospek', instansi: 'ident', jadwal: 'jadwal', petugas: 'petugas', pegawai: 'pegawai', dinas: 'dinas', klien: 'klien', terbit: 'terbit', sla: 'sla', kons: 'kons', lph: 'lph', pup: 'pup', kontrak: 'kontrak', bast: 'bast', ctpl: 'ctpl', sindi: 'sindi', ppcreg: 'ppcreg', ppcform: 'ppcform', ppcm: 'ppcm', ppclok: 'ppclok', kld: 'kld', kldm: 'kldm'};
-function rebuildMaster() { const P = S.prospek.map((p) => [p.id, p.nama, p.kat || 'I', 0, '', '', p.sumber || 'Impor', p.minat || '', 'lead', 1]); const O = {}; (S.ident || []).forEach((o) => O[o.id] = o); S.identBy = O; S.master = S.base.concat(P).map((x) => { const o = O[x[0]]; if (!o) return x; const y = x.slice(); if (o.nama) y[1] = o.nama; if (o.kat) y[2] = o.kat; if (o.minat !== undefined) y[7] = o.minat; return y; }); S.byId = {}; const TX = new Set((S.penawaran || []).filter((p) => p.iid && (p.status === 'spk' || p.status === 'lunas') && String(p.tgl || '').slice(0, 4) === '2026').map((p) => p.iid)); S.master = S.master.map((x) => { if (x[8] === 'internal') return x; const st = (+x[3] > 0 || TX.has(x[0])) ? 'pelanggan' : 'calon'; if (x[8] === st) return x; const y = x.slice(); y[8] = st; return y; }); S.master.forEach((x) => S.byId[x[0]] = x); }
+function rebuildMaster() { const P = S.prospek.map((p) => [p.id, p.nama, p.kat || 'I', 0, '', '', p.sumber || 'Impor', p.minat || '', 'lead', 1]); const O = {}; (S.ident || []).forEach((o) => O[o.id] = o); S.identBy = O; S.master = S.base.concat(P).map((x) => { const o = O[x[0]]; if (!o) return x; const y = x.slice(); if (o.nama) y[1] = o.nama; if (o.kat) y[2] = o.kat; if (o.minat !== undefined) y[7] = o.minat; return y; }); S.byId = {}; const TX = new Set((S.penawaran || []).filter((p) => p.iid && (p.status === 'spk' || p.status === 'lunas') && String(p.tgl || '').slice(0, 4) === '2026').map((p) => p.iid)); S.master = S.master.map((x) => { if (x[8] === 'internal') return x; const st = (+x[3] > 0 || TX.has(x[0])) ? 'pelanggan' : 'calon'; if (x[8] === st) return x; const y = x.slice(); y[8] = st; return y; }); { const PL = S.master.filter((x) => x[8] === 'pelanggan' && +x[3] > 0).map((x) => ({id: x[0], t: sntok(x[1]), x})), byT = {}; PL.forEach((o) => { const k = o.t.join(' '); if (!(k in byT)) byT[k] = o; }); const byI = {}; PL.forEach((o) => byI[o.id] = o.x);
+    S.master = S.master.map((x) => { if (x[8] !== 'calon') return x; const tk = sntok(x[1]), o = byT[tk.join(' ')], id = o ? o.id : snFind(tk, PL); if (!id || id === x[0]) return x; const p = byI[id], y = x.slice(); y[3] = p[3]; y[4] = p[4]; y[5] = p[5]; y[8] = 'pelanggan'; y[10] = id; return y; }); }
+  S.master.forEach((x) => S.byId[x[0]] = x); }
 const store = {
   db: null, mode: 'memuat', canWrite: true,
   local() { try { return JSON.parse(localStorage.getItem('rk-data') || '{}'); } catch (e) { return {}; } },
@@ -582,7 +584,7 @@ function pPelanggan() {
 <div class="card"><div class="list">${shown.map((m) => { const f = S.fu[m[0]], wa = waOf(m[0]); return `<div class="it"><input type="checkbox" data-sel="${m[0]}" aria-label="Pilih ${esc(m[1])}"${S.sel.has(m[0]) ? ' checked' : ''}>
 <div><div class="nm" data-act="open" data-id="${m[0]}" tabindex="0">${esc(m[1])}</div><div class="meta">${m[0]} · ${katNm(m[2])}${m[4] ? ' · ' + esc(m[4]) : ''}${m[6] ? ' · dari ' + esc(m[6].split('; ').slice(0, 2).join(', ')) + (m[9] > 2 ? ' +' + (m[9] - 2) : '') : ''}</div>
 <div><span class="tag t-${m[8]}">${SEG[m[8]]}</span>${f ? `<span class="tag ${f.status === 'tertarik' || f.status === 'penawaran' ? 't-ok' : f.status === 'tidak' ? 't-bad' : ''}">${FU[f.status] || ''}</span>` : ''}${wa ? '<span class="tag t-ok">Ada nomor WA</span>' : ''}</div></div>
-<div class="amt">${m[3] ? rpS(m[3]) : '<span class="meta">belum bayar 2026</span>'}<div><button class="btn sm iedit-b" data-act="iedit" data-id="${m[0]}" style="margin-top:6px">✎ Ubah</button></div></div></div>`; }).join('') || '<div class="empty"><b>Tidak ada yang cocok</b>Ubah filter atau kata kunci.</div>'}</div>
+<div class="amt">${m[3] ? rpS(m[3]) + (m[10] ? `<div class="meta" style="font-size:11px;font-weight:400" title="Pembayaran SINDI tercatat atas nama ini">bayar a.n. ${esc((S.byId[m[10]] || [])[1] || m[10])}</div>` : '') : '<span class="meta">belum bayar 2026</span>'}<div><button class="btn sm iedit-b" data-act="iedit" data-id="${m[0]}" style="margin-top:6px">✎ Ubah</button></div></div></div>`; }).join('') || '<div class="empty"><b>Tidak ada yang cocok</b>Ubah filter atau kata kunci.</div>'}</div>
 ${L.length > S.lim ? `<div style="text-align:center;margin-top:12px"><button class="btn" data-act="more">Tampilkan lebih banyak (${fmt.format(L.length - S.lim)} lagi)</button></div>` : ''}</div>`;
 }
 function identGrab() { const v = {_id: S.iedit}; document.querySelectorAll('[data-if]').forEach((e) => v[e.dataset.if] = e.value); S.ifv = v; document.querySelectorAll('[data-ik]').forEach((e) => { const r = S.ikontak && S.ikontak.rows[+e.dataset.ik]; if (r) r[e.dataset.k] = e.value; }); }
@@ -659,7 +661,32 @@ function pPenawaran() {
   if (S.pentab === 'surat') return tabs + pSurat();
   return tabs + pPipeline();
 }
-function bayarUI(p) {
+function kwIdx() { const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d && d.meta; if (!m || !m.kwn) return null; if (S.kwI && S.kwI.at === m.at) return S.kwI; const by = {}; for (let i = 0; i < m.kwn; i++) { const c = (S.sindi || []).find((x) => x.id === 'kw' + i); if (!c || c.at !== m.at) return null; c.d.forEach((r) => (by[r[0]] = by[r[0]] || []).push(r)); } const TL = Object.keys(by).map((id) => ({id, t: sntok((S.byId[id] || [])[1] || '')})); return (S.kwI = {at: m.at, by, TL}); }
+function kwIdOf(p, I) { const x = S.byId[p.iid]; if (p.iid && I.by[p.iid]) return p.iid; if (x && x[10] && I.by[x[10]]) return x[10]; const tk = sntok(p.nama), k = tk.join(' '), e = I.TL.find((o) => o.t.join(' ') === k); return e ? e.id : snFind(tk, I.TL); }
+const kwTol = (n) => Math.max(25000, n * 0.01), kwUsed = () => { const u = new Set(); (S.penawaran || []).forEach((p) => (p.sindiK || []).forEach((k) => u.add(k))); return u; };
+function kwOpen(p, I, used) { const id = kwIdOf(p, I); if (!id) return []; const t0 = p.tglKirim || p.tgl || ''; return I.by[id].filter((r) => !used.has(r[3]) && (!t0 || r[1] >= addD(t0, -3)) && (!t0 || r[1] <= addD(t0, 240))).sort((a, b) => a[1].localeCompare(b[1])); }
+function pjSindiCek() {
+  if (!canWrite() || store.mode === 'memuat' || S.pjBusy || !S.penawaran) return; const I = kwIdx(); if (!I) return;
+  const sig = I.at + '|' + S.penawaran.map((p) => p.id + p.status + (+p.nilai || 0) + (p.tglLunas || '') + ((p.bayar || {}).mode || '') + ((p.bayar || {}).t || []).map((x) => x.st + x.nom).join('')).join(','); if (S.pjSig === sig) return; S.pjSig = sig;
+  const used = kwUsed(), upd = [];
+  S.penawaran.filter((p) => ['kirim', 'spk', 'lunas'].includes(p.status) && +p.nilai > 0).sort((a, b) => String(a.tgl || '').localeCompare(String(b.tgl || ''))).forEach((p) => {
+    const B = p.bayar || {mode: 'lunas', t: []}, nilai = +p.nilai, R = kwOpen(p, I, used); if (!R.length) return;
+    if (B.mode !== 'termin') { if (p.tglLunas) return; let hit = R.find((r) => Math.abs(r[2] - nilai) <= kwTol(nilai)); hit = hit ? [hit] : null;
+      if (!hit) { const D = {}; R.forEach((r) => (D[r[1]] = D[r[1]] || []).push(r)); const t = Object.keys(D).find((t) => D[t].length > 1 && Math.abs(D[t].reduce((a, r) => a + r[2], 0) - nilai) <= kwTol(nilai)); if (t) hit = D[t]; }
+      if (!hit) return; hit.forEach((r) => used.add(r[3])); const tg = hit[hit.length - 1][1], sum = hit.reduce((a, r) => a + r[2], 0);
+      upd.push(Object.assign({}, p, {status: 'lunas', tglSpk: p.tglSpk || tg, tglLunas: tg, sindiK: (p.sindiK || []).concat(hit.map((r) => r[3])), sindiNote: 'Otomatis dari SINDI: kuitansi ' + hit.map((r) => r[3]).join(', ') + ' · ' + rp(sum) + ' · ' + dd(tg)})); return; }
+    const T = JSON.parse(JSON.stringify(B.t || [])), K = (p.sindiK || []).slice(); let ch = 0;
+    T.forEach((x) => { if (x.st === 'bayar') return; const r = R.find((r) => !used.has(r[3]) && Math.abs(r[2] - (+x.nom || 0)) <= kwTol(+x.nom || 0)); if (r) { used.add(r[3]); x.st = 'bayar'; x.tgl = r[1]; x.k = r[3]; K.push(r[3]); ch++; } });
+    if (!ch) return; const all = T.length && T.every((x) => x.st === 'bayar'), tg = T.filter((x) => x.st === 'bayar').map((x) => x.tgl).sort();
+    upd.push(Object.assign({}, p, {bayar: Object.assign({}, B, {t: T}), sindiK: K, sindiNote: 'Termin dicocokkan otomatis dari SINDI'}, all ? {status: 'lunas', tglSpk: p.tglSpk || tg[0], tglLunas: p.tglLunas || tg[tg.length - 1]} : p.status === 'kirim' ? {status: 'spk', tglSpk: p.tglSpk || tg[0]} : {}));
+  });
+  if (!upd.length) return; S.pjBusy = true;
+  (async () => { try { for (const v of upd) await store.put('penawaran', v.id, clean(v)); toast(upd.length + ' penawaran diperbarui otomatis dari pembayaran SINDI'); } finally { S.pjBusy = false; } render(); })();
+}
+function kwHint(p) { const I = kwIdx(); if (!I || p.tglLunas && (p.bayar || {}).mode !== 'termin') return p.sindiNote ? `<div class="meta" style="margin-top:6px;font-size:11.5px">🔗 ${esc(p.sindiNote)}</div>` : ''; const R = kwOpen(p, I, kwUsed()).slice(0, 3);
+  return (p.sindiNote ? `<div class="meta" style="margin-top:6px;font-size:11.5px">🔗 ${esc(p.sindiNote)}</div>` : '') + (R.length ? `<div class="meta" style="margin-top:6px;font-size:11.5px">SINDI: ada pembayaran pelanggan ini sesudah penawaran, nominal tidak sama persis: ${R.map((r) => rp(r[2]) + ' (' + dd(r[1]) + ', kw. ' + esc(r[3]) + ')').join('; ')}. Cek lalu tandai manual bila memang untuk penawaran ini.</div>` : ''); }
+function bayarUI(p) { return bayarUI0(p).replace(/<\/div>$/, kwHint(p) + '</div>'); }
+function bayarUI0(p) {
   const B = p.bayar || {mode: 'lunas', t: []}, nilai = +p.nilai || 0;
   if (B.mode !== 'termin') return `<div class="paybox"><label>Pembayaran<select data-bf="${p.id}" data-k="mode"><option value="lunas" selected>Lunas sekaligus</option><option value="termin">Termin</option></select></label><label style="margin-top:6px">Tanggal lunas<input type="date" data-pf="${p.id}" data-k="tglLunas" value="${esc(p.tglLunas || '')}"></label>${p.tglLunas ? '<span class="tag t-ok" style="margin-top:6px">✓ Lunas ' + dd(p.tglLunas) + '</span>' : '<span class="tag t-bad" style="margin-top:6px">Belum dibayar</span>'}</div>`;
   const T = B.t || [], paid = T.filter((x) => x.st === 'bayar').reduce((a, x) => a + (+x.nom || 0), 0), np = T.filter((x) => x.st === 'bayar').length;
@@ -1045,12 +1072,14 @@ function hitung(sr) {
   const disk = sr.disk > 0 ? Math.round((sub + perc - dItem) * sr.disk / 100) : 0;
   return {sub, perc, dItem, disk, total: sub + perc - dItem - disk};
 }
+const ITL = (l) => /^\s*(\(\*\)|\*\)|parameter yang bertanda)/i.test(l), rowH = (d) => String(d).split('\n').map((l) => ITL(l) ? '<i>' + esc(l) + '</i>' : esc(l)).join('\n'), rowP = (d) => String(d).split('\n').map((l, i) => [(i ? '\n' : '') + l, ITL(l) ? 'i' : '']);
 function baris(sr) {
   const ov = sr.ov || {}, L = [], qx = (q, h, sat) => (+q || 0) > 1 ? ` (${fmt.format(+q)} × ${rp(h)}${sat ? ' ' + String(sat).toLowerCase() : ''})` : '';
   const row = (d, v, o = {}) => { const k = 'r:' + d; L.push(Object.assign({d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k, v}, o)); };
   const fr = (it) => +it.disk > 0 ? 1 - Math.min(100, +it.disk) / 100 : 1;
   const pk = (it, d) => +it.disk > 0 && !/^paket\b/i.test(d) ? 'Paket ' + d.charAt(0).toLowerCase() + d.slice(1) : d;
-  sr.items.forEach((it) => {
+  sr.items.forEach((it) => { const L0 = L.length; rowIt(it); const dt = String(it.det || '').trim(), r = L[L.length - 1]; if (dt && L.length > L0 && !r.head) { const d = r.auto + '\n\n' + dt, k = 'r:' + d; Object.assign(r, {d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k}); } });
+  function rowIt(it) {
     const f = fr(it), net = itVal(it) - itDisk(it);
     if (it.t !== 'g') { row(pk(it, it.d || '') + qx(it.q, Math.round((+it.h || 0) * f), it.sat), net); return; }
     if (it.op) { const nmo = (it.nama || '').trim() || 'Biaya Operasional'; if ((it.judul || '').trim()) row(it.judul.trim(), 0, {head: true}); const O = it.op.filter((o) => opVal(o) > 0 || (o.ket || '').trim());
@@ -1062,7 +1091,7 @@ function baris(sr) {
     else if (isSert(it) && P.length) { const prod = nm.replace(/^sertifikasi\s+(produk\s+)?/i, '').trim(), ps = P.map((x) => pNm(x.d)).join(', '); row(pk(it, ps + (prod && !/^sertifikasi$/i.test(nm) ? ', produk ' + prod : '') + (ref ? ' ref. ' + ref : '')) + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net); }
     else if (!nm0) row(pk(it, P.map((x) => pNm(x.d)).join(', ') + (ref ? ' ref. ' + ref : '')) + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net);
     else row(pk(it, base) + (P.length ? ' (' + P.map((x) => pNm(x.d)).join(', ') + ')' : '') + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net);
-  });
+  }
   const h = hitung(sr);
   if (h.perc) row('Biaya layanan percepatan ' + (PERC.find((p) => p[0] === +sr.perc) || [0, ''])[1], h.perc);
   if (h.disk) row(`Potongan tarif ${sr.disk}%${h.dItem ? ' dari seluruh penawaran' : ''} (${String(sr.diskAlasan || '').replace(/\s*\([^)]*%[^)]*\)/, '')})`, -h.disk);
@@ -1152,10 +1181,11 @@ function srItems(sr) {
 <div class="gsec gs3"><div class="gsec-h"><span>2</span>Jumlah & potongan</div>
 <div class="row" style="align-items:flex-end"><label style="flex:0 1 190px">Jumlah<span style="display:flex;gap:6px"><input type="number" min="1" data-grp="${i}" data-gf="q" value="${esc(it.q)}" style="text-align:right;width:76px;flex:none"><select data-grp="${i}" data-gf="sat" aria-label="Satuan">${[...new Set([gSat(it), ...SATUAN])].map((x) => `<option${x === gSat(it) ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></span></label>
 <label style="flex:0 1 110px">Potongan %<input type="number" min="0" max="100" step="0.5" data-grp="${i}" data-gf="disk" value="${+it.disk || ''}" placeholder="0"></label><label style="flex:1 1 200px">Kriteria potongan<select data-grp="${i}" data-gf="diskAlasan"><option value="">—</option>${DISK.map((x) => `<option${x === it.diskAlasan ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label></div></div>
-<details class="gsec gs1"${it.nama || it.ref || it.judul || it.mode === 'rinci' ? ' open' : ''}><summary class="gsec-h" style="cursor:pointer"><span>3</span>Atur tulisan (opsional) <em>produk, peraturan acuan, paket/rinci</em></summary>
+<details class="gsec gs1"${it.nama || it.ref || it.judul || it.det || it.mode === 'rinci' ? ' open' : ''}><summary class="gsec-h" style="cursor:pointer"><span>3</span>Atur tulisan (opsional) <em>produk, peraturan acuan, paket/rinci</em></summary>
 <div class="row"><label style="flex:2 1 220px">Nama produk/contoh<input data-grp="${i}" data-gf="nama" value="${esc(it.nama || '')}" placeholder="Mis. Air Limbah, Biskuit"></label><label style="flex:2 1 220px">Peraturan/standar acuan<input data-grp="${i}" data-gf="ref" list="dlref" value="${esc(it.ref || '')}" placeholder="${isSert(it) ? 'Pilih SNI dari ruang lingkup LSPro' : 'Mis. Perda Jawa Tengah No. 5 Tahun 2012'}"></label></div><div data-lsh="${i}">${lsHint(it)}</div>
 <div class="row" style="margin-top:8px;align-items:flex-end"><fieldset style="border:0;padding:0;margin:0;flex:1 1 260px"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">Bentuk tulisan</legend><span class="seg3"><label class="${it.mode !== 'rinci' ? 'on' : ''}"><input type="radio" name="gm${i}" data-grp="${i}" data-gf="mode" value="paket"${it.mode !== 'rinci' ? ' checked' : ''}><b>Paket</b><small>1 baris, item dipisah koma</small></label><label class="${it.mode === 'rinci' ? 'on' : ''}"><input type="radio" name="gm${i}" data-grp="${i}" data-gf="mode" value="rinci"${it.mode === 'rinci' ? ' checked' : ''}><b>Rinci</b><small>harga per item</small></label></span></fieldset>
-<label style="flex:1 1 180px">Judul di atas baris<input data-grp="${i}" data-gf="judul" value="${esc(it.judul || '')}" placeholder="Mis. Kualitas Air"></label></div></details>
+<label style="flex:1 1 180px">Judul di atas baris<input data-grp="${i}" data-gf="judul" value="${esc(it.judul || '')}" placeholder="Mis. Kualitas Air"></label></div>
+${pupFillSel(it, i)}<label style="display:block;margin-top:8px">Rincian di bawah baris (opsional)<textarea rows="4" data-grp="${i}" data-gf="det" placeholder="Mis. daftar parameter. Boleh beberapa baris.">${esc(it.det || '')}</textarea></label></details>
 <p class="note" style="margin:8px 0 0">${sum}</p></div>`;
   }).join('');
   return out || '<p class="note">Belum ada item. Cari tarif di atas, atau tambah kelompok/baris manual.</p>';
@@ -1198,7 +1228,7 @@ function srPreview(sr) {
 <p class="note" style="font:12px Arial;color:#8a4b00;background:#fff4e0;border-radius:6px;padding:6px 8px;margin:6px 0">Teks bergaris putus-putus bisa diklik dan diubah langsung sebelum diunduh. ${sr.ov && Object.keys(sr.ov).some((k) => String(sr.ov[k]).length) ? '<button class="btn sm" data-act="ovreset" style="margin-left:6px">Kembalikan redaksi asli</button>' : ''}</p>
 <p data-ed="pembuka" contenteditable="true" data-ph="Kalimat pembuka">${esc(M.pembuka)}</p><p><b>${esc(sr.judulA)}</b></p>
 <table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${['No', 'Item', 'Jumlah Biaya<br>(Rp)'].map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${i === 2 ? ';width:105px' : i === 0 ? ';width:34px' : ''}">${x}</th>`).join('')}</tr>
-${L.map((r) => r.head ? `<tr><td colspan="3" style="${td};background:#ededed"><b data-ed="${esc(r.key)}" contenteditable="true">${esc(r.d)}</b></td></tr>` : `<tr><td style="${tb};text-align:center;width:34px">${r.no}</td><td style="${tb}"><span data-ed="${esc(r.key)}" contenteditable="true">${esc(r.d)}</span></td><td style="${tb};text-align:right;white-space:nowrap">${r.v < 0 ? '-' : ''}${fmt.format(Math.abs(r.v))}</td></tr>`).join('')}
+${L.map((r) => r.head ? `<tr><td colspan="3" style="${td};background:#ededed"><b data-ed="${esc(r.key)}" contenteditable="true">${esc(r.d)}</b></td></tr>` : `<tr><td style="${tb};text-align:center;width:34px">${r.no}</td><td style="${tb}"><span data-ed="${esc(r.key)}" contenteditable="true" style="white-space:pre-line;display:inline-block">${rowH(r.d)}</span></td><td style="${tb};text-align:right;white-space:nowrap">${r.v < 0 ? '-' : ''}${fmt.format(Math.abs(r.v))}</td></tr>`).join('')}
 <tr><td colspan="2" style="${td};text-align:center;background:#d9d9d9"><b>TOTAL</b></td><td style="${td};text-align:right;background:#d9d9d9"><b>${fmt.format(h.total)}</b></td></tr></table>
 <p style="margin:6px 0 0;text-align:right"><b><i>Terbilang: ${esc(terbilang(h.total))}</i></b></p><p style="margin:0;font-size:11px;text-align:right"><i>*(harga netto, BBSPJPPI instansi non-PKP)</i></p>
 <p data-ed="tambah" contenteditable="true" data-ph="+ Klik untuk menambah redaksi setelah tabel (opsional)" style="margin:8px 0">${esc(M.tambah)}</p>
@@ -1244,7 +1274,7 @@ function docXml(sr) {
   body.push(P_(R_(sr.judulA, {b: true}), {after: 80}));
   const cw = [620, 7140, 1600];
   const rows = [`<w:tr>${['No', 'Item', 'Jumlah Biaya\n(Rp)'].map((t, i) => TC_(P_(R_(t, {b: true}), {jc: 'center', after: 0}), cw[i], {fill: 'D9D9D9', va: 'center'})).join('')}</w:tr>`];
-  L.forEach((r, i) => rows.push(r.head ? `<w:tr>${TC_(P_(R_(r.d, {b: true}), {after: 0}), W, {span: 3, fill: 'EDEDED'})}</w:tr>` : `<w:tr>${TC_(P_(R_(String(r.no)), {jc: 'center', after: 0}), cw[0], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_(r.d), {after: 0}), cw[1], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_((r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))), {jc: 'right', after: 0}), cw[2], {fill: 'F2F2F2', va: 'center'})}</w:tr>`));
+  L.forEach((r, i) => rows.push(r.head ? `<w:tr>${TC_(P_(R_(r.d, {b: true}), {after: 0}), W, {span: 3, fill: 'EDEDED'})}</w:tr>` : `<w:tr>${TC_(P_(R_(String(r.no)), {jc: 'center', after: 0}), cw[0], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(String(r.d).split('\n').map((l, i) => R_((i ? '\n' : '') + l, {i: ITL(l)})).join(''), {after: 0}), cw[1], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_((r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))), {jc: 'right', after: 0}), cw[2], {fill: 'F2F2F2', va: 'center'})}</w:tr>`));
   rows.push(`<w:tr>${TC_(P_(R_('TOTAL', {b: true}), {jc: 'center', after: 0}), cw[0] + cw[1], {span: 2, fill: 'D9D9D9'})}${TC_(P_(R_(fmt.format(h.total), {b: true}), {jc: 'right', after: 0}), cw[2], {fill: 'D9D9D9'})}</w:tr>`);
   body.push(TBL_(rows, cw, true).replace(/w:val="21"/g, 'w:val="20"').replace(/<w:(left|right|insideV) w:val="single"[^>]*\/>/g, '<w:$1 w:val="nil"/>').replace(/w:color="8C8C8C"/g, 'w:color="404040"'));
   body.push(P_(R_('Terbilang: ' + terbilang(h.total), {b: true, i: true}), {jc: 'right', before: 80, after: 0}));
@@ -1642,25 +1672,37 @@ async function backupAll() {
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-act="bakall"]'); if (b) backupAll(); });
 async function aksesSave(obj) { const cur = S.akses || {}; await store.setDoc('akses/peran', Object.assign({roles: cur.roles || {}, users: cur.users || {}}, obj)); }
 
+function dbRange() { let o = S.dbr; if (!o) { try { o = JSON.parse(localStorage.getItem('rk-dbr') || 'null'); } catch (e) {} } o = o || {k: 'th' + TODAY.slice(0, 4)}; const y = TODAY.slice(0, 4), k = o.k; let a, b, l;
+  if (/^th\d{4}$/.test(k)) { a = k.slice(2) + '-01-01'; b = k.slice(2) + '-12-31'; l = 'Tahun ' + k.slice(2); }
+  else if (k === 'bln') { a = TODAY.slice(0, 7) + '-01'; b = TODAY; l = 'Bulan ini'; }
+  else if (k === 'tw') { const q = Math.floor((+TODAY.slice(5, 7) - 1) / 3); a = y + '-' + String(q * 3 + 1).padStart(2, '0') + '-01'; b = TODAY; l = 'Triwulan ' + (q + 1) + ' ' + y; }
+  else if (k === 'd30') { a = addD(TODAY, -30); b = TODAY; l = '30 hari terakhir'; }
+  else { a = o.a || y + '-01-01'; b = o.b || TODAY; if (b < a) [a, b] = [b, a]; l = dd(a) + ' ' + a.slice(0, 4) + ' – ' + dd(b) + ' ' + b.slice(0, 4); }
+  return {k, a, b, l, o}; }
+function dbBar(rg) { const ys = [...new Set([TODAY.slice(0, 4), String(+TODAY.slice(0, 4) - 1), ...(S.penawaran || []).map((p) => String(p.tgl || '').slice(0, 4)).filter((x) => /^\d{4}$/.test(x))])].sort().reverse(), op = (v, t) => `<option value="${v}"${rg.k === v ? ' selected' : ''}>${t}</option>`;
+  return `<div class="card" style="padding:10px 14px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><label style="flex:0 1 230px;margin:0">Periode dashboard<select id="dbk">${ys.map((y) => op('th' + y, 'Tahun ' + y)).join('')}${op('tw', 'Triwulan ini')}${op('bln', 'Bulan ini')}${op('d30', '30 hari terakhir')}${op('cus', 'Pilih rentang tanggal…')}</select></label>${rg.k === 'cus' ? `<label style="flex:0 1 170px;margin:0">Dari<input type="date" id="dba" value="${rg.a}"></label><label style="flex:0 1 170px;margin:0">Sampai<input type="date" id="dbb" value="${rg.b}"></label>` : ''}<p class="note" style="margin:0 0 6px;flex:1 1 260px">Pendapatan dihitung dari tanggal bayar SINDI. Penawaran, aktivitas tim dan kampanye dari tanggalnya masing-masing.</p></div>`; }
 function pDashboard() {
-  const R = S.R, P = S.penawaran, d30 = addD(TODAY, -30);
+  const rg = dbRange(), inR = (t) => { t = String(t || '').slice(0, 10); return t >= rg.a && t <= rg.b; };
+  const R = S.R, P = S.penawaran.filter((p) => !p.tgl || inR(p.tgl)), d30 = rg.a;
   const st = (s) => P.filter((p) => p.status === s), sum = (a) => a.reduce((x, p) => x + (+p.nilai || 0), 0);
   const sent = P.filter((p) => !['draf','kor1','kor2','siap'].includes(p.status)).length, won = st('spk').length + st('lunas').length;
   const act = {};
   const add = (id, by, k) => { const key = id || 'n:' + (by || 'tim'); act[key] = act[key] || {id, by, fu: 0, pen: 0, kon: 0, camp: 0}; act[key][k]++; };
-  Object.values(S.fu).forEach((f) => (f.log || []).forEach((l) => { if (l.t >= d30) add(l.uid, l.by, 'fu'); }));
-  P.forEach((p) => { if ((p.tgl || '') >= d30) add(p.uid, p.by, 'pen'); });
-  S.konten.forEach((k) => { if (k.status === 'terbit' && (k.tglTerbit || '') >= d30) add(null, k.pic, 'kon'); });
-  S.kampanye.forEach((c) => { if ((c.tgl || '') >= d30) add(c.uid, c.by, 'camp'); });
+  Object.values(S.fu).forEach((f) => (f.log || []).forEach((l) => { if (inR(l.t)) add(l.uid, l.by, 'fu'); }));
+  P.forEach((p) => { if (inR(p.tgl)) add(p.uid, p.by, 'pen'); });
+  S.konten.forEach((k) => { if (k.status === 'terbit' && inR(k.tglTerbit)) add(null, k.pic, 'kon'); });
+  S.kampanye.forEach((c) => { if (inR(c.tgl)) add(c.uid, c.by, 'camp'); });
   const A = Object.values(act); wantNames(A.map((a) => a.id).filter(Boolean));
-  const camp = S.kampanye.reduce((o, c) => { Object.values(c.rec || {}).forEach((r) => { o.n++; if (KLV[r.s] >= 1) o.k++; if (KLV[r.s] >= 3) o.r++; if (r.s === 'order') o.o++; }); return o; }, {n: 0, k: 0, r: 0, o: 0});
+  const camp = S.kampanye.filter((c) => !c.tgl || inR(c.tgl)).reduce((o, c) => { Object.values(c.rec || {}).forEach((r) => { o.n++; if (KLV[r.s] >= 1) o.k++; if (KLV[r.s] >= 3) o.r++; if (r.s === 'order') o.o++; }); return o; }, {n: 0, k: 0, r: 0, o: 0});
   const ks = S.kerjasama.map((k) => [k, ksKondisi(k)]).filter(([, c]) => c.s != null && c.s >= 0 && c.s <= 90).sort((a, b) => a[1].s - b[1].s);
-  const sk = S.skm ? skmCalc(S.skm.rows.filter((r) => r.t.slice(0, 4) === TODAY.slice(0, 4))) : null;
+  const sk = S.skm ? skmCalc(S.skm.rows.filter((r) => inR(r.t))) : null;
+  const sy = String(R.periode.sindi_akhir || TODAY).slice(0, 4), KI = kwIdx(); let pv = R.pend.total, pl = 'Pendapatan ' + sy, ps = 'SINDI sampai ' + dd(R.periode.sindi_akhir);
+  if (rg.k !== 'th' + sy) { if (KI) { let v = 0; Object.values(KI.by).forEach((L) => L.forEach((r) => { if (r[1] >= rg.a && r[1] <= rg.b) v += r[2]; })); pv = v; pl = 'Pendapatan · ' + rg.l; ps = rg.b < sy + '-01-01' || rg.a > sy + '-12-31' ? 'Data SINDI yang ditarik hanya tahun ' + sy : 'SINDI ' + dd(rg.a > sy + '-01-01' ? rg.a : sy + '-01-01') + ' – ' + dd(rg.b < R.periode.sindi_akhir ? rg.b : R.periode.sindi_akhir); } else ps = 'Tarik ulang data SINDI agar bisa per rentang'; }
   const pf = perf(S.konten.filter((k) => (k.tgl || '').slice(0, 7) === TODAY.slice(0, 7)));
   const al = alerts();
   const tile = (l, v, s, c) => `<div class="kpi"${c ? ` style="border-top:4px solid ${c}"` : ''}><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
-  return `<section class="kpis">${tile('Pendapatan 2026', rpS(R.pend.total), 'SINDI sampai ' + dd(R.periode.sindi_akhir), 'var(--teal2)')}${tile('Penawaran menunggu', rpS(sum(st('kirim'))), st('kirim').length + ' penawaran · ' + st('kirim').filter((p) => p.tgl && diff(TODAY, p.tgl) > 14).length + ' lewat 14 hari', 'var(--org)')}${tile('SPK berjalan', rpS(sum(st('spk'))), st('spk').length + ' pekerjaan')}${tile('Tingkat penerimaan', sent ? Math.round(won / sent * 100) + '%' : '–', won + ' dari ' + sent + ' penawaran')}${tile('IKM ' + TODAY.slice(0, 4), sk && sk.ikm != null ? dec(sk.ikm) : '–', sk ? 'mutu ' + sk.mutu[0] + ' · ' + sk.n + ' responden' : '')}${tile('Perlu perhatian', al.length, 'pengingat terbuka', al.length ? 'var(--bad)' : '')}</section>
-<div class="g2"><div class="card"><h2>Aktivitas tim, 30 hari terakhir</h2><p class="lead">Dihitung dari catatan follow-up, penawaran, kampanye dan konten terbit.</p>${A.length ? `<div class="scroll"><table><thead><tr><th>Nama</th><th class="n">Follow-up</th><th class="n">Penawaran</th><th class="n">Kampanye</th><th class="n">Konten terbit</th></tr></thead><tbody>${A.sort((a, b) => (b.fu + b.pen + b.camp + b.kon) - (a.fu + a.pen + a.camp + a.kon)).map((a) => `<tr><td><b>${esc(nameOf(a.id, a.by))}</b></td><td class="n">${a.fu}</td><td class="n">${a.pen}</td><td class="n">${a.camp}</td><td class="n">${a.kon}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><b>Belum ada aktivitas tercatat</b>Begitu tim mulai mencatat follow-up, penawaran dan konten, rekapnya muncul di sini.</div>'}</div>
+  return `${dbBar(rg)}<section class="kpis">${tile(pl, rpS(pv), ps, 'var(--teal2)')}${tile('Penawaran menunggu', rpS(sum(st('kirim'))), st('kirim').length + ' penawaran · ' + st('kirim').filter((p) => p.tgl && diff(TODAY, p.tgl) > 14).length + ' lewat 14 hari', 'var(--org)')}${tile('SPK berjalan', rpS(sum(st('spk'))), st('spk').length + ' pekerjaan')}${tile('Tingkat penerimaan', sent ? Math.round(won / sent * 100) + '%' : '–', won + ' dari ' + sent + ' penawaran')}${tile('IKM · ' + rg.l, sk && sk.ikm != null ? dec(sk.ikm) : '–', sk ? 'mutu ' + sk.mutu[0] + ' · ' + sk.n + ' responden' : '')}${tile('Perlu perhatian', al.length, 'pengingat terbuka', al.length ? 'var(--bad)' : '')}</section>
+<div class="g2"><div class="card"><h2>Aktivitas tim · ${esc(rg.l)}</h2><p class="lead">Dihitung dari catatan follow-up, penawaran, kampanye dan konten terbit.</p>${A.length ? `<div class="scroll"><table><thead><tr><th>Nama</th><th class="n">Follow-up</th><th class="n">Penawaran</th><th class="n">Kampanye</th><th class="n">Konten terbit</th></tr></thead><tbody>${A.sort((a, b) => (b.fu + b.pen + b.camp + b.kon) - (a.fu + a.pen + a.camp + a.kon)).map((a) => `<tr><td><b>${esc(nameOf(a.id, a.by))}</b></td><td class="n">${a.fu}</td><td class="n">${a.pen}</td><td class="n">${a.camp}</td><td class="n">${a.kon}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><b>Belum ada aktivitas tercatat</b>Begitu tim mulai mencatat follow-up, penawaran dan konten, rekapnya muncul di sini.</div>'}</div>
 <div class="card"><h2>Pipeline penawaran</h2>${PST.map(([s, t]) => { const a = st(s), mx = Math.max(1, ...PST.map(([x]) => sum(st(x)))); return `<div class="hb"><span>${t}<div class="note" style="margin:0">${a.length} penawaran</div></span><div class="bar"><i style="width:${sum(a) / mx * 100}%;${s === 'tolak' ? 'background:var(--bad)' : s === 'lunas' ? 'background:var(--ok)' : ''}"></i></div><b>${rpS(sum(a))}</b></div>`; }).join('')}
 <h2 style="margin-top:16px">Kampanye</h2><div class="row" style="gap:18px">${[['Penerima', camp.n], ['Terkirim', camp.k], ['Merespon', camp.r], ['Order', camp.o]].map(([l, v]) => `<div><div class="note" style="margin:0">${l}</div><b style="font-size:22px">${fmt.format(v)}</b></div>`).join('')}</div></div></div>
 <div class="g2"><div class="card"><h2>Kinerja konten bulan ini</h2>${pf.length ? pf.map((p) => `<div class="hb"><span>${esc(p.p)}<div class="note" style="margin:0">${p.tb}/${p.n} terbit · ${p.od} lewat jadwal</div></span><div class="bar"><i style="width:${p.rate ?? 0}%;background:${p.rate >= 80 ? 'var(--teal3)' : p.rate >= 60 ? 'var(--org)' : 'var(--bad)'}"></i></div><b>${p.rate == null ? '–' : p.rate + '%'}</b></div>`).join('') : '<p class="note">Belum ada konten bulan ini.</p>'}</div>
@@ -1836,7 +1878,7 @@ function buildPdf(sr) {
   doc.para([[sr.judulA, 'b']], {after: 4});
   const h = M.h, L = M.L;
   doc.table([{fill: true, cells: [{runs: [['No', 'b']], align: 'center'}, {runs: [['Item', 'b']], align: 'center'}, {runs: [['Jumlah Biaya\n(Rp)', 'b']], align: 'center'}]},
-    ...L.map((r) => r.head ? {fill: 0.93, cells: [{runs: [[r.d, 'b']], span: 3}]} : ({fill: 0.95, cells: [{runs: [[String(r.no)]], align: 'center'}, {runs: [[r.d]]}, {runs: [[(r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))]], align: 'right'}]})),
+    ...L.map((r) => r.head ? {fill: 0.93, cells: [{runs: [[r.d, 'b']], span: 3}]} : ({fill: 0.95, cells: [{runs: [[String(r.no)]], align: 'center'}, {runs: rowP(r.d)}, {runs: [[(r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))]], align: 'right'}]})),
     {fill: 0.85, cells: [{runs: [['TOTAL', 'b']], align: 'center', span: 2}, {runs: [[fmt.format(h.total), 'b']], align: 'right'}]}], [6, 76, 18], {hOnly: true, vc: true});
   doc.para([['Terbilang: ' + terbilang(h.total), 'bi']], {align: 'right', after: 0});
   doc.para([['*(harga netto, BBSPJPPI instansi non-PKP)', 'i']], {sz: 8.5, align: 'right', after: 10});
@@ -2606,7 +2648,12 @@ document.addEventListener('click', async (e) => { const b = e.target.closest && 
 const PUPF0 = {'2026': 'https://docs.google.com/spreadsheets/d/1ezb2s--DfBlIYmTfBOrFwwzlNQ2RKfv_ObkLhI03Gms/edit', '2027': 'https://docs.google.com/spreadsheets/d/1bHXWukfaKCjru2uQI24tmtZpT8Rk0vfj22d0bkJPto8/edit'};
 const PTL = [['kick', 'Kick off meeting', 0], ['dist', 'Distribusi objek uji', 1], ['uji', 'Pengujian di laboratorium peserta', 1], ['lap', 'Pelaporan hasil uji', 1], ['interim', 'Interim report', 0], ['final', 'Final report', 0]];
 const PPK = {p1: 'Paket 1 (air limbah)', p2: 'Paket 2 (air limbah & air permukaan)', kombo: 'Paket Kombo (1 & 2)'};
-const pupCfg = () => Object.assign({forms: PUPF0, wa: '', email: '', std: 15, tl: {}}, (S.umum || {}).pup || {});
+const PPKS = {p1: 'Paket 1', p2: 'Paket 2', kombo: 'Paket Kombo'}, PUPNOTE = 'parameter yang bertanda bintang (*) belum terakreditasi';
+const PUPP0 = {'2025': {h: {p1: 2750000, p2: 2750000, kombo: 5000000}}, '2026': {h: {p1: 2850000, p2: 2850000, kombo: 5200000}}, '2027': {h: {p1: 2850000, p2: 2850000, kombo: 5200000}, kombo: 'Air Limbah : pH, COD, TDS, Cr (VI), Cd, Cu, Ammonia, Nitrat\nAir Permukaan : Warna*, Nitrit*, COD*, Mn*, Fe*'}};
+const pupCfg = () => Object.assign({forms: PUPF0, wa: '', email: '', std: 15, tl: {}, param: PUPP0, note: PUPNOTE}, (S.umum || {}).pup || {});
+const pupHarga = (yr, pk) => +(((pupCfg().param[yr] || {}).h || {})[pk]) || 0;
+function pupDet(yr, pk) { const c = pupCfg(), txt = String((c.param[yr] || {})[pk] || '').trim(); if (!txt) return ''; let out = txt.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^([^:]{2,60}?)\s*:\s*(.+)$/); return m ? m[1].trim() + ' :\n' + m[2].trim() : l; }).join('\n\n'); if (/\*/.test(txt)) out += '\n\n' + (c.note || PUPNOTE); return out; }
+const pupItem = (yr, pk, h) => ({t: 'g', judul: '', nama: '', ref: '', q: 1, sat: 'paket', mode: 'paket', det: pupDet(yr, pk), p: [{d: 'Paket Biaya Uji Profisiensi ' + (PPKS[pk] || pk), h: h || pupHarga(yr, pk)}]});
 const pupYr = () => S.pupyr || String(Math.max(+TODAY.slice(0, 4), ...Object.keys(pupCfg().forms).map(Number).filter((y) => y <= +TODAY.slice(0, 4) + 1)));
 const sheetId = (u) => (String(u || '').match(/\/d\/([a-zA-Z0-9_-]{20,})/) || [])[1] || '';
 function csvParse(t) { const R = []; let row = [], cur = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); R.push(row); row = []; cur = ''; } else cur += c; } if (cur !== '' || row.length) { row.push(cur); R.push(row); } return R.filter((r) => r.some((x) => String(x).trim())); }
@@ -2690,12 +2737,23 @@ function kirimNotif(e) {
     '\\n\\nTindak lanjuti dengan penawaran di RAPI BBSPJPPI > Uji profisiensi.';
   MailApp.sendEmail('${email || 'email-admin-pup@contoh.com'}', 'Pendaftar baru Uji Profisiensi: ' + ambil('nama laboratorium'), isi);
 }`;
+function pupFillSel(it, i) { if (!/profisiensi/i.test([S.sr && S.sr.layanan, S.sr && S.sr.hal, it.nama, ...(it.p || []).map((x) => x.d)].join(' '))) return ''; const P = pupCfg().param || {}, o = []; Object.keys(P).sort().reverse().forEach((y) => ['p1', 'p2', 'kombo'].forEach((k) => { if (P[y][k] || (P[y].h || {})[k]) o.push(`<option value="${y}|${k}">${PPKS[k]} ${y}${P[y][k] ? '' : ' (harga saja)'}</option>`); })); return o.length ? `<label style="display:block;margin-top:8px">Isi dari pengaturan uji profisiensi<select data-upfill="${i}"><option value="">Pilih program & paket…</option>${o.join('')}</select></label>` : ''; }
+function pupPrmSet() {
+  const c = pupCfg(), P = c.param || {}, ys = [...new Set([...Object.keys(P), ...Object.keys(c.forms), String(+TODAY.slice(0, 4) + 1)])].sort().reverse(), ro = canWrite() ? '' : ' disabled';
+  return `<div class="card"><h2>Parameter & harga paket per tahun</h2><p class="lead">Otomatis masuk ke penawaran uji profisiensi sesuai tahun program dan paket peserta. Tulis satu baris per matriks dengan format <b>Matriks : parameter</b>. Beri bintang (*) pada parameter yang belum terakreditasi, catatannya akan muncul sendiri. Tersimpan otomatis.</p>
+${ys.map((y, n) => { const Y = P[y] || {}; return `<details class="gsec"${n === 0 || (Y.p1 || Y.p2 || Y.kombo) && n < 2 ? ' open' : ''} style="margin-top:8px"><summary class="gsec-h" style="cursor:pointer">Program ${y} <em>${['p1', 'p2', 'kombo'].filter((k) => Y[k]).length}/3 paket berisi parameter</em></summary>
+<div class="row">${['p1', 'p2', 'kombo'].map((k) => `<label style="flex:1 1 200px">Harga ${PPKS[k]} (Rp)<input type="number" min="0" step="1000" data-pupprm="${y}|h|${k}" value="${(Y.h || {})[k] || ''}"${ro}></label>`).join('')}</div>
+<div class="row">${['p1', 'p2', 'kombo'].map((k) => `<label style="flex:1 1 200px">Parameter ${PPKS[k]}<textarea rows="4" data-pupprm="${y}|t|${k}" placeholder="Air Limbah : pH, COD, TSS&#10;Air Permukaan : Warna*, Nitrit*"${ro}>${esc(Y[k] || '')}</textarea></label>`).join('')}</div>
+${P[String(+y - 1)] && canWrite() ? `<button class="btn sm" data-act="pupprmcopy" data-y="${y}" style="margin-top:6px">Salin parameter dari ${+y - 1}</button>` : ''}</details>`; }).join('')}
+<label style="margin-top:10px">Catatan untuk parameter bertanda bintang<input data-pupprm="note" value="${esc(c.note || PUPNOTE)}"${ro}></label></div>`;
+}
 function pupSet() {
   const c = pupCfg(), ys = [...new Set([...Object.keys(c.forms), String(+TODAY.slice(0, 4) + 1)])].sort();
   return `<div class="card"><h2>Pengaturan uji profisiensi</h2><p class="lead">Tautan gsheet jawaban Google Form per tahun (bukan tautan formulirnya). ${window.RAPI ? 'Gsheet dibaca lewat Apps Script RAPI, jadi tidak perlu dibagikan ke publik. Cukup pastikan akun Google pemasang Apps Script bisa membukanya.' : 'Gsheet perlu dibagikan "Siapa saja yang memiliki link: Pelihat" agar aplikasi bisa membacanya, sama seperti aplikasi Business Gathering.'}</p>
 ${ys.map((y) => `<label>Gsheet jawaban ${y}<input data-pupform="${y}" value="${esc(c.forms[y] || '')}" placeholder="https://docs.google.com/spreadsheets/d/…"></label>`).join('')}
 <div class="row" style="margin-top:6px"><label>No. WA admin PUP<input id="pup_wa" value="${esc(c.wa || '')}" placeholder="08…"></label><label>Email admin PUP (untuk notifikasi Apps Script)<input id="pup_em" value="${esc(c.email || '')}"></label><label style="flex:0 1 160px">Standar SPM (hari)<input id="pup_std" type="number" min="1" value="${esc(c.std)}"></label></div>
 ${canWrite() ? '<button class="btn pri" data-act="pupsetsave" style="margin-top:8px">Simpan pengaturan</button>' : ''}</div>
+${pupPrmSet()}
 <div class="card"><h2>Notifikasi email saat Google Form diisi</h2><p class="lead">Aplikasi ini hanya berjalan saat dibuka, jadi email instan dikirim oleh Google Apps Script yang dipasang di gsheet jawaban (gratis). Pasang sekali per gsheet (tiap tahun). Notifikasi di aplikasi dan tombol WA tetap berjalan seperti biasa.</p>
 <ol style="margin:0 0 8px 18px;font-size:13.5px"><li>Buka gsheet jawaban → menu <b>Ekstensi → Apps Script</b>.</li><li>Hapus isi yang ada, tempel kode di bawah, tekan <b>Simpan</b>.</li><li>Klik ikon jam <b>Pemicu</b> → <b>Tambahkan pemicu</b> → fungsi <code>kirimNotif</code>, sumber acara <b>Dari spreadsheet</b>, jenis <b>Saat formulir dikirim</b> → Simpan, lalu izinkan akses.</li></ol>
 <textarea readonly rows="14" id="pupgs" style="width:100%;font-family:monospace;font-size:12px">${esc(APPS_SCRIPT(c.email))}</textarea><button class="btn" data-act="pupcopy" style="margin-top:6px">📋 Salin kode</button></div>`;
@@ -2711,6 +2769,7 @@ function pupXls() {
 }
 document.addEventListener('change', async (e) => { const t = e.target; if (!t.dataset) return;
   if (t.id === 'pupyr' || t.id === 'puppk') { S[t.id] = t.value; render(); return; }
+  if (t.dataset.pupprm !== undefined) { if (!canWrite()) return; const c = pupCfg(), P = JSON.parse(JSON.stringify(c.param || {})); let note = c.note; document.querySelectorAll('[data-pupprm]').forEach((x) => { if (x.dataset.pupprm === 'note') { note = x.value.trim() || PUPNOTE; return; } const [y, kd, pk] = x.dataset.pupprm.split('|'); P[y] = P[y] || {}; if (kd === 'h') { P[y].h = Object.assign({}, P[y].h); P[y].h[pk] = +x.value || 0; } else P[y][pk] = x.value.trim(); }); await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {pup: Object.assign({}, c, {param: P, note})})); toast('Parameter UP tersimpan'); setTimeout(render, 0); return; }
   if (t.dataset.ptl) { if (!canWrite()) return; const [yr, pk, k] = t.dataset.ptl.split('|'), c = pupCfg(), tl = JSON.parse(JSON.stringify(c.tl || {})); tl[yr] = tl[yr] || {}; tl[yr][pk] = Object.assign({}, tl[yr][pk], {[k]: t.value}); if (/A$/.test(k) && PTL.find((x) => x[0] + 'A' === k && x[2]) && !tl[yr][pk][k.slice(0, -1) + 'B']) tl[yr][pk][k.slice(0, -1) + 'B'] = t.value; await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {pup: Object.assign({}, c, {tl})})); toast('Timeline disimpan'); setTimeout(render, 0); return; }
   if (t.dataset.pupd) { if (!canWrite()) return; const [key, pk, k] = t.dataset.pupd.split('|'), o = Object.values(S.pupData || {}).flat().concat(S.pup.map((x) => Object.assign({key: x.id}, x))).find((x) => x.key === key) || {key, yr: pupYr()}; const d = pupDoc(key) || {}; await pupMark(o, {[k]: Object.assign({}, d[k], {[pk]: t.value})}); toast('Tersimpan'); return; }
   if (t.dataset.pupkat) { if (!canWrite()) return; const key = t.dataset.pupkat, o = pupAll(pupYr()).find((x) => x.key === key); if (o) await pupMark(o, {kat: t.value}); return; }
@@ -2718,7 +2777,8 @@ document.addEventListener('change', async (e) => { const t = e.target; if (!t.da
 });
 document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.pue && S.puped) S.puped[t.dataset.pue] = t.value; });
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, k = b.dataset.k;
-  if (!/^pup(pull|f|pen|lihat|batal|add|save|x|pes|tldone|xls|setsave|copy|open)$/.test(a)) return;
+  if (!/^pup(pull|f|pen|lihat|batal|add|save|x|pes|tldone|xls|setsave|copy|open|prmcopy)$/.test(a)) return;
+  if (a === 'pupprmcopy') { if (!canWrite()) return; const y = b.dataset.y, c = pupCfg(), P = JSON.parse(JSON.stringify(c.param || {})), src = P[String(+y - 1)] || {}; P[y] = Object.assign({}, P[y] || {}, {p1: src.p1 || '', p2: src.p2 || '', kombo: src.kombo || '', h: Object.assign({}, src.h || {}, (P[y] || {}).h || {})}); await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {pup: Object.assign({}, c, {param: P})})); toast('Parameter ' + (+y - 1) + ' disalin ke ' + y); setTimeout(render, 0); return; }
   if (/^pup(pen|batal|save|tldone|setsave)$/.test(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
   const yr = pupYr(), find = () => pupAll(yr).find((x) => x.key === k);
   if (a === 'puppull') { await pupPull(yr); return; }
@@ -2729,7 +2789,7 @@ document.addEventListener('click', async (e) => { const b = e.target.closest && 
   if (a === 'pupx') { S.puped = null; render(); return; }
   if (a === 'pupsave') { const x = S.puped; if (!x || !x.lab) { toast('Isi nama laboratorium'); return; } await store.put('pup', 'pu-m-' + uid(), {yr, manual: 1, ts: TODAY + ' 00:00', lab: x.lab, pic: x.pic || '', wa: x.wa || '', email: x.email || '', paket: x.paket, paketTxt: PPK[x.paket], harga: +String(x.harga || '').replace(/\D/g, '') || 0, alamat: x.alamat || ''}); S.puped = null; toast('Peserta ditambahkan'); render(); return; }
   if (a === 'puppen') { const o = find(); if (!o) return; await pupMark(o, {lihat: TODAY}); const sr = newSurat(); Object.assign(sr, {pid: pid('Uji Profisiensi'), nama: o.lab, alamat: o.alamat + (o.pos ? ' ' + o.pos : ''), email: o.email, yth: o.pic || 'Kepala Laboratorium', layanan: 'Uji Profisiensi', hal: 'Penawaran Biaya Uji Profisiensi ' + o.yr, pembuka: 'Menindaklanjuti konfirmasi keikutsertaan Saudara, bersama ini kami sampaikan penawaran biaya uji profisiensi tahun ' + o.yr + ' sebagai berikut:', pupKey: o.key});
-    sr.items = [{t: 'g', judul: '', nama: 'Uji Profisiensi BBSPJPPI ' + o.yr + ' – ' + (PPK[o.paket] || o.paketTxt), ref: '', q: 1, sat: 'paket', mode: 'paket', p: [{d: PPK[o.paket] || o.paketTxt, h: o.harga || 0}]}];
+    sr.items = [o.paket ? pupItem(o.yr, o.paket, o.harga) : {t:'g', judul:'', nama:'Uji Profisiensi BBSPJPPI ' + o.yr + ' – ' + o.paketTxt, ref:'', q:1, sat:'paket', mode:'paket', p:[{d: o.paketTxt, h: o.harga || 0}]}];
     S.sr = sr; try { localStorage.setItem('rk-sr', JSON.stringify(sr)); } catch (er) {} S.pentab = 'surat'; location.hash = 'penawaran'; toast('Surat penawaran terisi dari data gform. Lengkapi nomor surat dan kode pembuat.'); return; }
   if (a === 'pupopen') { S.pentab = 'pipeline'; return; }
   if (a === 'puppes') { S.puppes = S.puppes === k ? null : k; render(); return; }
@@ -3131,6 +3191,9 @@ window.__ct = {ctNew, ctBuild, ctLoadSet, bsNew, ctWordName, driveSave, pens: ()
 const SINDI_URL0 = 'https://docs.google.com/spreadsheets/d/1fIqvo_Eagmd1ZWz64HdDVp_r7EyjCVM1pyiwBKMfGM8/edit';
 const sindiUrl = () => (S.umum || {}).sindiUrl || SINDI_URL0;
 const SALIAS0 = {'perusahaan umum daerah perumda air minum tirta moedal kota semarang amdk': 'PLG-0077', 'sariguna primatirta plant sigi': 'PLG-0032', 'sariguna primatirta plant bali': 'PLG-0040', 'cirebon energi prasarana': 'PLG-0005', 'perumda perusahaan umum daerah perumda air minum tirta moedal kota semarang': 'PLG-0077', 'dlh kabupaten semarang': 'PLG-0282', 'perum perusahaan umum daerah air minum tirta mulia kabupaten pemalang': 'PLG-0133'};
+const SNSTOP = new Set(['pt', 'cv', 'tbk', 'persero', 'ud', 'pd', 'koperasi', 'perorangan', 'dan', 'the']), SNABB = {bbspji: 'balai besar standardisasi pelayanan jasa industri', bspji: 'balai standardisasi pelayanan jasa industri', dlh: 'dinas lingkungan hidup', lab: 'laboratorium'};
+const sntok = (s) => String(s || '').toLowerCase().replace(/â€“|–|—/g, ' ').replace(/[^a-z0-9]+/g, ' ').split(' ').flatMap((w) => SNABB[w] ? SNABB[w].split(' ') : [w]).filter((w) => w && !SNSTOP.has(w));
+function snFind(tk, list) { if (tk.length < 2) return null; const c = new Set(); list.forEach((o) => { const a = o.t.length <= tk.length ? o.t : tk, b = a === o.t ? tk : o.t; if (a.length >= 3 && a.join(' ').length >= 12 && a.every((w) => b.includes(w))) c.add(o.id); }); return c.size === 1 ? [...c][0] : null; }
 const snrm = (s) => String(s || '').toLowerCase().replace(/â€“|–|—/g, ' ').replace(/\b(pt|cv|tbk|persero|ud|pd|koperasi)\b\.?/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 const snum = (x) => { if (typeof x === 'number') return x; let s = String(x || '').trim(); s = s.replace(/[,.]\d{1,2}$/, ''); return +s.replace(/[^\d-]/g, '') || 0; };
 function sindiRows(A) {
@@ -3151,7 +3214,8 @@ function sindiCompute(rows0, base) {
   const byN = {}; base.forEach((m) => { const k = snrm(m[1]); if (!(k in byN)) byN[k] = m[0]; });
   const AL = Object.assign({}, SALIAS0, (S.umum || {}).sindiAlias || {}), keys = Object.keys(byN);
   const baru = {}; let nid = Math.max(0, ...base.map((m) => +String(m[0]).replace(/\D/g, '') || 0));
-  const idOf = (nm) => { const k = snrm(nm); if (byN[k]) return byN[k]; if (AL[k]) return AL[k]; if (k.length >= 12) { const c = keys.filter((x) => x.length >= 12 && (x.startsWith(k) || k.startsWith(x))); if (c.length === 1) return (byN[k] = byN[c[0]]); } const id = 'PLG-' + String(++nid).padStart(4, '0'); byN[k] = id; keys.push(k); baru[id] = [id, nm, /dinas|dlh|pemerintah|pemkab|pemkot|kabupaten|kota|provinsi|universitas|politeknik|sekolah|balai|kementerian|badan|rsud|perumda|pdam|uptd/i.test(nm) ? 'P' : 'I', 0, '', '', 'SINDI', '', 'lengkapi', 0]; return id; };
+  const TL = base.filter((m) => m[8] !== 'internal').map((m) => ({id: m[0], t: sntok(m[1])})), byT = {}; TL.forEach((o) => { const k = o.t.join(' '); if (!(k in byT)) byT[k] = o.id; });
+  const idOf = (nm) => { const k = snrm(nm); if (byN[k]) return byN[k]; if (AL[k]) return AL[k]; { const tk = sntok(nm), f = byT[tk.join(' ')] || snFind(tk, TL); if (f) return (byN[k] = f); } if (k.length >= 12) { const c = keys.filter((x) => x.length >= 12 && (x.startsWith(k) || k.startsWith(x))); if (c.length === 1) return (byN[k] = byN[c[0]]); } const id = 'PLG-' + String(++nid).padStart(4, '0'); byN[k] = id; keys.push(k); baru[id] = [id, nm, /dinas|dlh|pemerintah|pemkab|pemkot|kabupaten|kota|provinsi|universitas|politeknik|sekolah|balai|kementerian|badan|rsud|perumda|pdam|uptd/i.test(nm) ? 'P' : 'I', 0, '', '', 'SINDI', '', 'lengkapi', 0]; return id; };
   X.forEach((x) => x.id = idOf(x.n));
   const sum = (L) => L.reduce((a, x) => a + x.v, 0), uniq = (L, f) => new Set(L.map(f)).size;
   const last = X.length ? X[X.length - 1].t : TODAY, cm = +last.slice(5, 7) - 1, months = [...new Set(X.map((x) => x.t.slice(0, 7)))].sort();
@@ -3188,7 +3252,8 @@ function sindiCompute(rows0, base) {
     single: Object.entries(sc).sort((a, b) => b[1] - a[1]).map(([l, n]) => ({l, n})), multi_v: mvv, single_v: sv, avg_single: single.length ? sv / single.length : 0, avg_multi: multi.length ? mvv / multi.length : 0, sub: subs,
     baru_h2: ids.filter((i) => +C[i].first.slice(5, 7) >= 7).length, hilang: hil.length, hilang_v: hil.reduce((s, i) => s + C[i].v, 0)};
   const cust = {}; ids.forEach((i) => cust[i] = [Math.round(C[i].v), top1(C[i].L), C[i].last]);
-  return {R, A, cust, baru: Object.values(baru).filter((b) => cust[b[0]]), meta: {at: new Date().toISOString(), akhir: last, baris: X.length, total: tot, src: ''}};
+  const KG = {}; X.forEach((x) => { const k = x.id + '#' + (x.k || x.t); const g = KG[k] = KG[k] || [x.id, x.t, 0, x.k || x.t, x.l]; g[2] += x.v; if (x.t > g[1]) g[1] = x.t; });
+  return {R, A, cust, kw: Object.values(KG).map((g) => [g[0], g[1], Math.round(g[2]), g[3], g[4]]), baru: Object.values(baru).filter((b) => cust[b[0]]), meta: {v: 2, at: new Date().toISOString(), akhir: last, baris: X.length, total: tot, src: ''}};
 }
 function sindiApply() {
   const d = (S.sindi || []).find((x) => x.id === 'hasil');
@@ -3204,12 +3269,13 @@ function sindiApply() {
 }
 async function sindiSave(res, src) {
   res.meta.src = src;
+  const KW = res.kw || [], CH = []; for (let i = 0; i < KW.length; i += 300) CH.push(KW.slice(i, i + 300)); res.meta.kwn = CH.length;
   const o = {R: res.R, A: res.A, cust: res.cust, baru: res.baru, meta: res.meta};
-  if (canWrite() && store.mode !== 'memuat') await store.put('sindi', 'hasil', o);
-  else { S.sindi = [Object.assign({id: 'hasil'}, o)]; }
+  if (canWrite() && store.mode !== 'memuat') { for (let i = 0; i < CH.length; i++) await store.put('sindi', 'kw' + i, {d: CH[i], at: res.meta.at}); await store.put('sindi', 'hasil', o); }
+  else { S.sindi = [Object.assign({id: 'hasil'}, o), ...CH.map((d, i) => ({id: 'kw' + i, d, at: res.meta.at}))]; }
   sindiApply(); render();
 }
-function sindiSame(res) { const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d ? d.meta : {akhir: S.R.periode.sindi_akhir, baris: S.R.pend.baris, total: S.R.pend.total}; return m && m.akhir === res.meta.akhir && m.baris === res.meta.baris && Math.round(m.total) === Math.round(res.meta.total); }
+function sindiSame(res) { const d = (S.sindi || []).find((x) => x.id === 'hasil'), m = d ? d.meta : {akhir: S.R.periode.sindi_akhir, baris: S.R.pend.baris, total: S.R.pend.total}; return m && m.v === res.meta.v && m.akhir === res.meta.akhir && m.baris === res.meta.baris && Math.round(m.total) === Math.round(res.meta.total); }
 async function sindiPull(quiet) {
   const url = sindiUrl(); if (!url) { if (!quiet) { S.sindiForm = true; render(); toast('Tempel dulu tautan gsheet penerimaan SINDI'); } return; }
   S.sindiBusy = true; if (!quiet) render();
@@ -5075,6 +5141,7 @@ let lastAlerts = [];
 function render() {
   if (!S.R) return;
   try { sindiApply(); } catch (e) { console.error(e); }
+  try { pjSindiCek(); } catch (e) { console.error(e); }
   const v = cur();
   const ae = document.activeElement, aid = ae && ae.id, sel = aid && ae.selectionStart;
   lastAlerts = alerts();
@@ -5116,6 +5183,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', async (e) => {
   const t = e.target, d = t.dataset;
+  if (t.id === 'dbk' || t.id === 'dba' || t.id === 'dbb') { const o = Object.assign({}, dbRange().o); if (t.id === 'dbk') { o.k = t.value; if (t.value === 'cus' && !o.a) { o.a = TODAY.slice(0, 4) + '-01-01'; o.b = TODAY; } } else o[t.id === 'dba' ? 'a' : 'b'] = t.value; S.dbr = o; try { localStorage.setItem('rk-dbr', JSON.stringify(o)); } catch (er) {} render(); return; }
   if (t.id === 'kfile2') { ksReadSheets(); return; } if (t.id === 'skfile') { skmReadSheets(); return; } if (t.id === 'pfile') { pReadSheets(); return; }
   if (t.id === 'klu' || t.id === 'kst') { S[t.id] = t.value; S.klim = 60; render(); return; }
   if (t.id === 'sky') { S.sky = t.value; S.skpop = null; render(); return; }
@@ -5124,6 +5192,7 @@ document.addEventListener('change', async (e) => {
   if (d.kc) { const cs = new Set(S.kcols || KF_DEF); t.checked ? cs.add(d.kc) : cs.delete(d.kc); S.kcols = KF.map((f) => f[0]).filter((k) => cs.has(k)); return; }
   
   if (d.grp && t.type === 'radio') { S.sr.items[+d.grp].mode = t.value; t.closest('.seg3') && t.closest('.seg3').querySelectorAll('label').forEach((l) => l.classList.toggle('on', l.contains(t))); srRefresh(); return; }
+  if (d.upfill !== undefined && t.value) { const [y, pk] = t.value.split('|'), it = S.sr.items[+d.upfill]; Object.assign(it, pupItem(y, pk, pupHarga(y, pk) || ((it.p || [])[0] || {}).h), {q: it.q || 1, disk: it.disk}); if (/profisiensi/i.test(S.sr.hal || '') && !/\d{4}/.test(S.sr.hal)) S.sr.hal += ' ' + y; render(); toast('Rincian ' + PPKS[pk] + ' ' + y + ' dimasukkan'); return; }
   if (d.grp && t.tagName === 'SELECT') { S.sr.items[+d.grp][d.gf] = t.value; srRefresh(); return; }
   if (d.grp && d.gf === 'ref' && t.value.trim()) { try { const R = JSON.parse(localStorage.getItem('rk-refs') || '[]'); if (!R.includes(t.value.trim()) && !REFS.includes(t.value.trim())) { R.unshift(t.value.trim()); localStorage.setItem('rk-refs', JSON.stringify(R.slice(0, 30))); S.refs = R; } } catch (er) {} }
   if (t.id === 'simsel') { S.sim = t.value || null; if (S.sim && !canMenu(cur())) location.hash = 'beranda'; render(); toast(S.sim ? 'Uji coba sebagai ' + myRole().nama : 'Kembali sebagai Super admin'); return; }
