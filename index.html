@@ -1594,7 +1594,7 @@ FLY_DRAW.kertas = (K) => {
   let bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff6dc'); bg.addColorStop(.45, '#ffffff'); bg.addColorStop(1, '#e9f5f2'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(31,42,68,.025)'; for (let i = 0; i < 900; i++) { const x = (i * 397) % W, y = (i * 733) % H; g.fillRect(x, y, 2, 2); }
   K.poly([[W, 300], [W, 470], [W - 60, 385]], 'rgba(255,153,0,.92)'); K.poly([[W, 330], [W, 440], [W - 34, 385]], '#fff6dc');
-  K.poly([[0, 120], [0, 300], [52, 210]], 'rgba(3,102,96,.9)'); K.poly([[0, 1180], [0, 1350], [130, 1350]], 'rgba(3,102,96,.9)'); K.poly([[W, 1210], [W, 1350], [W - 150, 1350]], 'rgba(255,153,0,.88)');
+  K.poly([[0, 120], [0, 300], [52, 210]], 'rgba(3,102,96,.9)'); K.poly([[0, 1272], [0, 1350], [54, 1350]], 'rgba(3,102,96,.9)'); K.poly([[W, 1210], [W, 1350], [W - 150, 1350]], 'rgba(255,153,0,.88)');
   const lg2 = K.lg2, w2 = lg2 ? Math.min(130, 84 * lg2.naturalWidth / lg2.naturalHeight) : 0, bw = 330 + (lg2 ? w2 + 14 : 0);
   K.shadow(true); g.fillStyle = '#fff'; K.rr(44, 40, bw, 112, 20); g.fill(); K.shadow(false);
   if (K.logo) { const k = K.logo.naturalWidth / 989, sw = 262 * k, sh = 86 * k, h = 84, w = h * sw / sh; g.drawImage(K.logo, 22 * k, 24 * k, sw, sh, 44 + (330 - w) / 2, 54, w, h); } else { font(800, 30); txt('Kementerian Perindustrian', 60, 108, 'left', TEAL); }
@@ -1628,7 +1628,7 @@ FLY_DRAW.kertas = (K) => {
   if (!n) { font(600, 18); txt('Belum ada data', 800, 1130, 'center', '#888'); }
   const rh = n ? Math.min(34, 190 / n - 6) : 0;
   F.umur.forEach(([k, v], i) => { const y = 1036 + i * (rh + 6) + (190 - n * (rh + 6)) / 2, w = Math.max(54, v / mx * 330), gr = g.createLinearGradient(664, 0, 664 + w, 0); gr.addColorStop(0, PAL[i % 6][0]); gr.addColorStop(1, PAL[i % 6][1]); g.fillStyle = gr; K.rr(664, y, w, rh, rh / 2.4); g.fill(); font(900, Math.min(24, rh - 6)); txt(fmt.format(v), 678, y + rh / 2 + 8, 'left', NAVY); font(700, 17); txt(k, 646, y + rh / 2 + 6, 'right', RED); });
-  g.fillStyle = NAVY; K.rr(60, 1252, 410, 88, 22); g.fill(); g.font = `italic 800 32px Georgia, "Times New Roman", serif`; txt('Thank you', 82, 1288, 'left', '#fff'); font(700, 15); txt('#SobatGreeni', 448, 1286, 'right', '#f6c08a'); font(500, 14); txt('Penilaian Anda menjadi dorongan kami untuk', 82, 1310, 'left', '#dfe6f0'); txt('selalu memberikan yang terbaik', 82, 1328, 'left', '#dfe6f0');
+  K.fit('Terima kasih, #SobatGreeni!', 420, 800, 28); txt('Terima kasih, #SobatGreeni!', 62, 1284, 'left', NAVY); K.fit('Penilaian Anda menjadi dorongan kami untuk selalu', 410, 500, 16); txt('Penilaian Anda menjadi dorongan kami untuk selalu', 62, 1311, 'left', '#4a5a6e'); txt('memberikan pelayanan yang terbaik.', 62, 1332, 'left', '#4a5a6e');
   g.fillStyle = '#9aa5b5'; g.fillRect(492, 1256, 3, 82);
   K.icons(520, 1278, ['wa'], FLY_KONTAK.wa, {z: 24, fz: 20}); K.icons(520, 1306, ['yt', 'fb'], FLY_KONTAK.fb, {z: 24, fz: 20}); K.icons(520, 1334, ['tt', 'ig'], FLY_KONTAK.ig, {z: 24, fz: 20});
 };
@@ -1694,7 +1694,7 @@ const flyModern = (P) => (K) => {
   g.fillStyle = 'rgba(255,255,255,.045)'; g.beginPath(); g.arc(W - 60, 150, 300, 0, 7); g.fill(); g.beginPath(); g.arc(40, H - 120, 260, 0, 7); g.fill();
   g.strokeStyle = P.acc; g.globalAlpha = .35; g.lineWidth = 2; g.beginPath(); g.arc(W - 60, 150, 360, 0, 7); g.stroke(); g.globalAlpha = 1;
   g.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < H; y += 36) for (let x = (y / 36 % 2) * 18; x < W; x += 36) g.fillRect(x, y, 2, 2);
-  K.logoPill(60, 52, 96);
+  const lpw = K.logoPill(60, 52, 96); K.fit('Balai Besar Standardisasi dan Pelayanan', W - 60 - (60 + lpw + 30), 700, 20, K.MF, '', 13); txt('Balai Besar Standardisasi dan Pelayanan', W - 60, 94, 'right', WH); txt('Jasa Pencegahan Pencemaran Industri', W - 60, 122, 'right', WH);
   font(700, 19); g.letterSpacing = '4px'; txt('HASIL SURVEI KEPUASAN MASYARAKAT', 64, 222, 'left', P.acc); g.letterSpacing = '0px';
   K.fit('INDEKS KEPUASAN', 940, 900, 74); txt('INDEKS KEPUASAN', 60, 300, 'left', WH); txt('MASYARAKAT', 60, 380, 'left', P.acc);
   font(600, 24); txt('Periode ' + F.lbl + '  ·  ' + fmt.format(F.rows.length) + ' responden', 62, 428, 'left', W7);
