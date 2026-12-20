@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layanan Akun Zoom · BBSPJPPI</title>
+<meta name="robots" content="noindex">
+<script src="config.js" onerror="void 0"></script>
+<style>
+:root{--b:#0b5ea8;--b2:#083f73;--r:#d7262e;--g:#16794a;--o:#c26a00;--l:#e3e9f0;--m:#5d6b7a;--bg:#f2f5f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#17212b}
+.top{background:linear-gradient(120deg,var(--b2),var(--b));color:#fff;border-bottom:4px solid var(--r)}.top .in{max-width:880px;margin:0 auto;padding:16px 16px 0}
+.top small{opacity:.85;font-size:12px;letter-spacing:.4px}.top h1{margin:2px 0 12px;font-size:22px}
+.tabs{display:flex;gap:4px;overflow:auto}.tabs button{border:0;background:transparent;color:#dbe7f5;font:600 14.5px system-ui,sans-serif;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}.tabs button.on{background:var(--bg);color:var(--b2)}
+.wrap{max-width:880px;margin:0 auto;padding:16px}.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+h2{font-size:17px;margin:0 0 4px}.note{color:var(--m);font-size:13px;margin:4px 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}@media(max-width:620px){.g{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;color:#33414f}label i{color:var(--r);font-style:normal}
+input,select,textarea{width:100%;margin-top:4px;padding:10px 11px;border:1px solid #cfd8e3;border-radius:10px;font:15px system-ui,sans-serif;background:#fff;color:inherit}textarea{min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid #9cc3ea;border-color:var(--b)}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:600 15px system-ui,sans-serif;cursor:pointer;background:#e8eef5;color:#17212b;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.btn.p{background:var(--r);color:#fff}.btn.b{background:var(--b);color:#fff}.btn.s{padding:7px 11px;font-size:13.5px}.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.av{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px}.av.ok{background:#e7f6ee;color:var(--g)}.av.no{background:#fdeceb;color:#a3211f}.av.w{background:#f1f4f8;color:var(--m)}
+.chip{border:1px solid #b9d1ea;background:#eef5fc;color:var(--b2);border-radius:999px;padding:4px 10px;font:600 13px system-ui,sans-serif;cursor:pointer;margin:4px 4px 0 0}
+.days{display:flex;gap:6px;overflow:auto;padding-bottom:6px}.days button{flex:0 0 auto;border:1px solid var(--l);background:#fff;border-radius:10px;padding:6px 10px;font:600 13px system-ui,sans-serif;cursor:pointer;text-align:center;min-width:62px}.days button.on{background:var(--b);color:#fff;border-color:var(--b)}.days button small{display:block;font-weight:500;opacity:.8}
+.lane{margin:10px 0}.lane b{font-size:13.5px}.bar{position:relative;height:34px;background:repeating-linear-gradient(90deg,#f6f8fb 0,#f6f8fb calc(10% - 1px),#e4e9f0 calc(10% - 1px),#e4e9f0 10%);border-radius:8px;margin-top:4px;overflow:hidden}
+.blk{position:absolute;top:3px;bottom:3px;border-radius:6px;background:#f6c9cb;border:1px solid #e79ea2;font-size:11.5px;padding:2px 5px;overflow:hidden;white-space:nowrap;color:#7d1a1d}.blk.d{background:#fde7c7;border-color:#eec27d;color:#7a4a00}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--m);margin-top:2px}
+.it{border-bottom:1px solid var(--l);padding:8px 0;font-size:14px}.it:last-child{border:0}
+.bd{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}.bd.Diajukan,.bd.Minta{background:#fff1dc;color:var(--o)}.bd.Terjadwal{background:#e2f5ea;color:var(--g)}.bd.Selesai{background:#e9eef4;color:var(--m)}.bd.Dibatalkan,.bd.Ditolak,.bd.Kedaluwarsa{background:#fdeceb;color:#a3211f}
+.zi{background:#f3f8fe;border:1px solid #d6e6f7;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}.zi div{display:flex;gap:8px}.zi span{min-width:92px;color:var(--m)}
+.ok{text-align:center;padding:10px}.ok .big{font-size:20px;font-weight:800;color:var(--g)}
+.err{background:#fdeceb;color:#a3211f;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.hp{position:absolute;left:-9999px}.foot{text-align:center;color:var(--m);font-size:12px;padding:6px 0 30px}
+</style></head>
+<body>
+<div class="top"><div class="in"><small>KEMENTERIAN PERINDUSTRIAN RI · BBSPJPPI SEMARANG</small><h1>🎥 Layanan Akun Zoom</h1>
+<div class="tabs"><button data-t="aju" class="on">📝 Ajukan</button><button data-t="jad">📅 Jadwal terisi</button><button data-t="saya">👤 Permohonan saya</button></div></div></div>
+<div class="wrap" id="app"><div class="card">Memuat…</div></div>
+<div class="foot">BBSPJPPI · layanan internal pegawai. Detail Zoom hanya dikirim ke pemohon.</div>
+<script>
+const API = (window.ZOOM_API || '').trim();
+const $ = (id) => document.getElementById(id), esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const BL = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'], HR = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'], BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'], HRI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addD = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+const tglP = (s) => { const d = new Date(s + 'T12:00:00'); return HRI[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear(); };
+const mnt = (h) => { const m = String(h || '').match(/(\d{1,2})[:.](\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }, hh = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const LS = {get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+const T = window.ZOOM_K || new URLSearchParams(location.search).get('k'), BASE = window.ZOOM_BASE || '';
+const S = {t: T ? 'saya' : 'aju', info: null, day: iso(new Date()), jad: [], mine: [], keys: LS.get('zoomK', []), cek: null, edit: null};
+if (T && !S.keys.includes(T)) { S.keys.unshift(T); LS.set('zoomK', S.keys.slice(0, 30)); }
+async function api(a, b) { if (!API) throw new Error('Alamat server belum diisi'); const r = await fetch(API, {method: 'POST', body: JSON.stringify(Object.assign({a}, b || {}))}); const j = await r.json(); if (j.err && !j.saran) throw new Error(j.err); return j; }
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { S.t = b.dataset.t; render(); if (S.t === 'saya') loadMine(); if (S.t === 'jad') loadJad(); });
+const DUR = [[30, '30 menit'], [45, '45 menit'], [60, '1 jam'], [90, '1,5 jam'], [120, '2 jam'], [150, '2,5 jam'], [180, '3 jam'], [240, '4 jam'], [300, '5 jam'], [480, 'Seharian (8 jam)']];
+function calLink(r) { const d = (t, h) => t.replace(/-/g, '') + 'T' + h.replace(':', '') + '00'; return 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Asia/Jakarta&text=' + encodeURIComponent(r.judul) + '&dates=' + d(r.tanggal, r.mulai) + '/' + d(r.tanggal, r.selesai) + '&details=' + encodeURIComponent((r.zoomUrl ? 'Link Zoom: ' + r.zoomUrl + '\nMeeting ID: ' + r.zoomId + '\nPasscode: ' + r.zoomPass + '\n' : '') + 'Kode permohonan: ' + r.id) + (r.zoomUrl ? '&location=' + encodeURIComponent(r.zoomUrl) : ''); }
+function render() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === S.t));
+  const A = $('app');
+  if (!API) { A.innerHTML = '<div class="card err"><b>Halaman belum tersambung ke server.</b> Admin: isi alamat Apps Script Layanan Akun Zoom (berakhiran /exec) di config.js sebagai window.ZOOM_API.</div>'; return; }
+  if (!S.info) { A.innerHTML = '<div class="card">Memuat…</div>'; return; }
+  if (S.info.tutup) { A.innerHTML = '<div class="card"><h2>Layanan sementara ditutup</h2><p class="note">Silakan hubungi admin.</p></div>'; return; }
+  A.innerHTML = S.t === 'aju' ? vAju() : S.t === 'jad' ? vJad() : vSaya();
+  if (S.t === 'aju') bindAju();
+}
+function vAju() {
+  const me = LS.get('zoomMe', {}), U = S.info.unit || [], o = S.done;
+  if (o) return `<div class="card ok"><div class="big">✓ Permohonan terkirim</div><p>Kode <b>${esc(o.id)}</b> · status <span class="bd Diajukan">Diajukan</span></p><p class="note">Admin akan memproses dan mengirim detail Zoom ke email Anda. Simpan tautan permohonan untuk melihat status, mengubah jadwal, atau membatalkan.</p><div class="row" style="justify-content:center"><a class="btn b" href="${BASE}?k=${esc(o.k)}" target="_top">Buka permohonan saya</a><a class="btn" target="_blank" href="${calLink(o.r)}">📅 Tambah ke Google Calendar</a><button class="btn" id="lagi">+ Ajukan lagi</button></div></div>`;
+  S.cap = S.cap || [2 + Math.floor(Math.random() * 8), 1 + Math.floor(Math.random() * 9)];
+  return `<div class="card"><h2>Form pengajuan akun Zoom</h2><p class="note">Ketersediaan langsung dicek saat Anda memilih tanggal dan jam. Satu akun Zoom hanya bisa dipakai satu rapat pada waktu yang sama, ditambah jeda ${S.info.jeda} menit antar-rapat. Pengajuan paling lambat ${S.info.minJam} jam sebelum acara.</p>
+<div class="g" style="margin-top:10px"><label>Nama pemohon <i>*</i><input id="f_nama" value="${esc(me.nama || '')}" autocomplete="name"></label><label>Email <i>*</i><input id="f_email" type="email" value="${esc(me.email || '')}" placeholder="detail Zoom dikirim ke sini"></label>
+<label>No. WhatsApp <i>*</i><input id="f_wa" inputmode="tel" value="${esc(me.wa || '')}" placeholder="08…"></label><label>Unit/tim kerja <i>*</i><select id="f_unit"><option value="">— pilih —</option>${U.map((u) => `<option${me.unit === u ? ' selected' : ''}>${esc(u)}</option>`).join('')}</select></label></div>
+<label style="margin-top:10px">Judul/topik rapat <i>*</i><input id="f_judul"></label>
+<div class="g" style="margin-top:10px"><label>Tanggal <i>*</i><input id="f_tgl" type="date" min="${iso(new Date())}"></label><div class="g" style="gap:8px"><label>Jam mulai (WIB) <i>*</i><input id="f_mulai" type="time" step="300"></label><label>Durasi <i>*</i><select id="f_dur">${DUR.map(([v, l]) => `<option value="${v}"${v === 120 ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+<label>Perkiraan jumlah peserta <i>*</i><input id="f_pes" type="number" min="1" inputmode="numeric"></label><label style="display:flex;gap:8px;align-items:center;margin-top:24px;font-weight:500"><input id="f_rek" type="checkbox" style="width:auto;margin:0"> Perlu rekaman (cloud recording)</label></div>
+<div id="av" class="av w">Pilih tanggal dan jam untuk cek ketersediaan.</div>
+<label style="margin-top:10px">Keterangan/keperluan lain (opsional)<textarea id="f_ket" placeholder="mis. butuh breakout room, ada narasumber eksternal…"></textarea></label>
+<input id="f_web" class="hp" tabindex="-1" autocomplete="off">
+<div class="row" style="margin-top:12px;justify-content:space-between"><label style="display:flex;gap:8px;align-items:center">Verifikasi: ${S.cap[0]} + ${S.cap[1]} = <input id="f_cap" inputmode="numeric" style="width:70px;margin:0"></label><button class="btn p" id="kirim">➤ Kirim permohonan</button></div><div id="msg"></div></div>`;
+}
+let ckT = 0;
+function bindAju() {
+  if (S.done) { $('lagi').onclick = () => { S.done = null; render(); }; return; }
+  const chk = () => { clearTimeout(ckT); ckT = setTimeout(cekAv, 350); };
+  ['f_tgl', 'f_mulai', 'f_dur'].forEach((k) => $(k).addEventListener('change', chk)); $('f_mulai').addEventListener('input', chk);
+  $('kirim').onclick = kirim;
+}
+function vals() { const m = mnt($('f_mulai').value), d = +$('f_dur').value; return {nama: $('f_nama').value.trim(), email: $('f_email').value.trim(), wa: $('f_wa').value.trim(), unit: $('f_unit').value, judul: $('f_judul').value.trim(), tanggal: $('f_tgl').value, mulai: m == null ? '' : hh(m), selesai: m == null ? '' : hh(Math.min(m + d, 23 * 60 + 59)), peserta: $('f_pes').value, rekam: $('f_rek').checked, keperluan: $('f_ket').value.trim(), web: $('f_web').value}; }
+async function cekAv(v, box) {
+  v = v || vals(); box = box || $('av'); if (!v.tanggal || !v.mulai) return;
+  box.className = 'av w'; box.textContent = 'Mengecek ketersediaan…';
+  try { const j = await api('cek', {d: v, k: S.edit || ''}); S.cek = j;
+    if (j.ok) { box.className = 'av ok'; box.innerHTML = `✓ Tersedia ${esc(v.mulai)}–${esc(v.selesai)} WIB (${esc(j.pesan)}).`; }
+    else { box.className = 'av no'; box.innerHTML = '✗ ' + esc(j.pesan || j.err) + (j.saran && j.saran.length ? `<div style="margin-top:6px">Jam lain yang masih kosong: ${j.saran.map((s) => `<button class="chip" data-jam="${s}">${s}</button>`).join('')}</div>` : '');
+      box.querySelectorAll('[data-jam]').forEach((b) => b.onclick = () => { const f = box.closest('.card').querySelector('input[type=time]'); f.value = b.dataset.jam; f.dispatchEvent(new Event('change')); }); }
+  } catch (e) { box.className = 'av no'; box.textContent = 'Gagal mengecek: ' + e.message; }
+}
+async function kirim() {
+  const v = vals(), m = $('msg'), err = (t) => { m.innerHTML = `<div class="err">${esc(t)}</div>`; };
+  for (const [k, l] of [['nama', 'Nama'], ['email', 'Email'], ['wa', 'No. WhatsApp'], ['unit', 'Unit'], ['judul', 'Judul'], ['tanggal', 'Tanggal'], ['mulai', 'Jam mulai'], ['peserta', 'Jumlah peserta']]) if (!String(v[k]).trim()) return err(l + ' wajib diisi');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return err('Alamat email tidak valid');
+  if (+$('f_cap').value !== S.cap[0] + S.cap[1]) return err('Jawaban verifikasi belum tepat');
+  const b = $('kirim'); b.disabled = true; b.textContent = 'Mengirim…';
+  try { const j = await api('ajukan', {d: v}); if (j.err) { err(j.err + (j.saran && j.saran.length ? '. Jam lain yang kosong: ' + j.saran.join(', ') : '')); b.disabled = false; b.textContent = '➤ Kirim permohonan'; return; }
+    LS.set('zoomMe', {nama: v.nama, email: v.email, wa: v.wa, unit: v.unit}); S.keys.unshift(j.k); LS.set('zoomK', S.keys.slice(0, 30)); S.done = j; S.cap = null; render(); scrollTo(0, 0);
+  } catch (e) { err('Gagal mengirim: ' + e.message); b.disabled = false; b.textContent = '➤ Kirim permohonan'; }
+}
+async function loadJad() { try { const j = await api('info', {dari: iso(new Date()), sampai: addD(iso(new Date()), 20)}); S.info = j; S.jad = j.jadwal || []; } catch (e) {} if (S.t === 'jad') render(); }
+function vJad() {
+  const I = S.info, a = mnt(I.jamBuka) || 420, b = Math.max(mnt(I.jamTutup) || 1020, a + 60), span = b - a, days = Array.from({length: 21}, (_, i) => addD(iso(new Date()), i));
+  const L = S.jad.filter((o) => o.tanggal === S.day), pos = (o) => { const s = Math.max(a, mnt(o.mulai)), e = Math.min(b, mnt(o.selesai)); return `left:${(s - a) / span * 100}%;width:${Math.max(2, (e - s) / span * 100)}%`; };
+  setTimeout(() => document.querySelectorAll('[data-day]').forEach((x) => x.onclick = () => { S.day = x.dataset.day; render(); }), 0);
+  return `<div class="card"><h2>Jadwal akun Zoom yang sudah terisi</h2><p class="note">Merah = terjadwal, oranye = masih diajukan. Pilih hari untuk melihat jam yang masih kosong.</p>
+<div class="days">${days.map((d) => { const x = new Date(d + 'T12:00:00'), n = S.jad.filter((o) => o.tanggal === d).length; return `<button data-day="${d}" class="${d === S.day ? 'on' : ''}">${HR[x.getDay()]} ${x.getDate()}<small>${BL[x.getMonth()]}${n ? ' · ' + n : ''}</small></button>`; }).join('')}</div>
+<p style="margin:10px 0 0"><b>${tglP(S.day)}</b></p>${I.akun.map((ak, i) => { const B = L.filter((o) => String(o.akun) === String(i + 1)); return `<div class="lane"><b>${esc(ak.nama)}</b> <span class="note">${B.length ? B.length + ' jadwal' : 'kosong seharian'}</span><div class="bar">${B.map((o) => `<div class="blk${o.status === 'Terjadwal' ? '' : ' d'}" style="${pos(o)}" title="${esc(o.mulai + '–' + o.selesai + ' ' + o.judul)}">${esc(o.mulai)}–${esc(o.selesai)} ${esc(o.unit || '')}</div>`).join('')}</div><div class="ticks">${Array.from({length: 6}, (_, k) => `<span>${hh(Math.round(a + span * k / 5))}</span>`).join('')}</div></div>`; }).join('')}
+${L.length ? `<div style="margin-top:8px">${L.sort((p, q) => p.mulai.localeCompare(q.mulai)).map((o) => `<div class="it"><b>${esc(o.mulai)}–${esc(o.selesai)}</b> · ${esc(I.akun[+o.akun - 1] ? I.akun[+o.akun - 1].nama : '')} · ${esc(o.judul)} <span class="note">(${esc(o.unit)})</span> <span class="bd ${esc(o.status.split(' ')[0])}">${esc(o.status)}</span></div>`).join('')}</div>` : ''}
+<div class="row" style="margin-top:10px"><button class="btn b" onclick="S.t='aju';render();setTimeout(()=>{const f=document.getElementById('f_tgl');if(f){f.value='${S.day}';}},0)">+ Ajukan di hari ini</button></div></div>`;
+}
+async function loadMine() { if (!S.keys.length) { S.mine = []; render(); return; } try { const j = await api('saya', {k: S.keys}); S.mine = (j.r || []).sort((a, b) => (b.tanggal + b.mulai).localeCompare(a.tanggal + a.mulai)); } catch (e) { S.mineErr = e.message; } if (S.t === 'saya') render(); }
+function vSaya() {
+  const L = S.mine || [];
+  setTimeout(bindSaya, 0);
+  return `${L.length ? L.map(card).join('') : `<div class="card"><h2>Permohonan saya</h2><p class="note">${S.keys.length ? 'Memuat…' : 'Belum ada permohonan dari perangkat ini.'}</p></div>`}
+<div class="card"><h2>Tidak menemukan permohonan Anda?</h2><p class="note">Masukkan email yang dipakai saat mengajukan. Tautan semua permohonan Anda akan dikirim ke email tersebut.</p><div class="row"><input id="l_em" type="email" placeholder="email@contoh.com" style="flex:1 1 220px;margin:0" value="${esc((LS.get('zoomMe', {}) || {}).email || '')}"><button class="btn b" id="l_go">Kirim tautan</button></div><div id="l_msg"></div></div>`;
+}
+function card(r) {
+  const st = r.status, aktif = ['Diajukan', 'Terjadwal', 'Minta ubah'].includes(st), ed = S.edit === r.k;
+  const info = r.zoomUrl ? `Topik: ${r.judul}\nWaktu: ${tglP(r.tanggal)}, ${r.mulai}–${r.selesai} WIB\nLink: ${r.zoomUrl}\nMeeting ID: ${r.zoomId}\nPasscode: ${r.zoomPass}` : '';
+  return `<div class="card"><div class="row" style="justify-content:space-between"><span class="note">${esc(r.id)}</span><span class="bd ${esc(st.split(' ')[0])}">${esc(st)}</span></div><h2 style="margin-top:4px">${esc(r.judul)}</h2>
+<div>${esc(tglP(r.tanggal))} · <b>${esc(r.mulai)}–${esc(r.selesai)} WIB</b> · ${esc(r.akunNama || '')} · ${esc(r.peserta)} peserta</div>
+${st === 'Terjadwal' && r.zoomUrl ? `<div class="zi"><div><span>Link</span><a href="${esc(r.zoomUrl)}" target="_blank" style="word-break:break-all">${esc(r.zoomUrl)}</a></div><div><span>Meeting ID</span><b>${esc(r.zoomId)}</b></div><div><span>Passcode</span><b>${esc(r.zoomPass)}</b></div>${r.hostKey ? `<div><span>Host key</span><b>${esc(r.hostKey)}</b></div>` : ''}</div><div class="row"><a class="btn b s" href="${esc(r.zoomUrl)}" target="_blank">▶ Buka Zoom</a><button class="btn s" data-copy="${esc(info)}">📋 Salin info undangan</button><a class="btn s" target="_blank" href="${calLink(r)}">📅 Kalender</a></div>` : st === 'Diajukan' ? '<p class="note">Menunggu diproses admin. Detail Zoom akan muncul di sini dan dikirim ke email Anda.</p>' : st === 'Minta ubah' ? '<p class="note">Perubahan jadwal Anda sedang dicek admin.</p>' : ''}
+${r.catatan ? `<p class="note"><b>Catatan admin:</b> ${esc(r.catatan)}</p>` : ''}
+${aktif ? (ed ? `<div class="g" style="margin-top:10px"><label>Tanggal<input id="e_tgl" type="date" value="${esc(r.tanggal)}"></label><div class="g" style="gap:8px"><label>Jam mulai<input id="e_mulai" type="time" value="${esc(r.mulai)}"></label><label>Selesai<input id="e_sel" type="time" value="${esc(r.selesai)}"></label></div><label>Judul<input id="e_judul" value="${esc(r.judul)}"></label><label>Peserta<input id="e_pes" type="number" value="${esc(r.peserta)}"></label></div><div id="e_av" class="av w">Ubah tanggal/jam untuk cek ketersediaan.</div><div class="row" style="margin-top:10px"><button class="btn p" data-save="${esc(r.k)}">Simpan perubahan</button><button class="btn" data-cancel="1">Batal ubah</button></div><div id="e_msg"></div>` : `<div class="row" style="margin-top:10px"><button class="btn s" data-edit="${esc(r.k)}">✏️ Ubah jadwal/data</button><button class="btn s" data-del="${esc(r.k)}" style="color:#a3211f">✕ Batalkan permohonan</button></div>`) : ''}
+${r.riwayat && r.riwayat.length ? `<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Riwayat</summary>${r.riwayat.slice().reverse().map((h) => `<div class="note">${esc(h.t)} · ${esc(h.s)}: ${esc(h.a)}</div>`).join('')}</details>` : ''}</div>`;
+}
+function bindSaya() {
+  document.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✓ Tersalin'; } catch (e) { prompt('Salin teks berikut:', b.dataset.copy); } });
+  document.querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => { S.edit = b.dataset.edit; render(); });
+  document.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => { S.edit = null; render(); });
+  document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => { const al = prompt('Batalkan permohonan ini? Tulis alasan singkat (opsional):', ''); if (al === null) return; try { await api('batal', {k: b.dataset.del, alasan: al}); await loadMine(); } catch (e) { alert(e.message); } });
+  const ev = () => { const v = {tanggal: $('e_tgl').value, mulai: $('e_mulai').value, selesai: $('e_sel').value}; clearTimeout(ckT); ckT = setTimeout(() => cekAv(v, $('e_av')), 350); };
+  if ($('e_tgl')) ['e_tgl', 'e_mulai', 'e_sel'].forEach((k) => $(k).addEventListener('change', ev));
+  document.querySelectorAll('[data-save]').forEach((b) => b.onclick = async () => { b.disabled = true; try { const j = await api('ubah', {k: b.dataset.save, d: {tanggal: $('e_tgl').value, mulai: $('e_mulai').value, selesai: $('e_sel').value, judul: $('e_judul').value, peserta: $('e_pes').value}}); if (j.err) { $('e_msg').innerHTML = `<div class="err">${esc(j.err)}${j.saran && j.saran.length ? '. Jam lain yang kosong: ' + j.saran.join(', ') : ''}</div>`; b.disabled = false; return; } S.edit = null; await loadMine(); } catch (e) { $('e_msg').innerHTML = `<div class="err">${esc(e.message)}</div>`; b.disabled = false; } });
+  if ($('l_go')) $('l_go').onclick = async () => { const em = $('l_em').value.trim(); if (!em) return; $('l_go').disabled = true; try { await api('lupa', {email: em}); $('l_msg').innerHTML = '<p class="av ok">Jika ada permohonan atas email tersebut, tautannya sudah kami kirim. Periksa juga folder spam.</p>'; } catch (e) { $('l_msg').innerHTML = `<div class="err">${esc(e.message)}</div>`; } $('l_go').disabled = false; };
+}
+(async () => { render(); if (!API) return; try { S.info = await api('info', {dari: iso(new Date()), sampai: addD(iso(new Date()), 20)}); S.jad = S.info.jadwal || []; } catch (e) { $('app').innerHTML = `<div class="card err">Gagal terhubung ke server: ${esc(e.message)}</div>`; return; } render(); if (S.t === 'saya') loadMine(); })();
+</script></body></html>
