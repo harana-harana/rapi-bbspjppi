@@ -514,6 +514,7 @@ const cur = () => { const h = location.hash.slice(1); const ok = (k) => TTL[k] &
 const late = (t) => !['terbit', 'tayang', 'selesai'].includes(t.status) && t.tgl && t.tgl < TODAY;
 function alerts(rg) {
   const a = [];
+  if (canMenu('kepuasan') && S.skm && (+TODAY.slice(8, 10) >= 25 || +TODAY.slice(8, 10) <= 3)) { const [fa, fb] = skmFlyDef(); let done = ''; try { done = localStorage.getItem('rapi-skfly') || ''; } catch (e) {} if (done < fb) a.push({c: '#e0701a', t: 'Flyer IKM ' + skmFlyLbl(fa, fb) + ' siap dibuat', d: 'Infografis bulanan untuk Instagram · unduh PNG dari Kepuasan pelanggan', go: () => { S.sktab = 'fly'; S.skfA = S.skfB = null; location.hash = 'kepuasan'; render(); }}); }
   Object.entries(S.fu).forEach(([id, f]) => { if (f.next && f.next <= TODAY && f.status !== 'tidak') a.push({c: 'var(--org)', t: 'Jadwal follow-up', d: (S.byId[id] ? S.byId[id][1] : id) + ' · ' + dd(f.next), go: () => { S.detail = id; location.hash = 'pelanggan'; render(); }}); });
   if (canMenu('b_sert')) { const nb = bpPend(); if (nb) a.push({c: '#c46a00', t: nb + ' pengambilan contoh belum diunggah scan BAPC-nya', d: 'Unggah scan BAPC agar masuk disposisi', go: () => { S.svtab = Object.assign({}, S.svtab, {b_sert: 'upload'}); location.hash = 'b_sert'; }}); }
   if (canMenu('u_pup')) { pupNewBy().forEach(([y, nb]) => a.push({c: 'var(--bad)', t: nb + ' pendaftar uji profisiensi ' + y + ' belum dibuatkan penawaran', d: 'Program ' + y + ' · tindak lanjuti dengan penawaran', go: () => { S.svtab = Object.assign({}, S.svtab, {u_pup: 'konf'}); S.pupf = 'tindak'; S.pupyr = y; location.hash = 'u_pup'; }})); pupRemind().forEach((e) => a.push({c: '#c46a00', t: 'Uji profisiensi: ' + e.l + ' ' + (e.n ? e.n + ' hari lagi' : 'hari ini'), d: PPK[e.pk].split(' (')[0] + ' ' + e.yr + ' · ' + pupRng(e.a, e.b), go: () => { S.svtab = Object.assign({}, S.svtab, {u_pup: 'timeline'}); S.pupyr = e.yr; location.hash = 'u_pup'; }})); }
@@ -1496,7 +1497,106 @@ const cnt = (rows, f) => { const o = {}; rows.forEach((r) => { const v = f(r); i
 const usiaGrp = (u) => u == null ? '' : u < 21 ? '≤ 20' : u <= 30 ? '21–30' : u <= 40 ? '31–40' : u <= 50 ? '41–50' : '> 50';
 const splitSrc = (s) => String(s || '').split(/,\s*(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => x.startsWith('Website') ? 'Website BBSPJPPI' : x.startsWith('Sosial Media') ? 'Media sosial BBSPJPPI' : x);
 function popDefault() { const p = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6]; const R = S.R; if (!R) return 0; if (R.pop && R.pop[p[0]] != null) return R.pop[p[0]]; return R.bulan.filter((b) => b.b >= p[2].slice(0, 7) && b.b <= p[3].slice(0, 7)).reduce((a, b) => a + b.n, 0); }
+const skmTL = (y) => ((S.kldm || []).find((x) => x.id === 'skmtl-' + y) || {}).list || [];
+const skmTLY = () => skmPeriods()[6][2].slice(0, 4);
+async function skmTLPut(L) { await store.put('kldm', 'skmtl-' + skmTLY(), {list: L}); }
+function skmTLTab() {
+  const y = skmTLY(), L = S.skmtlE || skmTL(y), yr = S.skm.rows.filter((r) => r.t.slice(0, 4) === y), C = skmCalc(yr), low = C.un.filter((x) => x.nrr != null).sort((a, b) => a.nrr - b.nrr).slice(0, 3);
+  const sr = yr.filter((r) => r.sr && r.sr.trim().length > 3 && !/^(-|tidak ada|belum ada|cukup|tidak|baik|sudah baik)$/i.test(r.sr.trim())).slice().sort((a, b) => b.t.localeCompare(a.t)).slice(0, 40);
+  const lowL = cnt(yr, (r) => skmLay(r.l)).map(([l, n]) => ({l, n, c: skmCalc(yr.filter((r) => skmLay(r.l) === l))})).filter((x) => x.n >= 3 && x.c.ikm != null).sort((a, b) => a.c.ikm - b.c.ikm).slice(0, 3);
+  const ro = canWrite() ? '' : ' disabled', st = {Direncanakan: '#7b8494', 'Dalam proses': '#d39e00', Selesai: '#2f8a3b'};
+  const nS = L.filter((x) => x.status === 'Selesai').length;
+  return `<div class="card"><h2>Tindak lanjut hasil SKM ${y}</h2><p class="lead">Catat perbaikan atas temuan survei kepuasan masyarakat: unsur dengan nilai terendah, saran responden, dan keluhan per layanan. Daftar ini ikut ke Excel olahan (sheet "Tindak Lanjut") sebagai bukti tindak lanjut SKM sesuai Permenpan RB 14/2017.</p>
+<div class="bp-info" style="margin-bottom:10px"><div><span>Tindak lanjut</span><b>${L.length}</b></div><div><span>Selesai</span><b>${nS}</b></div><div><span>Dalam proses</span><b>${L.filter((x) => x.status === 'Dalam proses').length}</b></div><div><span>Direncanakan</span><b>${L.filter((x) => (x.status || 'Direncanakan') === 'Direncanakan').length}</b></div></div>
+${L.length ? `<div class="bp-tw"><table class="bp-tbl"><thead><tr><th>No</th><th>Temuan</th><th>Unsur</th><th>Tindak lanjut</th><th>Penanggung jawab</th><th>Target</th><th>Status</th><th>Bukti/tautan</th><th class="r"></th></tr></thead><tbody>${L.map((x, i) => `<tr><td data-l="No">${i + 1}</td>${['temuan', 'unsur', 'tl', 'pj', 'target', 'status', 'bukti'].map((k) => `<td data-l="${{temuan: 'Temuan', unsur: 'Unsur', tl: 'Tindak lanjut', pj: 'Penanggung jawab', target: 'Target', status: 'Status', bukti: 'Bukti'}[k]}">${k === 'unsur' ? `<select data-skmtl="${i}|${k}"${ro}><option value="">—</option>${UK.map((u) => `<option value="${u}"${x[k] === u ? ' selected' : ''}>${u} ${esc(UNSUR_NM[u])}</option>`).join('')}<option value="Lainnya"${x[k] === 'Lainnya' ? ' selected' : ''}>Lainnya</option></select>` : k === 'status' ? `<select data-skmtl="${i}|${k}"${ro} style="color:${st[x[k] || 'Direncanakan']};font-weight:700">${['Direncanakan', 'Dalam proses', 'Selesai'].map((v) => `<option${(x[k] || 'Direncanakan') === v ? ' selected' : ''}>${v}</option>`).join('')}</select>` : k === 'target' ? `<input type="month" data-skmtl="${i}|${k}" value="${esc(x[k] || '')}"${ro}>` : `<textarea data-skmtl="${i}|${k}" rows="2"${canWrite() ? '' : ' readonly'}>${esc(x[k] || '')}</textarea>`}</td>`).join('')}<td class="r">${canWrite() ? `<button class="btn sm" data-act="skmtldel" data-k="${i}" aria-label="Hapus">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Belum ada tindak lanjut untuk tahun ini. Mulai dari tombol di bawah, atau isi dari unsur terendah.</p>'}
+${canWrite() ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-act="skmtladd">+ Tambah tindak lanjut</button><button class="btn" data-act="skmtlauto">+ Dari 3 unsur terendah</button><button class="btn pri" data-act="skmtlsave">💾 Simpan</button></div>` : ''}</div>
+<div class="g2"><div class="card"><h2>Bahan penyusunan</h2><label>Unsur terendah ${y}</label>${low.map((x) => `<div class="hb"><span>${x.u} ${esc(x.nama)}</span><div class="bar"><i style="width:${(x.nrr - 1) / 3 * 100}%;background:var(--bad)"></i></div><b>${dec(x.nrr)}</b></div>`).join('') || '<p class="note">Belum ada data.</p>'}
+<label style="margin-top:12px">Layanan dengan IKM terendah</label>${lowL.map((x) => `<div class="hb"><span>${esc(x.l)} (${x.n})</span><div class="bar"><i style="width:${x.c.ikm}%;background:var(--org)"></i></div><b>${dec(x.c.ikm)}</b></div>`).join('') || '<p class="note">Belum ada data.</p>'}</div>
+<div class="card"><h2>Saran dan masukan responden ${y}</h2><div style="max-height:420px;overflow:auto">${sr.length ? sr.map((r) => `<div class="it"><div>${esc(r.sr)}<div class="meta">${dd(r.t)} · ${esc(skmLay(r.l))}${canWrite() ? ` · <button class="btn sm" data-act="skmtlsr" data-k="${esc(r.t + '|' + r.sr.slice(0, 300))}">+ Jadikan temuan</button>` : ''}</div></div></div>`).join('') : '<p class="note">Belum ada saran tertulis.</p>'}</div></div></div>`;
+}
+
+const FLY_KONTAK = {wa: '082134525006', fb: 'bbspjppi Kemenperin', ig: '@bbspjppi_kemenperin'};
+const skmFlyDef = () => { const d = +TODAY.slice(8, 10), m = d >= 25 ? TODAY.slice(0, 7) : (() => { const [y, mm] = TODAY.slice(0, 7).split('-').map(Number); return mm === 1 ? (y - 1) + '-12' : y + '-' + String(mm - 1).padStart(2, '0'); })(); return [m.slice(0, 4) + '-01', m]; };
+const skmFlyPer = () => { const [a0, b0] = skmFlyDef(), a = /^\d{4}-\d{2}$/.test(S.skfA || '') ? S.skfA : a0, b = /^\d{4}-\d{2}$/.test(S.skfB || '') ? S.skfB : b0; return a <= b ? [a, b] : [b, a]; };
+const skmFlyLbl = (a, b) => { const B = (s) => BULAN[+s.slice(5, 7) - 1]; return a === b ? B(a) + ' ' + a.slice(0, 4) : a.slice(0, 4) === b.slice(0, 4) ? B(a) + ' - ' + B(b) + ' ' + b.slice(0, 4) : B(a) + ' ' + a.slice(0, 4) + ' - ' + B(b) + ' ' + b.slice(0, 4); };
+const skmPend = (s) => { s = String(s || '').toLowerCase(); return /s2|s3|magister|doktor|pasca|master/.test(s) ? 'S2 ke atas' : /s1|sarjana|d4|d-4|d iv|div/.test(s) ? 'S1' : /d1|d2|d3|d-3|d iii|diploma/.test(s) ? 'Diploma' : /sma|smk|slta|stm|\bma\b|sederajat/.test(s) ? 'SMA/SMK' : s ? 'Lainnya' : ''; };
+const skmUmur = (u) => u == null || u === '' || isNaN(+u) ? '' : +u <= 20 ? '≤ 20' : +u <= 30 ? '21-30' : +u <= 40 ? '31-40' : +u <= 50 ? '41-50' : +u <= 60 ? '51-60' : '> 60';
+function skmFlyData() {
+  const [a, b] = skmFlyPer(), rows = S.skm.rows.filter((r) => r.t >= a + '-01' && r.t <= b + '-31'), C = skmCalc(rows);
+  const N = rows.map((r) => r.n).filter((x) => x != null && x !== '').map(Number), t = N.length;
+  const pend = ['SMA/SMK', 'Diploma', 'S1', 'S2 ke atas', 'Lainnya'].map((k) => [k, rows.filter((r) => skmPend(r.pd) === k).length]).filter((x) => x[1]);
+  const umur = ['≤ 20', '21-30', '31-40', '41-50', '51-60', '> 60'].map((k) => [k, rows.filter((r) => skmUmur(r.us) === k).length]).filter((x) => x[1]);
+  return {a, b, lbl: skmFlyLbl(a, b), rows, C, nps: C.nps, P: t ? Math.round(N.filter((x) => x >= 9).length / t * 100) : null, Pa: t ? Math.round(N.filter((x) => x >= 7 && x <= 8).length / t * 100) : null, D: t ? Math.round(N.filter((x) => x <= 6).length / t * 100) : null, pend, umur, key: [a, b, rows.length, C.X, C.ipak].join('|')};
+}
+function skmFlyTab() {
+  const F = skmFlyData(), ys = F.a.slice(0, 4);
+  const ready = S.skflyK === F.key && S.skflyUrl;
+  if (!ready && F.rows.length) setTimeout(skmFlyDraw, 0);
+  return `<div class="card"><h2>Flyer IKM bulanan</h2><p class="lead">Infografis siap unggah ke Instagram (1080 × 1350 px), dibuat otomatis dari jawaban survei: indeks kepuasan masyarakat, indeks persepsi anti korupsi, NPS, jenjang pendidikan, dan umur responden. Periode bawaan kumulatif Januari s.d. bulan berjalan (mulai tanggal 25) atau bulan lalu. Pengingat muncul di Dashboard tiap akhir bulan.</p>
+<div class="row" style="gap:8px;align-items:flex-end"><label style="flex:0 1 180px">Dari bulan<input type="month" id="skfa" value="${F.a}"></label><label style="flex:0 1 180px">Sampai bulan<input type="month" id="skfb" value="${F.b}"></label><button class="btn" data-act="skfdef">↺ Periode bawaan</button><span style="flex:1"></span>${F.rows.length ? `<button class="btn" style="background:#e0701a;color:#fff;border-color:#e0701a" data-act="skfdl">⬇ Unduh PNG</button>` : ''}</div>
+<p class="note">Periode ${esc(F.lbl)} · ${fmt.format(F.rows.length)} responden · IKM ${dec(F.C.X)} · IPAK ${F.C.ipak == null ? '–' : dec(F.C.ipak / 25)} · NPS ${F.nps ?? '–'}</p></div>
+<div class="card" style="text-align:center">${F.rows.length ? `<img id="skflyimg" alt="Flyer IKM ${esc(F.lbl)}" src="${ready ? S.skflyUrl : ''}" style="width:min(100%,540px);aspect-ratio:4/5;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.15);background:var(--panel2)">` : '<div class="empty"><b>Belum ada jawaban survei di periode ini</b></div>'}</div>`;
+}
+function skmFlyLogo() { return new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = KOP_DEFAULT.img; }); }
+async function skmFlyCanvas(F) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const FF = 'Montserrat, "Segoe UI", Roboto, Arial, sans-serif', NAVY = '#1f2a44', TEAL = '#0f6e66', ORG = '#e0701a';
+  const font = (w, s) => { g.font = `${w} ${s}px ${FF}`; };
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  const txt = (s, x, y, al = 'left', col = NAVY) => { g.textAlign = al; g.fillStyle = col; g.fillText(s, x, y); };
+  const shadow = (on) => { g.shadowColor = on ? 'rgba(15,40,60,.18)' : 'transparent'; g.shadowBlur = on ? 18 : 0; g.shadowOffsetY = on ? 6 : 0; };
+  let bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fff6dc'); bg.addColorStop(.45, '#ffffff'); bg.addColorStop(1, '#e9f5f2'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const poly = (pts, col) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = col; g.fill(); };
+  poly([[W, 300], [W, 470], [W - 60, 385]], 'rgba(224,112,26,.9)'); poly([[W, 330], [W, 440], [W - 34, 385]], '#fff6dc');
+  poly([[0, 120], [0, 300], [52, 210]], 'rgba(15,110,102,.85)'); poly([[0, 1180], [0, 1350], [130, 1350]], 'rgba(15,110,102,.85)'); poly([[W, 1210], [W, 1350], [W - 150, 1350]], 'rgba(224,112,26,.85)');
+  const logo = await skmFlyLogo();
+  shadow(true); g.fillStyle = '#fff'; rr(44, 40, 330, 112, 20); g.fill(); shadow(false);
+  if (logo) { const k = logo.naturalWidth / 989, sx = 22 * k, sy = 24 * k, sw = 262 * k, sh = 86 * k, h = 84, w = h * sw / sh; g.drawImage(logo, sx, sy, sw, sh, 44 + (330 - w) / 2, 54, w, h); }
+  else { font(800, 30); txt('Kementerian Perindustrian', 60, 108, 'left', TEAL); }
+  g.fillStyle = NAVY; rr(420, 56, 616, 82, 41); g.fill(); font(700, 23); txt('Balai Besar Standardisasi dan Pelayanan', 728, 90, 'center', '#fff'); txt('Jasa Pencegahan Pencemaran Industri', 728, 120, 'center', '#fff');
+  font(900, 84); txt('INDEKS', 96, 268); const wI = g.measureText('INDEKS').width;
+  font(700, 24); txt('Periode ' + F.lbl, 96 + wI + 26, 228); txt('Jumlah Responden = ' + fmt.format(F.rows.length) + ' orang', 96 + wI + 26, 260);
+  font(900, 66); txt('KEPUASAN MASYARAKAT', 96, 346);
+  const gauge = (cx, label1, label2, v, sub) => {
+    font(800, 26); txt(label1, cx, 430, 'center', '#d2451e'); txt(label2, cx, 462, 'center', '#d2451e');
+    shadow(true); g.fillStyle = '#fff'; rr(cx - 190, 482, 380, 300, 34); g.fill(); shadow(false);
+    const cy = 660, R = 128, th = 36;
+    for (let i = 0; i < 60; i++) { const a0 = Math.PI + i / 60 * Math.PI, a1 = Math.PI + (i + 1.15) / 60 * Math.PI; g.beginPath(); g.arc(cx, cy, R, a0, a1); g.strokeStyle = `hsl(${4 + i / 59 * 116},80%,${50 - (i > 30 ? (i - 30) / 3 : 0)}%)`; g.lineWidth = th; g.stroke(); }
+    font(700, 20); for (let k = 0; k <= 4; k++) { const a = Math.PI + k / 4 * Math.PI; txt(String(k), cx + Math.cos(a) * (R + th / 2 + 15), cy + Math.sin(a) * (R + th / 2 + 15) + 7, 'center', '#555'); }
+    if (v != null) { const a = Math.PI + Math.max(0, Math.min(4, v)) / 4 * Math.PI; g.beginPath(); g.moveTo(cx + Math.cos(a + Math.PI / 2) * 9, cy + Math.sin(a + Math.PI / 2) * 9); g.lineTo(cx + Math.cos(a) * (R - 22), cy + Math.sin(a) * (R - 22)); g.lineTo(cx + Math.cos(a - Math.PI / 2) * 9, cy + Math.sin(a - Math.PI / 2) * 9); g.closePath(); g.fillStyle = NAVY; g.fill(); g.beginPath(); g.arc(cx, cy, 15, 0, 7); g.fill(); }
+    font(900, 58); txt(v == null ? '–' : dec(v), cx, cy + 82, 'center');
+    if (sub) { font(700, 21); const w = g.measureText(sub).width + 40; g.fillStyle = TEAL; rr(cx - w / 2, 800, w, 40, 20); g.fill(); txt(sub, cx, 828, 'center', '#fff'); }
+  };
+  const ip = F.C.ipak == null ? null : F.C.ipak / 25;
+  gauge(290, 'INDEKS', 'KEPUASAN MASYARAKAT', F.C.X, F.C.ikm == null ? '' : 'Mutu ' + F.C.mutu[0] + ' · ' + F.C.mutu[1]);
+  gauge(790, 'INDEKS', 'PERSEPSI ANTI KORUPSI', ip, F.C.ipak == null ? '' : mutuIKM(F.C.ipak)[1]);
+  if (F.nps != null) { const s = `NPS ${F.nps > 0 ? '+' : ''}${F.nps}   ·   Promoters ${F.P}%   ·   Passives ${F.Pa}%   ·   Detractors ${F.D}%`; font(700, 22); const w = g.measureText(s).width + 56; g.fillStyle = '#fff'; g.strokeStyle = ORG; g.lineWidth = 3; rr(W / 2 - w / 2, 862, w, 48, 24); g.fill(); g.stroke(); txt(s, W / 2, 894, 'center', NAVY); }
+  const panel = (x, w, t1, t2) => { g.fillStyle = 'rgba(255,255,255,.92)'; g.strokeStyle = '#3d4a63'; g.lineWidth = 3; rr(x, 965, w, 245, 26); g.fill(); g.stroke(); g.fillStyle = '#2b3650'; rr(x + 40, 940, w - 80, 62, 31); g.fill(); font(700, 20); txt(t1, x + w / 2, 966, 'center', '#fff'); txt(t2, x + w / 2, 990, 'center', '#fff'); };
+  const PAL = ['#2f9bd8', '#16a34a', '#e0701a', '#f2b705', '#7a5bd0', '#94a3b8'];
+  panel(50, 470, 'JENJANG', 'PENDIDIKAN RESPONDEN');
+  { const tot = F.pend.reduce((s, x) => s + x[1], 0) || 1, cx = 165, cy = 1108, R = 78; let a = -Math.PI / 2;
+    F.pend.forEach(([k, v], i) => { const b = a + v / tot * Math.PI * 2; g.beginPath(); g.arc(cx, cy, R, a, b); g.strokeStyle = PAL[i]; g.lineWidth = 40; g.stroke(); a = b; });
+    if (!F.pend.length) { font(600, 18); txt('Belum ada data', cx, cy + 6, 'center', '#888'); }
+    const ly = 1108 - F.pend.length * 21 + 16; F.pend.forEach(([k, v], i) => { const y = ly + i * 42; g.fillStyle = PAL[i]; g.beginPath(); g.arc(282, y - 8, 10, 0, 7); g.fill(); font(600, 21); txt(k, 302, y, 'left', '#333'); font(900, 26); txt(fmt.format(v), 492, y + 1, 'right', NAVY); }); }
+  panel(560, 470, 'JENJANG', 'UMUR RESPONDEN');
+  { const n = F.umur.length, mx = Math.max(1, ...F.umur.map((x) => x[1])), x0 = 600, w = 390, bw = n ? Math.min(54, w / n - 18) : 0, gap = n ? (w - bw * n) / n : 0, base = 1172, hmax = 120;
+    F.umur.forEach(([k, v], i) => { const x = x0 + gap / 2 + i * (bw + gap), h = Math.max(6, v / mx * hmax), gr = g.createLinearGradient(0, base - h, 0, base); gr.addColorStop(0, PAL[i % PAL.length]); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; rr(x, base - h, bw, h, 8); g.fill(); font(900, 24); txt(fmt.format(v), x + bw / 2, base - h - 10, 'center', NAVY); font(700, 17); txt(k, x + bw / 2, base + 24, 'center', '#333'); });
+    if (!n) { font(600, 18); txt('Belum ada data', 795, 1110, 'center', '#888'); } }
+  g.fillStyle = NAVY; rr(60, 1236, 400, 92, 24); g.fill(); g.font = `italic 800 34px Georgia, "Times New Roman", serif`; txt('Terima kasih', 82, 1276, 'left', '#fff'); font(500, 15); txt('Penilaian Anda menjadi dorongan kami', 82, 1302, 'left', '#dfe6f0'); txt('untuk selalu memberikan yang terbaik', 82, 1320, 'left', '#dfe6f0');
+  g.fillStyle = '#9aa5b5'; g.fillRect(500, 1236, 3, 92);
+  const ic = (y, cols, letters, s) => { cols.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(548 + i * 32, y - 8, 14, 0, 7); g.fill(); font(800, 13); txt(letters[i], 548 + i * 32, y - 3, 'center', '#fff'); }); font(700, 22); txt(s, 548 + cols.length * 32, y, 'left', NAVY); };
+  ic(1258, ['#25d366'], ['WA'], FLY_KONTAK.wa); ic(1290, ['#e62117', '#1877f2'], ['▶', 'f'], FLY_KONTAK.fb); ic(1322, ['#111', '#d6249f'], ['♪', 'ig'], FLY_KONTAK.ig);
+  return cv;
+}
+async function skmFlyDraw() { if (S.skflyBusy) return; S.skflyBusy = true; try { const F = skmFlyData(); if (!F.rows.length) return; const cv = await skmFlyCanvas(F); S.skflyUrl = cv.toDataURL('image/png'); S.skflyK = F.key; S.skflyCv = cv; const im = $('skflyimg'); if (im) im.src = S.skflyUrl; } catch (e) { toast('Flyer gagal dibuat: ' + e.message); } finally { S.skflyBusy = false; } }
+async function skmFlyDl() { const F = skmFlyData(); if (!F.rows.length) { toast('Tidak ada jawaban di periode ini'); return; } const cv = await skmFlyCanvas(F); const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); try { localStorage.setItem('rapi-skfly', F.b); } catch (e) {} saveFile(blob, `Flyer IKM BBSPJPPI ${F.lbl}.png`, 'Flyer IKM diunduh'); }
 function pKepuasan() {
+  if (!S.skm) return skmOlah();
+  const t = S.sktab || 'olah', T = [['olah', '📊 Hasil olahan'], ['tl', '✅ Tindak lanjut'], ['fly', '🖼 Flyer bulanan']], skys = [...new Set([TODAY.slice(0, 4), ...S.skm.rows.map((r) => r.t.slice(0, 4))])].sort().reverse(), y = skmTLY();
+  const body = t === 'tl' ? skmTLTab() : t === 'fly' ? skmFlyTab() : skmOlah();
+  return `<div class="card" style="padding:8px 12px"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${T.map(([k, l]) => `<button class="btn sm${t === k ? ' pri' : ''}" data-act="sktab" data-k="${k}">${l}</button>`).join('')}<span style="flex:1"></span>${t === 'tl' ? `<label class="bp-yr">Tahun<select id="sky">${skys.map((v) => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}</div></div>${body}`;
+}
+function skmOlah() {
   if (!S.skm) return '<div class="empty"><b>Data survei belum termuat</b></div>';
   const rows = skmRows(), C = skmCalc(rows), P = skmPeriods(), per = P.find((x) => x[0] === S.skp) || P[6];
   const lays = [...new Set(S.skm.rows.map((r) => skmLay(r.l)))].sort();
@@ -1561,6 +1661,7 @@ function skmExport() {
     (() => { const N = rows.map((r) => r.n).filter((x) => x != null && x !== '').map(Number), t = N.length, P = N.filter((x) => x >= 9).length, Pa = N.filter((x) => x >= 7 && x <= 8).length, D = N.filter((x) => x <= 6).length, pc = (v) => t ? Math.round(v / t * 1000) / 10 : ''; return {name: 'NPS', title, head: ['Kategori', 'Nilai', 'Jumlah', 'Persen (%)'], widths: [22, 10, 12, 12], rows: [['Promoters', '9–10', P, pc(P)], ['Passives', '7–8', Pa, pc(Pa)], ['Detractors', '0–6', D, pc(D)], ['Responden NPS', '', t, t ? 100 : ''], ['Nilai NPS (% promoters − % detractors)', '', C.nps ?? '', ''], ['', '', '', ''], ...Array.from({length: 11}, (_, i) => ['Nilai ' + i, i >= 9 ? 'promoter' : i >= 7 ? 'passive' : 'detractor', N.filter((x) => x === i).length, pc(N.filter((x) => x === i).length)])]}; })(),
     {name: 'Per Layanan', title, head: ['Layanan', 'Responden', 'IKM', 'Mutu', 'NPS', 'IPAK'], widths: [28, 12, 12, 16, 10, 10],
       rows: cnt(rows, (r) => skmLay(r.l)).map(([l]) => { const c = skmCalc(rows.filter((r) => skmLay(r.l) === l)); return [l, c.n, r2(c.ikm), c.mutu.join(' - '), c.nps ?? '', r2(c.ipak)]; })},
+    ...(() => { const L = skmTL(per[2].slice(0, 4)); return L.length ? [{name: 'Tindak Lanjut', title: 'Tindak lanjut hasil SKM ' + per[2].slice(0, 4), head: ['No', 'Temuan', 'Unsur', 'Tindak lanjut', 'Penanggung jawab', 'Target', 'Status', 'Bukti/tautan'], widths: [5, 44, 22, 44, 20, 10, 14, 30], rows: L.map((x, i) => [i + 1, x.temuan || '', x.unsur ? x.unsur + (UNSUR_NM[x.unsur] ? ' ' + UNSUR_NM[x.unsur] : '') : '', x.tl || '', x.pj || '', x.target || '', x.status || 'Direncanakan', x.bukti || ''])}] : []; })(),
     {name: 'Profil Responden', title, head: ['Kategori', 'Nilai', 'Jumlah'], widths: [18, 40, 10],
       rows: [...cnt(rows, (r) => r.jk).map(([k, v]) => ['Jenis kelamin', k, v]), ...cnt(rows, (r) => r.pd).map(([k, v]) => ['Pendidikan', k, v]), ...cnt(rows, (r) => usiaGrp(r.us)).map(([k, v]) => ['Usia', k, v]), ...cnt(rows, (r) => r.pk).map(([k, v]) => ['Pekerjaan', k, v]), ...cnt(rows.flatMap((r) => splitSrc(r.s).map((x) => ({x}))), (o) => o.x).map(([k, v]) => ['Sumber informasi', k, v]), ...cnt(rows, (r) => r.tf).map(([k, v]) => ['Persepsi tarif', k, v])]},
     {name: 'Data Mentah', title, head: ['Tanggal', 'Pelanggan', 'Layanan', ...qm.map((u, i) => u + ' (P' + (i + 1) + ')'), ...Array.from({length: 9}, (_, i) => 'IPAK ' + (i + 1)), 'NPS', 'Saran'], widths: [12, 34, 22, ...qm.map(() => 9), ...Array(9).fill(8), 7, 50],
@@ -4040,6 +4141,7 @@ const tgl = (s) => { if (!s) return ''; const d = new Date(s); return isNaN(d) ?
 document.addEventListener('input', (e) => {
   const t = e.target, d = t.dataset || {};
   if (d.kldtl) { const [i, k] = d.kldtl.split('|'); S.kldtlE = S.kldtlE || JSON.parse(JSON.stringify(kldTL())); S.kldtlE[+i][k] = t.value; return; }
+  if (d.skmtl) { const [i, k] = d.skmtl.split('|'); S.skmtlE = S.skmtlE || JSON.parse(JSON.stringify(skmTL(skmTLY()))); S.skmtlE[+i][k] = t.value; return; }
   if (t.dataset && t.dataset.kldcap != null && S.kldImgs && S.kldImgs[+t.dataset.kldcap]) { S.kldImgs[+t.dataset.kldcap].cap = t.value; return; }
   if (t.id === 'kldq') { S.kldq = t.value; clearTimeout(S.kldqT); S.kldqT = setTimeout(() => { render(); const x = $('kldq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); }
 });
@@ -5522,8 +5624,10 @@ document.addEventListener('change', async (e) => {
   if (t.id === 'dbk' || t.id === 'dba' || t.id === 'dbb' || t.id === 'dbm') { const o = Object.assign({}, dbRange().o); if (t.id === 'dbk') { o.k = t.value; if (t.value === 'cus' && !o.a) { o.a = TODAY.slice(0, 4) + '-01-01'; o.b = TODAY; } if ((t.value === 'mon' || t.value === 'sdm') && !o.m) o.m = TODAY.slice(0, 7); } else if (t.id === 'dbm') { if (t.value) o.m = t.value; } else o[t.id === 'dba' ? 'a' : 'b'] = t.value; S.dbr = o; try { localStorage.setItem('rk-dbr', JSON.stringify(o)); } catch (er) {} render(); return; }
   if (t.id === 'kfile2') { ksReadSheets(); return; } if (t.id === 'skfile') { skmReadSheets(); return; } if (t.id === 'pfile') { pReadSheets(); return; }
   if (t.id === 'klu' || t.id === 'kst') { S[t.id] = t.value; S.klim = 60; render(); return; }
-  if (t.id === 'sky') { S.sky = t.value; S.skpop = null; render(); return; }
+  if (t.id === 'sky') { S.sky = t.value; S.skpop = null; S.skmtlE = null; render(); return; }
   if (t.id === 'skp' || t.id === 'skl') { S[t.id] = t.value; if (t.id === 'skp') S.skpop = null; render(); return; }
+  if (t.id === 'skfa' || t.id === 'skfb') { if (t.value) S[t.id === 'skfa' ? 'skfA' : 'skfB'] = t.value; render(); return; }
+  if (t.dataset && t.dataset.skmtl) { if (!canWrite()) return; const [i, k] = t.dataset.skmtl.split('|'); S.skmtlE = S.skmtlE || JSON.parse(JSON.stringify(skmTL(skmTLY()))); S.skmtlE[+i][k] = t.value; const L = S.skmtlE; await new Promise((r) => setTimeout(r, 30)); await skmTLPut(JSON.parse(JSON.stringify(L))); if (k === 'status' || k === 'unsur') { S.skmtlE = null; render(); } toast('Tersimpan'); return; }
   if (t.id === 'skma' || t.id === 'skmb') { if (t.value) S[t.id === 'skma' ? 'skmA' : 'skmB'] = t.value; render(); return; }
   if (t.id === 'skpop') { S.skpop = +t.value || 0; render(); return; }
   if (d.kc) { const cs = new Set(S.kcols || KF_DEF); t.checked ? cs.add(d.kc) : cs.delete(d.kc); S.kcols = KF.map((f) => f[0]).filter((k) => cs.has(k)); return; }
@@ -5657,6 +5761,15 @@ document.addEventListener('click', async (e) => {
   if (a === 'skform') { S.skform = !S.skform; render(); return; }
   if (a === 'skformsave') { const F = {}; document.querySelectorAll('[data-skform]').forEach((x) => { if (x.value.trim()) F[x.dataset.skform] = x.value.trim(); }); if (Object.values(F).some((u) => /\/forms\//.test(u))) { toast('Itu tautan formulirnya, bukan gsheet jawabannya'); return; } await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {skmForms: F})); S.skform = false; toast('Tautan disimpan, menarik data…'); skmPull(false); return; }
   if (a === 'skexp') { skmExport(); return; }
+  if (a === 'sktab') { S.sktab = b.dataset.k; S.skmtlE = null; render(); return; }
+  if (a === 'skfdef') { S.skfA = S.skfB = null; render(); return; }
+  if (a === 'skfdl') { skmFlyDl(); return; }
+  if (['skmtladd', 'skmtldel', 'skmtlsave', 'skmtlauto', 'skmtlsr'].includes(a)) { if (!canWrite()) { toast('Akun Anda hanya untuk memantau'); return; } const L = S.skmtlE || JSON.parse(JSON.stringify(skmTL(skmTLY())));
+    if (a === 'skmtladd') L.push({status: 'Direncanakan'});
+    if (a === 'skmtldel') { if (!confirm('Hapus tindak lanjut ini?')) return; L.splice(+b.dataset.k, 1); }
+    if (a === 'skmtlauto') { const y = skmTLY(), C = skmCalc(S.skm.rows.filter((r) => r.t.slice(0, 4) === y)), low = C.un.filter((x) => x.nrr != null).sort((p, q) => p.nrr - q.nrr).slice(0, 3).filter((x) => !L.some((l) => l.unsur === x.u)); if (!low.length) { toast('Unsur terendah sudah ada di daftar'); return; } low.forEach((x) => L.push({temuan: `Nilai unsur ${x.u} ${x.nama} terendah (NRR ${dec(x.nrr)}, konversi ${dec(x.nrr * 25)})`, unsur: x.u, status: 'Direncanakan'})); }
+    if (a === 'skmtlsr') { const k = b.dataset.k || '', i = k.indexOf('|'); L.push({temuan: 'Saran responden (' + dd(k.slice(0, i)) + '): ' + k.slice(i + 1), status: 'Direncanakan'}); }
+    await skmTLPut(L); S.skmtlE = null; toast(a === 'skmtlsave' ? 'Tindak lanjut disimpan' : 'Tersimpan'); render(); return; }
   if (a === 'skimp') { skmImport(); return; }
   if (a === 'ppanel') { S.ppanel = !S.ppanel; render(); return; }
   if (a === 'gopimp') { S.ppanel = true; return; }
