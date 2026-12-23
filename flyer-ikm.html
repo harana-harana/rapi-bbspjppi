@@ -9,7 +9,7 @@
 <div id="root"><div class="msg">Memuat infografis kepuasan masyarakat…</div></div>
 <script>
 const Q = new URLSearchParams(location.search), API = Q.get('api') || window.FLYER_API || '';
-const S = {skfT: Q.get('tema') || 'kertas'};
+const S = {skfT: Q.get('tema') || ''};
 const fmt = new Intl.NumberFormat('id-ID');
 const mutuIKM = (x) => x >= 88.31 ? ['A', 'Sangat baik'] : x >= 76.61 ? ['B', 'Baik'] : x >= 65 ? ['C', 'Kurang baik'] : ['D', 'Tidak baik'];
 const dec = (x, n = 2) => x == null ? '–' : x.toLocaleString('id-ID', {minimumFractionDigits: n, maximumFractionDigits: n});
@@ -212,9 +212,9 @@ addEventListener('resize', postH);
   let d; try { const r = await fetch(API + (API.includes('?') ? '&' : '?') + (Q.get('bulan') ? 'bulan=' + encodeURIComponent(Q.get('bulan')) : 'x=1')); d = await r.json(); if (!d || d.err || !d.n) throw new Error(d && d.err || 'kosong'); }
   catch (e) { root.innerHTML = '<div class="msg">Infografis belum dapat dimuat. Silakan muat ulang halaman.</div>'; postH(); return; }
   const F = {lbl: d.lbl, rows: {length: d.n}, C: {X: d.X, ikm: d.ikm, mutu: d.mutu || mutuIKM(d.ikm || 0), ipak: d.ipak}, nps: d.nps, P: d.P, Pa: d.Pa, D: d.D, pend: d.pend || [], umur: d.umur || [], key: d.b};
-  const tema = FLY_TEMA.some((x) => x[0] === S.skfT) ? S.skfT : 'kertas', cv = await skmFlyCanvas(F, tema), url = cv.toDataURL('image/png');
+  const tt = S.skfT || d.tema, tema = FLY_TEMA.some((x) => x[0] === tt) ? tt : 'kertas', cv = await skmFlyCanvas(F, tema), url = cv.toDataURL('image/png');
   const alt = `Indeks Kepuasan Masyarakat BBSPJPPI periode ${d.lbl}: IKM ${dec(d.X)} (${d.ikm == null ? '' : 'mutu ' + F.C.mutu[0] + ', nilai ' + dec(d.ikm)}), Indeks Persepsi Anti Korupsi ${d.ipak == null ? '–' : dec(d.ipak / 25)}, ${d.n} responden.`;
-  root.innerHTML = `<img id="fl" alt="${alt.replace(/"/g, '&quot;')}" src="${url}">` + (Q.get('unduh') ? `<div class="bar"><a class="o" href="${url}" download="Flyer IKM BBSPJPPI ${d.lbl}.png">Unduh gambar</a><small>Diperbarui otomatis setiap awal bulan · data s.d. ${d.lbl}</small></div>` : '');
+  root.innerHTML = `<img id="fl" alt="${alt.replace(/"/g, '&quot;')}" src="${url}">` + ((Q.get('unduh') || d.unduh) ? `<div class="bar"><a class="o" href="${url}" download="Flyer IKM BBSPJPPI ${d.lbl}.png">Unduh gambar</a><small>Diperbarui otomatis setiap awal bulan · data s.d. ${d.lbl}</small></div>` : '');
   document.getElementById('fl').onload = postH; postH();
 })();
 </script>
