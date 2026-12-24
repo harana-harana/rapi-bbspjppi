@@ -3,7 +3,7 @@
 <title>Indeks Kepuasan Masyarakat BBSPJPPI</title>
 <meta name="description" content="Infografis Indeks Kepuasan Masyarakat (IKM) dan Indeks Persepsi Anti Korupsi BBSPJPPI, diperbarui otomatis setiap awal bulan.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-<style>html,body{margin:0;background:transparent;font-family:Montserrat,system-ui,sans-serif}#fl{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#e9f1ef;border-radius:var(--rad,0)}.msg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#e9f1ef;color:#3d5450;font-size:15px;text-align:center;padding:20px;box-sizing:border-box}.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 0 4px}.bar a{font:700 13px Montserrat,system-ui,sans-serif;color:#fff;background:#036660;border-radius:999px;padding:8px 16px;text-decoration:none}.bar a.o{background:#ff9900}.bar small{width:100%;text-align:center;color:#5b6f6b;font-size:12px}</style>
+<style>html,body{margin:0;background:transparent;font-family:Montserrat,system-ui,sans-serif}#fl{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#e9f1ef;border-radius:var(--rad,0)}.msg{display:flex;align-items:center;justify-content:center;aspect-ratio:4/5;background:#e9f1ef;color:#3d5450;font-size:15px;text-align:center;padding:20px;box-sizing:border-box}.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 0 4px}.bar a{font:700 13px Montserrat,system-ui,sans-serif;color:#fff;background:#036660;border-radius:999px;padding:8px 16px;text-decoration:none}.bar a.o{background:#ff9900}.bar small{width:100%;text-align:center;color:#5b6f6b;font-size:12px}body.solo{background:#eef3f2;min-height:100vh}.solo #root{width:min(540px,calc(100% - 32px),calc((100vh - 120px) * .8));margin:24px auto}.solo #fl,.solo .msg{border-radius:14px;box-shadow:0 8px 28px rgba(3,40,36,.18)}</style>
 <script src="config.js" onerror="void 0"></script>
 </head><body>
 <div id="root"><div class="msg">Memuat infografis kepuasan masyarakat…</div></div>
@@ -207,14 +207,14 @@ FLY_DRAW.modern = flyModern({bg1: '#036660', bg2: '#01302d', acc: '#ff9900', acc
 const postH = () => { try { if (parent !== window) parent.postMessage({flyerIkmH: Math.ceil(document.body.getBoundingClientRect().height)}, '*'); } catch (e) {} };
 addEventListener('resize', postH);
 (async () => {
-  const root = document.getElementById('root'); if (Q.get('bulat')) document.documentElement.style.setProperty('--rad', '14px');
+  const root = document.getElementById('root'), solo = window.top === window; if (solo) document.body.classList.add('solo'); if (Q.get('bulat')) document.documentElement.style.setProperty('--rad', '14px');
   if (!API) { root.innerHTML = '<div class="msg">Alamat data flyer belum diatur (FLYER_API di config.js).</div>'; postH(); return; }
   let d; try { const r = await fetch(API + (API.includes('?') ? '&' : '?') + (Q.get('bulan') ? 'bulan=' + encodeURIComponent(Q.get('bulan')) : 'x=1')); d = await r.json(); if (!d || d.err || !d.n) throw new Error(d && d.err || 'kosong'); }
   catch (e) { root.innerHTML = '<div class="msg">Infografis belum dapat dimuat. Silakan muat ulang halaman.</div>'; postH(); return; }
   const F = {lbl: d.lbl, rows: {length: d.n}, C: {X: d.X, ikm: d.ikm, mutu: d.mutu || mutuIKM(d.ikm || 0), ipak: d.ipak}, nps: d.nps, P: d.P, Pa: d.Pa, D: d.D, pend: d.pend || [], umur: d.umur || [], key: d.b};
   const tt = S.skfT || d.tema, tema = FLY_TEMA.some((x) => x[0] === tt) ? tt : 'kertas', cv = await skmFlyCanvas(F, tema), url = cv.toDataURL('image/png');
   const alt = `Indeks Kepuasan Masyarakat BBSPJPPI periode ${d.lbl}: IKM ${dec(d.X)} (${d.ikm == null ? '' : 'mutu ' + F.C.mutu[0] + ', nilai ' + dec(d.ikm)}), Indeks Persepsi Anti Korupsi ${d.ipak == null ? '–' : dec(d.ipak / 25)}, ${d.n} responden.`;
-  root.innerHTML = `<img id="fl" alt="${alt.replace(/"/g, '&quot;')}" src="${url}">` + ((Q.get('unduh') || d.unduh) ? `<div class="bar"><a class="o" href="${url}" download="Flyer IKM BBSPJPPI ${d.lbl}.png">Unduh gambar</a><small>Diperbarui otomatis setiap awal bulan · data s.d. ${d.lbl}</small></div>` : '');
+  root.innerHTML = `<img id="fl" alt="${alt.replace(/"/g, '&quot;')}" src="${url}">` + ((solo || Q.get('unduh') || d.unduh) ? `<div class="bar"><a class="o" href="${url}" download="Flyer IKM BBSPJPPI ${d.lbl}.png">Unduh gambar</a><small>Diperbarui otomatis setiap awal bulan · data s.d. ${d.lbl}</small></div>` : '');
   document.getElementById('fl').onload = postH; postH();
 })();
 </script>
