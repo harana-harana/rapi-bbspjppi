@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survei Kepuasan Pelanggan BBSPJPPI</title>
+<meta name="description" content="Kuesioner Survei Kepuasan Masyarakat, Indeks Persepsi Anti Korupsi dan Net Promoter Score BBSPJPPI">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f2;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1a2523;-webkit-text-size-adjust:100%}
+.kw{max-width:780px;margin:0 auto;padding:18px 14px 40px}
+.kh{background:#0f6b5f;color:#fff;border-radius:16px;padding:18px 18px 16px;margin-bottom:12px}
+.kh small{opacity:.85;font-size:12.5px;letter-spacing:.3px}.kh h1{font-size:21px;margin:4px 0 6px;line-height:1.25}.kh p{margin:0;font-size:14px;line-height:1.5;opacity:.95}
+.pg{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.pg .t{display:flex;justify-content:space-between;font-size:13px;color:#4c5a57;margin-bottom:7px}.pg .t b{color:#0f6b5f}
+.bar{height:7px;background:#e3ecea;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#0f6b5f;border-radius:9px;transition:width .3s}
+.kb{background:#fff;border-radius:16px;padding:18px 16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.sec h2{font-size:18px;margin:0 0 4px;color:#0f6b5f}.sec .lead{font-size:14px;line-height:1.55;color:#3c4a47;margin:0 0 14px}
+.box{background:#f3f8f7;border-left:4px solid #0f6b5f;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;margin:0 0 14px}
+.box b{color:#0f6b5f}.kanal{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:14px;margin:0 0 14px}.kanal span{color:#5f6b68}
+.q{padding:14px 0;border-top:1px solid #e8efed}.q:first-of-type{border-top:0}
+.q .ql{display:block;font-weight:600;font-size:15px;line-height:1.45;margin-bottom:9px}
+.q .ql .sm{display:block;font-weight:400;font-size:13px;color:#5f6b68;margin-top:2px}.q .req{color:#c0392b;margin-left:2px}
+.ug{display:inline-block;font-size:11.5px;font-weight:700;color:#0f6b5f;background:#e2f1ee;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+input[type=text],input[type=email],input[type=tel],input[type=number],textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12px;border:1.5px solid #cfdcd9;border-radius:10px;background:#fff;color:#1a2523}
+textarea{min-height:92px;resize:vertical}input:focus,textarea:focus{outline:none;border-color:#0f6b5f;box-shadow:0 0 0 3px rgba(15,107,95,.15)}
+.op{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid #dfe8e6;border-radius:10px;margin-bottom:7px;cursor:pointer;font-size:14.5px;line-height:1.4;background:#fff}
+.op input{margin:2px 0 0;width:18px;height:18px;accent-color:#0f6b5f;flex:none}.op.on{border-color:#0f6b5f;background:#f0f8f6}
+.op .oth{margin-top:8px}
+.sc{display:grid;gap:7px}.sc.s4{grid-template-columns:repeat(4,1fr)}.sc.s10{grid-template-columns:repeat(10,1fr)}
+.sc button{border:1.5px solid #cfdcd9;background:#fff;border-radius:10px;padding:9px 4px;cursor:pointer;font:600 16px system-ui,sans-serif;color:#1a2523;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:46px}
+.sc button small{font-weight:500;font-size:11px;line-height:1.2;color:#5f6b68;text-align:center}
+.sc button.on{background:#0f6b5f;border-color:#0f6b5f;color:#fff}.sc button.on small{color:#e6f4f1}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:#5f6b68;margin-top:6px}
+.q.err .ql{color:#a12b1e}.q.err input,.q.err textarea,.q.err .op,.q.err .sc button{border-color:#e3a49b}
+.emsg{color:#a12b1e;font-size:13px;margin-top:6px}
+.nav{display:flex;gap:10px;margin-top:18px}.nav button{flex:1;border:0;border-radius:12px;padding:14px;font:600 16px system-ui,sans-serif;cursor:pointer}
+.b1{background:#0f6b5f;color:#fff}.b1:disabled{opacity:.6}.b2{background:#e7efed;color:#1a2523}
+#msg{background:#fdecea;color:#a12b1e;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.ok{text-align:center;padding:26px 8px}.ok .ic{width:64px;height:64px;border-radius:50%;background:#0f6b5f;color:#fff;font-size:34px;line-height:64px;margin:0 auto 12px}.ok b{font-size:20px;color:#0f6b5f}.ok p{font-size:15px;line-height:1.55;color:#3c4a47}
+.gm{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #0f6b5f;color:#0f6b5f;border-radius:10px;padding:10px 14px;font-weight:600;text-decoration:none;margin:4px 0 10px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.kfoot{text-align:center;font-size:12px;color:#6b7a77;margin-top:14px;line-height:1.5}
+@media(max-width:560px){.sc.s10{grid-template-columns:repeat(5,1fr)}.sc button small{font-size:10px}.kh h1{font-size:19px}.kanal{grid-template-columns:96px 1fr}}
+body.emb{background:transparent}body.emb .kw{padding:0 0 8px}
+</style>
+<script src="config.js" onerror="void 0"></script></head>
+<body><div class="kw">
+<header class="kh"><small>F 8.1.0.8 · BBSPJPPI · Kementerian Perindustrian</small><h1 id="judul">Kuesioner Survei Kepuasan Pelanggan BBSPJPPI</h1><p>Survei Kepuasan Masyarakat (SKM), Indeks Persepsi Anti Korupsi (IPAK) dan Net Promoter Score (NPS) BBSPJPPI Terintegrasi.</p></header>
+<div class="pg" id="pg" hidden><div class="t"><span id="pgn"></span><b id="pgp"></b></div><div class="bar"><i id="pgb"></i></div></div>
+<main class="kb"><div id="root"><p>Memuat kuesioner…</p></div><div id="msg" role="alert" hidden></div><div class="nav" id="nav" hidden><button class="b2" id="bk" type="button">Kembali</button><button class="b1" id="nx" type="button">Berikutnya</button></div>
+<div class="hp" aria-hidden="true"><label>Jangan diisi<input id="web" tabindex="-1" autocomplete="off"></label></div></main>
+<p class="kfoot">Balai Besar Standardisasi dan Pelayanan Jasa Pencegahan Pencemaran Industri<br>Jl. Ki Mangunsarkoro No. 6, Semarang · bbspjppi.kemenperin.go.id</p>
+</div>
+<script>
+(function () {
+'use strict';
+/* Ganti tautan ini bila alamat ulasan Google Maps BBSPJPPI berubah */
+const GMAPS = 'https://www.google.com/maps/search/?api=1&query=BBSPJPPI+Semarang';
+const API = (window.SKM_API && /^https:\/\//.test(window.SKM_API)) ? window.SKM_API : '';
+const EMB = (function () { try { return parent !== window; } catch (e) { return true; } })();
+const SRC = (new URLSearchParams(location.search).get('src')) || (EMB ? 'Website BBSPJPPI' : 'Tautan langsung');
+const YR = new Date().getFullYear(), T0 = Date.now(), DKEY = 'skm-draf-' + YR;
+const SKM = [{"u": "U1", "nm": "Persyaratan", "q": "Bagaimanakah pendapat Anda tentang ketersediaan informasi persyaratan pelayanan yang disampaikan melalui media elektronik maupun non-elektronik?"}, {"u": "U1", "nm": "Persyaratan", "q": "Bagaimanakah pendapat Anda tentang kesesuaian dan kejelasan persyaratan pelayanan dengan informasi yang diberikan sehingga mudah dipahami?"}, {"u": "U2", "nm": "Prosedur", "q": "Bagaimanakah pendapat Anda tentang kejelasan informasi prosedur pelayanan yang disampaikan sehingga mudah dipahami?"}, {"u": "U2", "nm": "Prosedur", "q": "Bagaimanakah pendapat Anda tentang kemudahan prosedur pelayanan untuk dilakukan oleh pengguna layanan?"}, {"u": "U2", "nm": "Prosedur", "q": "Bagaimanakah pendapat Anda tentang pelaksanaan pelayanan yang diberikan sesuai dengan prosedur serta tidak berpotensi menimbulkan korupsi, kolusi, dan nepotisme (KKN)?"}, {"u": "U3", "nm": "Waktu", "q": "Bagaimanakah pendapat Anda tentang ketepatan waktu penyelesaian pelayanan sesuai dengan Standar Pelayanan Minimum (SPM) yang ditetapkan?"}, {"u": "U4", "nm": "Biaya", "q": "Bagaimanakah pendapat Anda tentang kejelasan informasi biaya atau tarif layanan yang disampaikan sehingga mudah dipahami oleh pengguna layanan?"}, {"u": "U4", "nm": "Biaya", "q": "Bagaimanakah pendapat Anda tentang tidak adanya pungutan liar (pungli) dalam proses pelayanan?"}, {"u": "U4", "nm": "Biaya", "q": "Bagaimanakah pendapat Anda tentang tidak adanya praktik percaloan atau perantara tidak resmi dalam pelayanan?"}, {"u": "U5", "nm": "Produk", "q": "Bagaimanakah pendapat Anda tentang kesesuaian kualitas produk atau jasa layanan yang diterima dengan standar atau spesifikasi layanan yang telah ditetapkan?"}, {"u": "U6", "nm": "Kompetensi", "q": "Bagaimanakah pendapat Anda tentang kompetensi petugas BBSPJPPI dalam memberikan pelayanan?"}, {"u": "U7", "nm": "Perilaku", "q": "Bagaimanakah pendapat Anda tentang sikap dan perilaku petugas BBSPJPPI dalam memberikan pelayanan, khususnya terkait kesopanan dan keramahan?"}, {"u": "U7", "nm": "Perilaku", "q": "Bagaimanakah pendapat Anda tentang pelayanan yang diberikan secara adil kepada seluruh pengguna layanan oleh petugas BBSPJPPI?"}, {"u": "U7", "nm": "Perilaku", "q": "Bagaimanakah pendapat Anda tentang pelayanan yang diberikan oleh petugas BBSPJPPI tanpa adanya permintaan atau pemberian imbalan?"}, {"u": "U8", "nm": "Konsultasi dan Pengaduan", "q": "Bagaimanakah pendapat Anda tentang kemudahan akses layanan konsultasi dan pengaduan di BBSPJPPI (melalui layanan langsung maupun website resmi https://bbspjppi.kemenperin.go.id/hubungi)?"}, {"u": "U9", "nm": "Penanganan Pengaduan", "q": "Pertanyaan ini hanya diperuntukkan bagi responden yang pernah menyampaikan pengaduan.\nBagaimanakah pendapat Anda tentang pelayanan penanganan pengaduan yang Anda terima di BBSPJPPI?"}];
+const IPAK = ["Prosedur pelayanan yang ditetapkan sudah memadai dan tidak berpotensi menimbulkan Korupsi, Kolusi, dan Nepotisme (KKN).", "Petugas pelayanan tidak memberikan pelayanan di luar prosedur yang telah ditetapkan dengan imbalan uang/barang.", "Tidak terdapat praktik percaloan/perantara yang tidak resmi.", "Petugas pelayanan tidak diskriminatif.", "Tidak terdapat pungutan liar.", "Petugas pelayanan tidak meminta/menuntut imbalan uang/barang terkait pelayanan yang diberikan.", "Petugas pelayanan menolak pemberian uang/barang terkait pelayanan yang diberikan.", "Tidak ada diskriminasi dalam penanganan pengaduan.\n(khusus bagi yang pernah melakukan pengaduan)", "Produk/jasa layanan yang diterima sesuai dengan daftar produk/jasa layanan yang tersedia."];
+const S4 = ['Sangat tidak sesuai', 'Tidak sesuai', 'Sesuai', 'Sangat sesuai'], A4 = ['Sangat tidak setuju', 'Tidak setuju', 'Setuju', 'Sangat setuju'];
+const LAY = ['Pengujian', 'Kalibrasi', 'Sertifikasi (ISO 9001, ISO 14001, SNI, Industri Hijau)', 'Lembaga Pemeriksa Halal', 'Uji Profisiensi', 'Verifikasi TKDN', 'LVV GRK', 'Audit CEMS', 'Konsultansi', 'Bimbingan dan Pendampingan Teknis Industri', 'Optimalisasi Pemanfaatan Teknologi Industri', 'Penjualan Alat Online Monitoring (AiMS)', 'Jasa lainnya (sewa lahan, sewa gedung, sewa peralatan, dan lain-lain)'];
+const STEPS = [
+  {id: 'awal', nm: 'Pembuka'},
+  {id: 'idt', nm: 'Identitas responden', f: [
+    {k: 'nama', t: 'text', l: 'Nama Perusahaan/Instansi', r: 1},
+    {k: 'alamat', t: 'area', l: 'Alamat Perusahaan/Instansi', r: 1, rows: 2},
+    {k: 'email', t: 'email', l: 'E-mail', r: 1},
+    {k: 'hp', t: 'tel', l: 'No. Handphone', r: 1},
+    {k: 'usia', t: 'num', l: 'Usia', s: 'Silakan isi dengan angka saja, misal: 25', r: 1},
+    {k: 'jk', t: 'radio', l: 'Jenis Kelamin', r: 1, o: ['Laki-laki', 'Perempuan']},
+    {k: 'pend', t: 'radio', l: 'Jenjang Pendidikan', r: 1, o: ['SD', 'SMP', 'SMA/SMK', 'D1, D2, D3, D4', 'S1', 'S2 Keatas']},
+    {k: 'kerja', t: 'radio', l: 'Pekerjaan', r: 1, o: ['ASN', 'TNI', 'POLRI', 'Swasta', 'Wirausaha', 'Ibu Rumah Tangga', 'Pelajar/Mahasiswa', 'Petani', 'Nelayan', 'Pekerja Lepas/Freelance', 'Pensiunan'], other: 1},
+    {k: 'dis', t: 'radio', l: 'Profil Disabilitas', r: 1, o: ['Disabilitas', 'Non Disabilitas']},
+    {k: 'disj', t: 'radio', l: 'Jika ya, jenis disabilitas apa yang Anda miliki?', o: ['Disabilitas Fisik', 'Disabilitas Mental', 'Disabilitas Intelektual', 'Disabilitas Sensorik'], show: (v) => v.dis === 'Disabilitas', rIf: (v) => v.dis === 'Disabilitas'},
+    {k: 'lay', t: 'check', l: 'Layanan yang digunakan di BBSPJPPI', s: 'Silakan pilih maksimal 2 jenis jasa layanan BBSPJPPI sesuai yang digunakan', r: 1, max: 2, o: LAY}]},
+  {id: 'skm', nm: 'Survei Kepuasan Masyarakat', lead: 'Berikut adalah beberapa pertanyaan terkait layanan kami. Silakan berikan penilaian sesuai dengan pengalaman Anda dalam menggunakan layanan BBSPJPPI. BBSPJPPI siap menjadi lebih baik!',
+    f: SKM.map((x, i) => ({k: 'q' + (i + 1), t: 'scale', n: 4, lb: S4, l: x.q.split('\n').pop(), s: i === 15 ? 'Pertanyaan ini hanya diperuntukkan bagi responden yang pernah menyampaikan pengaduan. Lewati bila tidak pernah.' : '', ug: 'Unsur ' + x.u.slice(1) + ' · ' + x.nm, r: i < 15}))},
+  {id: 'ipak', nm: 'Indeks Persepsi Anti Korupsi', lead: 'Berikut adalah beberapa pertanyaan terkait persepsi Anda terhadap upaya BBSPJPPI dalam membangun Zona Integritas menuju Wilayah Bebas dari Korupsi (WBK) dan Wilayah Birokrasi Bersih dan Melayani (WBBM). Mohon berkenan memberikan penilaian secara objektif sesuai dengan pengalaman yang Anda rasakan.',
+    f: IPAK.map((q, i) => ({k: 'i' + (i + 1), t: 'scale', n: 4, lb: A4, l: q.split('\n')[0], s: i === 7 ? 'Khusus bagi yang pernah melakukan pengaduan. Lewati bila tidak pernah.' : '', r: i !== 7}))},
+  {id: 'nps', nm: 'Net Promoter Score', lead: 'Berikut adalah pertanyaan untuk mengetahui tingkat loyalitas dan kesediaan Anda dalam merekomendasikan layanan BBSPJPPI kepada pihak lain.', f: [
+    {k: 'nps', t: 'scale', n: 10, l: 'Seberapa besar Anda akan merekomendasikan BBSPJPPI kepada rekan/saudara Anda untuk memenuhi kebutuhan layanan jasa industri?', ends: ['Sangat tidak mungkin', 'Sangat mungkin'], r: 1},
+    {k: 'src', t: 'radio', l: 'Dari manakah Anda mendapatkan informasi terkait layanan BBSPJPPI?', r: 1, o: ['Website BBSPJPPI (https://bbspjppi.kemenperin.go.id/)', 'Sosial Media BBSPJPPI (Instagram, Youtube, Facebook, Twitter)', 'Teman atau Kolega'], other: 1}]},
+  {id: 'tarif', nm: 'Tarif layanan', lead: 'Pertanyaan berikut membantu BBSPJPPI sebagai Badan Layanan Umum (BLU) mengevaluasi tarif layanan agar tetap wajar, terjangkau dan sebanding dengan mutu layanan.', f: [
+    {k: 't1', t: 'radio', l: 'Dibandingkan dengan tarif penyedia layanan sejenis, bagaimanakah tarif layanan BBSPJPPI?', r: 1, o: ['Lebih Murah', 'Sama Saja', 'Lebih Mahal', 'Belum pernah membandingkan']},
+    {k: 't2', t: 'radio', l: 'Perkiraan selisih tarif BBSPJPPI dibandingkan penyedia layanan sejenis', o: ['Kurang dari 10%', '10–25%', '26–50%', 'Lebih dari 50%'], show: (v) => v.t1 === 'Lebih Murah' || v.t1 === 'Lebih Mahal'},
+    {k: 't3', t: 'check', l: 'Jenis penyedia layanan sejenis yang menjadi pembanding', s: 'Dapat dipilih lebih dari satu', o: ['Instansi pemerintah', 'BUMN', 'Swasta'], show: (v) => v.t1 && v.t1 !== 'Belum pernah membandingkan'},
+    {k: 't4', t: 'scale', n: 4, lb: S4, l: 'Bagaimanakah kesesuaian tarif layanan BBSPJPPI dengan mutu dan manfaat layanan yang Anda terima?', r: 1},
+    {k: 't5', t: 'scale', n: 4, lb: ['Sangat tidak terjangkau', 'Tidak terjangkau', 'Terjangkau', 'Sangat terjangkau'], l: 'Bagaimanakah keterjangkauan tarif layanan BBSPJPPI bagi kemampuan keuangan perusahaan/instansi Anda?', r: 1},
+    {k: 't6', t: 'radio', l: 'Apabila dilakukan penyesuaian tarif untuk peningkatan mutu layanan, berapa kenaikan tarif yang masih dapat Anda terima?', r: 1, o: ['Tidak bersedia ada kenaikan', 'Sampai dengan 5%', '6–10%', '11–20%', 'Lebih dari 20%']},
+    {k: 't7', t: 'radio', l: 'Skala usaha perusahaan/instansi Anda', r: 1, o: ['Usaha mikro/kecil (IKM/UMKM)', 'Usaha menengah', 'Usaha besar', 'BUMN/BUMD', 'Instansi pemerintah', 'Perguruan tinggi/lembaga penelitian', 'Perorangan/lainnya']},
+    {k: 't8', t: 'radio', l: 'Perkiraan nilai penggunaan layanan BBSPJPPI dalam setahun', s: 'Opsional', o: ['Kurang dari Rp5 juta', 'Rp5–25 juta', 'Rp25–100 juta', 'Lebih dari Rp100 juta', 'Tidak tahu']},
+    {k: 't9', t: 'check', l: 'Menurut Anda, apakah perlu ada skema lain yang perlu ditambahkan pada pengaturan tarif BBSPJPPI?', s: 'Dapat dijawab lebih dari satu', o: ['Terdapat biaya paket', 'Dapat dilakukan negosiasi', 'Potongan harga untuk volume besar atau kontrak tahunan', 'Tarif khusus IKM/UMKM', 'Pembayaran bertahap (termin)'], other: 1},
+    {k: 't10', t: 'area', l: 'Layanan atau parameter uji yang tarifnya menurut Anda perlu ditinjau', s: 'Opsional', rows: 2}]},
+  {id: 'saran', nm: 'Saran dan testimoni', lead: 'Apabila berkenan, silakan menyampaikan saran, masukan atau harapan Anda untuk peningkatan kualitas layanan BBSPJPPI ke depannya.', f: [
+    {k: 'sr', t: 'area', l: 'Apa saran dan masukan yang ingin Anda berikan kepada BBSPJPPI?', s: 'Opsional'},
+    {k: 'info', t: 'area', l: 'Jenis informasi/layanan lain yang ingin Anda dapatkan di BBSPJPPI?', s: 'Opsional', rows: 2},
+    {k: 'testi', t: 'area', l: 'Silakan memberi testimoni terbaik kepada BBSPJPPI!', r: 1, rows: 3},
+    {k: 'izin', t: 'radio', l: 'Apakah testimoni Anda diizinkan untuk dipasang di media sosial BBSPJPPI?', r: 1, o: ['Ya', 'Tidak']},
+    {k: 'idt', t: 'text', l: 'Tuliskan nama dan asal instansi Anda sebagai identitas yang akan dipasang di media sosial BBSPJPPI', show: (v) => v.izin === 'Ya', rIf: (v) => v.izin === 'Ya'}]},
+  {id: 'akhir', nm: 'Penutup'}];
+
+const V = {}; let st = 0, sending = false;
+try { Object.assign(V, JSON.parse(localStorage.getItem(DKEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(DKEY, JSON.stringify(V)); } catch (e) {} };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const $ = (id) => document.getElementById(id), root = $('root');
+document.title = 'Survei Kepuasan Pelanggan BBSPJPPI ' + YR; $('judul').textContent = 'Kuesioner Survei Kepuasan Pelanggan BBSPJPPI ' + YR;
+if (EMB) document.body.classList.add('emb');
+const postH = () => { try { if (EMB) parent.postMessage({skmH: Math.ceil(document.body.getBoundingClientRect().height)}, '*'); } catch (e) {} };
+try { new ResizeObserver(postH).observe(document.body); } catch (e) {} addEventListener('load', postH);
+const top = () => { scrollTo(0, 0); try { if (EMB) parent.postMessage({skmTop: 1}, '*'); } catch (e) {} };
+
+const vis = (f) => !f.show || f.show(V), need = (f) => vis(f) && (f.r || (f.rIf && f.rIf(V)));
+const othK = (f) => f.k + '_lain';
+function fieldHtml(f) {
+  const v = V[f.k], rq = need(f) ? '<span class="req">*</span>' : '', head = `${f.ug ? `<span class="ug">${esc(f.ug)}</span>` : ''}<span class="ql">${esc(f.l)}${rq}${f.s ? `<span class="sm">${esc(f.s)}</span>` : ''}</span>`;
+  let b = '';
+  if (f.t === 'text' || f.t === 'email' || f.t === 'tel' || f.t === 'num') b = `<input type="${f.t === 'num' ? 'number' : f.t}" data-k="${f.k}" value="${esc(v || '')}"${f.t === 'num' ? ' min="10" max="99" inputmode="numeric"' : ''}${f.t === 'email' ? ' autocomplete="email"' : f.t === 'tel' ? ' autocomplete="tel" inputmode="tel"' : ''} maxlength="${f.t === 'text' ? 300 : 120}">`;
+  else if (f.t === 'area') b = `<textarea data-k="${f.k}" rows="${f.rows || 4}" maxlength="2000">${esc(v || '')}</textarea>`;
+  else if (f.t === 'radio' || f.t === 'check') { const arr = f.t === 'check' ? (v || []) : [v], o = f.o.concat(f.other ? ['__lain'] : []);
+    b = o.map((x) => { const on = x === '__lain' ? arr.includes('__lain') : arr.includes(x); return `<label class="op${on ? ' on' : ''}"><input type="${f.t === 'check' ? 'checkbox' : 'radio'}" name="${f.k}" data-o="${f.k}" value="${esc(x)}"${on ? ' checked' : ''}><span style="flex:1">${x === '__lain' ? 'Yang lain' : esc(x)}${x === '__lain' && on ? `<input type="text" class="oth" data-k="${othK(f)}" value="${esc(V[othK(f)] || '')}" placeholder="Tuliskan…" maxlength="200">` : ''}</span></label>`; }).join(''); }
+  else if (f.t === 'scale') { const n = f.n; b = `<div class="sc s${n}">${Array.from({length: n}, (_, i) => `<button type="button" data-s="${f.k}" data-v="${i + 1}" class="${+v === i + 1 ? 'on' : ''}" aria-pressed="${+v === i + 1}">${i + 1}${f.lb ? `<small>${esc(f.lb[i])}</small>` : ''}</button>`).join('')}</div>${f.ends ? `<div class="ends"><span>${esc(f.ends[0])}</span><span>${esc(f.ends[1])}</span></div>` : ''}`; }
+  return `<div class="q" id="f-${f.k}">${head}${b}</div>`;
+}
+function render() {
+  const S = STEPS[st], n = STEPS.length; $('msg').hidden = true;
+  $('pg').hidden = st === 0; $('pgn').textContent = 'Bagian ' + st + ' dari ' + (n - 1) + ' · ' + S.nm; $('pgp').textContent = Math.round(st / (n - 1) * 100) + '%'; $('pgb').style.width = (st / (n - 1) * 100) + '%';
+  $('nav').hidden = false; $('bk').hidden = st === 0; $('nx').textContent = st === 0 ? 'Mulai mengisi' : st === n - 1 ? 'Kirim jawaban' : 'Berikutnya'; $('nx').disabled = false;
+  if (S.id === 'awal') root.innerHTML = `<div class="sec"><h2>Selamat datang</h2><p class="lead">Ini adalah formulir kuesioner Survei Kepuasan Pelanggan dan Persepsi Anti Korupsi BBSPJPPI. Pengisian ±10 menit. Jawaban Bapak/Ibu bersifat rahasia, hanya disajikan dalam bentuk rekapitulasi, dan digunakan untuk perbaikan layanan.</p>
+<div class="box"><b>MAKLUMAT PELAYANAN PUBLIK</b><br>“Dengan ini, kami menyatakan sanggup menyelenggarakan pelayanan sesuai standar pelayanan yang telah ditetapkan, senantiasa memberikan pelayanan sesuai dengan kewajiban dan bersedia memberikan kompensasi apabila pelayanan yang diberikan tidak sesuai dengan standar pelayanan yang berlaku. Selain itu, kami berkomitmen untuk melakukan perbaikan layanan secara berkelanjutan. Apabila tidak menepati janji tersebut, kami siap menerima sanksi sesuai dengan peraturan perundang-undangan yang berlaku.”</div>
+<p class="lead" style="margin-bottom:6px">Bagi responden yang ingin menelusuri informasi BBSPJPPI secara daring, dapat mengunjungi kanal resmi berikut:</p>
+<div class="kanal"><span>Website</span><b>www.bbspjppi.kemenperin.go.id</b><span>Instagram</span><b>@bbspjppi_kemenperin</b><span>Facebook</span><b>Bbspjppi kemenperin</b><span>Twitter</span><b>@Bbspjppi_RI</b><span>Youtube</span><b>BBSPJPPI Kemenperin</b></div>
+<p class="lead" style="font-size:13px;color:#5f6b68;margin:0">Data identitas (nama instansi, e-mail, nomor HP) hanya digunakan untuk keperluan survei dan tindak lanjut masukan, disimpan di akun resmi BBSPJPPI, dan tidak dipublikasikan.</p></div>`;
+  else if (S.id === 'akhir') root.innerHTML = `<div class="sec"><h2>Terima kasih</h2><p class="lead">Terima kasih telah mempercayakan kebutuhan Anda kepada kami. Kami berkomitmen untuk selalu memberikan layanan terbaik. Dukung kami untuk terus berkembang dengan memberikan ulasan melalui tautan berikut:</p>
+<a class="gm" id="gmap" href="${GMAPS}" target="_blank" rel="noopener">★ Google Maps BBSPJPPI</a>
+<label class="op${V.gmap ? ' on' : ''}"><input type="checkbox" id="gmok"${V.gmap ? ' checked' : ''}><span>Sudah klik tautan "Google Maps BBSPJPPI"</span></label>
+<p class="lead" style="margin-top:12px">Periksa kembali jawaban Anda bila perlu dengan tombol Kembali, lalu tekan <b>Kirim jawaban</b>.</p></div>`;
+  else root.innerHTML = `<div class="sec"><h2>${esc(S.nm)}</h2>${S.lead ? `<p class="lead">${esc(S.lead)}</p>` : ''}${S.f.filter(vis).map(fieldHtml).join('')}</div>`;
+  postH();
+}
+const oth = (k, v) => v === '__lain' ? (String(V[k + '_lain'] || '').trim()) : v;
+function check() {
+  const S = STEPS[st]; if (!S.f) return true; let first = null;
+  S.f.forEach((f) => { const el = $('f-' + f.k); if (!el) return; el.classList.remove('err'); const old = el.querySelector('.emsg'); if (old) old.remove();
+    let v = V[f.k], bad = '';
+    if (f.t === 'check') v = (v || []).filter((x) => x !== '__lain' || String(V[othK(f)] || '').trim());
+    else if (v === '__lain') v = String(V[othK(f)] || '').trim();
+    const empty = v == null || v === '' || (Array.isArray(v) && !v.length);
+    if (need(f) && empty) bad = 'Pertanyaan ini wajib dijawab';
+    else if (!empty && f.t === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) bad = 'Format e-mail belum benar';
+    else if (!empty && f.t === 'num' && !(+v >= 10 && +v <= 99)) bad = 'Isi usia dengan angka 10–99';
+    else if (!empty && f.t === 'tel' && String(v).replace(/\D/g, '').length < 8) bad = 'Nomor HP belum lengkap';
+    if (bad) { el.classList.add('err'); el.insertAdjacentHTML('beforeend', `<div class="emsg">${bad}</div>`); first = first || el; } });
+  if (first) { $('msg').textContent = 'Masih ada isian yang perlu dilengkapi.'; $('msg').hidden = false; first.scrollIntoView({behavior: 'smooth', block: 'center'}); return false; }
+  return true;
+}
+function record() {
+  const d = {}; STEPS.forEach((S) => (S.f || []).forEach((f) => { if (!vis(f)) { d[f.k] = ''; return; } let v = V[f.k];
+    if (f.t === 'check') v = (v || []).map((x) => oth(f.k, x)).filter(Boolean).join(', '); else if (v === '__lain') v = oth(f.k, v); d[f.k] = v == null ? '' : v; }));
+  d.gmap = V.gmap ? 'Sudah Klik Tautan "Google Maps BBSPJPPI"' : ''; d.sumber = SRC; d.ms = Date.now() - T0; d.web = $('web').value; return d;
+}
+async function kirim() {
+  if (sending) return; if (!API) { $('msg').textContent = 'Form belum tersambung ke server penerima jawaban. Mohon hubungi admin BBSPJPPI.'; $('msg').hidden = false; return; }
+  sending = true; const b = $('nx'); b.disabled = true; b.textContent = 'Mengirim…'; $('msg').hidden = true;
+  try { const r = await fetch(API, {method: 'POST', body: JSON.stringify({a: 'kirim', d: record()})}); let j; try { j = await r.json(); } catch (x) { throw new Error('server tidak menjawab dengan benar'); } if (j.err) throw new Error(j.err);
+    try { localStorage.removeItem(DKEY); } catch (e) {}
+    $('pg').hidden = true; $('nav').hidden = true; root.innerHTML = `<div class="ok"><div class="ic">✓</div><b>Jawaban terkirim</b><p>Terima kasih atas waktu dan masukan Bapak/Ibu. Penilaian Anda sangat berarti bagi peningkatan layanan BBSPJPPI.</p></div>`; top(); postH();
+  } catch (e) { $('msg').textContent = 'Gagal mengirim: ' + (e.message || 'periksa koneksi internet') + '. Silakan coba lagi.'; $('msg').hidden = false; b.disabled = false; b.textContent = 'Kirim jawaban'; }
+  sending = false;
+}
+root.addEventListener('click', (e) => { const s = e.target.closest('[data-s]'); if (s) { V[s.dataset.s] = +s.dataset.v; save(); s.parentNode.querySelectorAll('button').forEach((x) => { const on = x === s; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); const q = s.closest('.q'); if (q && q.classList.contains('err')) { q.classList.remove('err'); const m = q.querySelector('.emsg'); if (m) m.remove(); } return; }
+  if (e.target.id === 'gmap') { V.gmap = 1; save(); const c = $('gmok'); if (c) { c.checked = true; c.closest('.op').classList.add('on'); } } });
+root.addEventListener('change', (e) => { const t = e.target;
+  if (t.id === 'gmok') { V.gmap = t.checked ? 1 : 0; t.closest('.op').classList.toggle('on', t.checked); save(); return; }
+  if (t.dataset.o) { const k = t.dataset.o, f = STEPS[st].f.find((x) => x.k === k);
+    if (t.type === 'checkbox') { let a = (V[k] || []).filter((x) => x !== t.value); if (t.checked) { if (f.max && a.length >= f.max) { t.checked = false; $('msg').textContent = 'Maksimal ' + f.max + ' pilihan'; $('msg').hidden = false; return; } a.push(t.value); } V[k] = a; }
+    else V[k] = t.value;
+    save(); const y = scrollY; render(); scrollTo(0, y); const o = t.value === '__lain' && t.checked ? document.querySelector(`[data-k="${k}_lain"]`) : null; if (o) o.focus(); } });
+root.addEventListener('input', (e) => { const t = e.target; if (t.dataset.k) { V[t.dataset.k] = t.value; save(); } });
+$('nx').onclick = () => { if (st === STEPS.length - 1) { kirim(); return; } if (!check()) return; st++; render(); top(); };
+$('bk').onclick = () => { if (st > 0) { st--; render(); top(); } };
+(async function () { if (API) { try { const r = await fetch(API, {method: 'POST', body: JSON.stringify({a: 'info'})}); const j = await r.json(); if (j.tutup) { root.innerHTML = '<p class="lead">Survei sedang ditutup. Terima kasih atas perhatian Bapak/Ibu.</p>'; postH(); return; } } catch (e) {} } render(); })();
+})();
+</script>
+</body></html>

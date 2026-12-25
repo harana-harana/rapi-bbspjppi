@@ -2148,8 +2148,8 @@ function skmOlah() {
   const saran = rows.filter((r) => r.sr && r.sr.trim().length > 3 && !/^(-|tidak ada|belum ada|cukup|tidak)$/i.test(r.sr.trim())).slice(-8).reverse();
   const skys = [...new Set(S.skm.rows.map((r) => r.t.slice(0, 4)))].sort().reverse();
   return `<div class="card"><div class="row">${skys.length > 1 ? `<label style="flex:0 1 120px">Tahun<select id="sky">${skys.map((y) => `<option${y === per[2].slice(0, 4) ? ' selected' : ''}>${y}</option>`).join('')}</select></label>` : ''}<label>Periode<select id="skp">${P.map((p) => `<option value="${p[0]}"${p[0] === per[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></label>${per[0] === 'rb' ? `<label style="flex:0 1 170px">Dari bulan<input type="month" id="skma" value="${per[2].slice(0, 7)}"></label><label style="flex:0 1 170px">Sampai bulan<input type="month" id="skmb" value="${per[3].slice(0, 7)}"></label>` : ''}<label>Layanan<select id="skl"><option value="">Semua layanan</option>${lays.map((l) => `<option${l === S.skl ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Populasi (pelanggan membayar di SINDI)<input id="skpop" type="number" min="0" value="${pop}"></label></div>
-<div class="row" style="margin-top:12px;align-items:center"><span style="flex:1 1 240px" class="note">Data mentah: ${fmt.format(S.skm.rows.length)} jawaban, ${dd(S.skm.rows.map((r) => r.t).sort()[0])} – ${dd(S.skm.rows.map((r) => r.t).sort().pop())} · ${esc(S.skm.src || '')}${S.skmAt ? ' · ditarik ' + S.skmAt : ''}${S.skmErr ? `<br><span style="color:var(--bad)">${esc(S.skmErr)}</span>` : ''}</span><button class="btn sm pri" data-act="skpull"${S.skmPulling ? ' disabled' : ''}>${S.skmPulling ? 'Menarik…' : '🔄 Tarik dari Google Form'}</button><button class="btn sm" data-act="skform">⚙ Tautan kuesioner</button><button class="btn sm" data-act="skpanel">Impor file</button><button class="btn sm org" data-act="skexp">Unduh Excel olahan</button></div>
-${S.skform ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Tautan gsheet jawaban kuesioner per tahun</b><p class="note" style="margin-top:2px">Tempel tautan gsheet jawaban (bukan tautan formulirnya). Semua tahun yang diisi ditarik dan digabung, lalu diolah otomatis: IKM per unsur, per layanan, per triwulan, NPS, dan persepsi anti korupsi. Data diperbarui otomatis tiap 10 menit selama aplikasi terbuka.</p>${[...new Set([...Object.keys(skmForms()), String(+TODAY.slice(0, 4) + 1)])].sort().map((y) => `<label>Gsheet jawaban ${y}<input data-skform="${y}" value="${esc(skmForms()[y] || '')}" placeholder="https://docs.google.com/spreadsheets/d/…"></label>`).join('')}${canWrite() ? '<div class="row" style="margin-top:8px"><button class="btn pri" data-act="skformsave">Simpan tautan</button></div>' : ''}</div>` : ''}
+<div class="row" style="margin-top:12px;align-items:center"><span style="flex:1 1 240px" class="note">Data mentah: ${fmt.format(S.skm.rows.length)} jawaban, ${dd(S.skm.rows.map((r) => r.t).sort()[0])} – ${dd(S.skm.rows.map((r) => r.t).sort().pop())} · ${esc(S.skm.src || '')}${S.skmAt ? ' · ditarik ' + S.skmAt : ''}${S.skmErr ? `<br><span style="color:var(--bad)">${esc(S.skmErr)}</span>` : ''}</span><button class="btn sm pri" data-act="skpull"${S.skmPulling ? ' disabled' : ''}>${S.skmPulling ? 'Menarik…' : '🔄 Tarik data kuesioner'}</button><button class="btn sm" data-act="skform">⚙ Tautan kuesioner</button><button class="btn sm" data-act="skpanel">Impor file</button><button class="btn sm org" data-act="skexp">Unduh Excel olahan</button><button class="btn sm" data-act="skwx"${S.skwBusy ? ' disabled' : ''}>${S.skwBusy === 'xls' ? 'Menyiapkan…' : '⬇ Isian responden Excel'}</button><button class="btn sm" data-act="skwp"${S.skwBusy ? ' disabled' : ''}>${S.skwBusy === 'pdf' ? 'Menyiapkan…' : '⬇ Isian responden PDF'}</button></div>
+${S.skform ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Form survei di website</b><p class="note" style="margin-top:2px">Alamat form: <a href="${SKM_PUB}" target="_blank" rel="noopener">${SKM_PUB}</a>. Tautan ini tetap sama setiap tahun; RAPI memisahkan responden per tahun dari tanggal pengisian. Kode untuk disematkan di halaman website BBSPJPPI:</p><textarea readonly rows="3" style="width:100%;font:12px monospace" onclick="this.select()">${esc('<iframe id="survei-skm" src="' + SKM_PUB + '" title="Survei Kepuasan Pelanggan BBSPJPPI" style="display:block;width:100%;max-width:820px;height:1600px;border:0;margin:0 auto"></iframe>\n<script>addEventListener("message",function(e){var f=document.getElementById("survei-skm");if(!f||!e.data)return;if(e.data.skmH)f.style.height=(e.data.skmH+4)+"px";if(e.data.skmTop)f.scrollIntoView({behavior:"smooth"});});<\/script>')}</textarea><label style="margin-top:8px">Gsheet jawaban form website (dipakai terus untuk semua tahun)<input data-skform="web" value="${esc(skmForms().web || '')}" placeholder="https://docs.google.com/spreadsheets/d/…"></label><b style="display:block;margin-top:12px">Tautan gsheet jawaban Google Form per tahun (data lama)</b><p class="note" style="margin-top:2px">Tempel tautan gsheet jawaban (bukan tautan formulirnya). Semua tahun yang diisi ditarik dan digabung, lalu diolah otomatis: IKM per unsur, per layanan, per triwulan, NPS, dan persepsi anti korupsi. Data diperbarui otomatis tiap 10 menit selama aplikasi terbuka.</p>${[...new Set([...Object.keys(skmForms()).filter((k) => k !== 'web'), String(+TODAY.slice(0, 4) + 1)])].sort().map((y) => `<label>Gsheet jawaban ${y}<input data-skform="${y}" value="${esc(skmForms()[y] || '')}" placeholder="https://docs.google.com/spreadsheets/d/…"></label>`).join('')}${canWrite() ? '<div class="row" style="margin-top:8px"><button class="btn pri" data-act="skformsave">Simpan tautan</button></div>' : ''}</div>` : ''}
 ${S.skpanel ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Impor jawaban kuesioner</b><p class="note" style="margin-top:2px">Pakai file unduhan Google Form / spreadsheet jawaban SKM (format seperti "TW III Januari sd September"). Unsur U1–U9 dikenali dari baris kode unsur di bawah judul kolom; bila tidak ada, dipakai urutan kuesioner 2026. Data yang diimpor menggantikan data mentah sebelumnya untuk semua pengguna aplikasi.</p>
 <div class="row" style="margin-top:8px"><label><input type="file" id="skfile" accept=".xlsx,.xls,.csv"></label><label>Sheet<select id="sksheet">${(S.sksheets || []).map((s) => `<option>${esc(s)}</option>`).join('') || '<option value="">Pilih file dulu</option>'}</select></label><button class="btn pri" data-act="skimp">Impor</button><button class="btn" data-act="tpls">Unduh contoh Excel</button></div></div>` : ''}</div>
 <section class="kpis"><div class="kpi" style="border-top:4px solid var(--teal2)"><span class="l">IKM ${esc(per[1])}${S.skl ? ' · ' + esc(S.skl) : ''}</span><span class="v">${dec(C.X)} <small style="font-size:15px;font-weight:600;color:var(--muted)">/ ${dec(C.ikm)}</small></span><span class="s">Indeks 1–4 = ${dec(C.X, 4)} · nilai konversi ${dec(C.ikm)} · Mutu ${C.mutu[0]} (${C.mutu[1]})</span></div>
@@ -2168,7 +2168,7 @@ ${(() => { const N = rows.map((r) => r.n).filter((x) => x != null && x !== '').m
 <div class="g2"><div class="card"><h2>Profil responden</h2><label>Jenis kelamin</label>${bars(cnt(rows, (r) => r.jk))}<label style="margin-top:10px">Pendidikan</label>${bars(cnt(rows, (r) => r.pd))}<label style="margin-top:10px">Usia</label>${bars(cnt(rows, (r) => usiaGrp(r.us)).sort((a, b) => a[0].localeCompare(b[0])))}<label style="margin-top:10px">Pekerjaan</label>${bars(cnt(rows, (r) => r.pk).slice(0, 6))}</div>
 <div class="card"><h2>Tahu BBSPJPPI dari mana</h2>${bars(cnt(rows.flatMap((r) => splitSrc(r.s).map((x) => ({x}))), (o) => o.x).slice(0, 7), 'var(--org)')}
 <h2 style="margin-top:16px">Persepsi tarif</h2>${bars(cnt(rows, (r) => r.tf))}
-<h2 style="margin-top:16px">Saran terbaru</h2>${saran.map((r) => `<div class="log"><div class="meta">${dd(r.t)} · ${esc(skmLay(r.l))}</div>${esc(r.sr)}</div>`).join('') || '<p class="note">Belum ada saran.</p>'}</div></div>`;
+<h2 style="margin-top:16px">Saran terbaru</h2>${saran.map((r) => `<div class="log"><div class="meta">${dd(r.t)} · ${esc(skmLay(r.l))}</div>${esc(r.sr)}</div>`).join('') || '<p class="note">Belum ada saran.</p>'}</div></div>${skwTarifCard(rows)}`;
 }
 function buildBook(sheets) {
   const colL = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -2187,6 +2187,128 @@ function buildBook(sheets) {
     ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml', styles], ...ws.map((x, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', x])];
   return new Blob([zip(files)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+/* ---------- form survei kepuasan pelanggan di website (pengganti Google Form) ---------- */
+const SKM_PUB = 'https://e-rapi.my.id/survei-kepuasan-pelanggan.html';
+const SKW_QT = ["Bagaimanakah pendapat Anda tentang ketersediaan informasi persyaratan pelayanan yang disampaikan melalui media elektronik maupun non-elektronik?", "Bagaimanakah pendapat Anda tentang kesesuaian dan kejelasan persyaratan pelayanan dengan informasi yang diberikan sehingga mudah dipahami?", "Bagaimanakah pendapat Anda tentang kejelasan informasi prosedur pelayanan yang disampaikan sehingga mudah dipahami?", "Bagaimanakah pendapat Anda tentang kemudahan prosedur pelayanan untuk dilakukan oleh pengguna layanan?", "Bagaimanakah pendapat Anda tentang pelaksanaan pelayanan yang diberikan sesuai dengan prosedur serta tidak berpotensi menimbulkan korupsi, kolusi, dan nepotisme (KKN)?", "Bagaimanakah pendapat Anda tentang ketepatan waktu penyelesaian pelayanan sesuai dengan Standar Pelayanan Minimum (SPM) yang ditetapkan?", "Bagaimanakah pendapat Anda tentang kejelasan informasi biaya atau tarif layanan yang disampaikan sehingga mudah dipahami oleh pengguna layanan?", "Bagaimanakah pendapat Anda tentang tidak adanya pungutan liar (pungli) dalam proses pelayanan?", "Bagaimanakah pendapat Anda tentang tidak adanya praktik percaloan atau perantara tidak resmi dalam pelayanan?", "Bagaimanakah pendapat Anda tentang kesesuaian kualitas produk atau jasa layanan yang diterima dengan standar atau spesifikasi layanan yang telah ditetapkan?", "Bagaimanakah pendapat Anda tentang kompetensi petugas BBSPJPPI dalam memberikan pelayanan?", "Bagaimanakah pendapat Anda tentang sikap dan perilaku petugas BBSPJPPI dalam memberikan pelayanan, khususnya terkait kesopanan dan keramahan?", "Bagaimanakah pendapat Anda tentang pelayanan yang diberikan secara adil kepada seluruh pengguna layanan oleh petugas BBSPJPPI?", "Bagaimanakah pendapat Anda tentang pelayanan yang diberikan oleh petugas BBSPJPPI tanpa adanya permintaan atau pemberian imbalan?", "Bagaimanakah pendapat Anda tentang kemudahan akses layanan konsultasi dan pengaduan di BBSPJPPI (melalui layanan langsung maupun website resmi https://bbspjppi.kemenperin.go.id/hubungi)?", "Pertanyaan ini hanya diperuntukkan bagi responden yang pernah menyampaikan pengaduan. Bagaimanakah pendapat Anda tentang pelayanan penanganan pengaduan yang Anda terima di BBSPJPPI?"];
+const SKW_QU = ["U1", "U1", "U2", "U2", "U2", "U3", "U4", "U4", "U4", "U5", "U6", "U7", "U7", "U7", "U8", "U9"];
+const SKW_AT = ["Prosedur pelayanan yang ditetapkan sudah memadai dan tidak berpotensi menimbulkan Korupsi, Kolusi, dan Nepotisme (KKN).", "Petugas pelayanan tidak memberikan pelayanan di luar prosedur yang telah ditetapkan dengan imbalan uang/barang.", "Tidak terdapat praktik percaloan/perantara yang tidak resmi.", "Petugas pelayanan tidak diskriminatif.", "Tidak terdapat pungutan liar.", "Petugas pelayanan tidak meminta/menuntut imbalan uang/barang terkait pelayanan yang diberikan.", "Petugas pelayanan menolak pemberian uang/barang terkait pelayanan yang diberikan.", "Tidak ada diskriminasi dalam penanganan pengaduan. (khusus bagi yang pernah melakukan pengaduan)", "Produk/jasa layanan yang diterima sesuai dengan daftar produk/jasa layanan yang tersedia."];
+const SKW_T = [['t1', 'Dibandingkan dengan tarif penyedia layanan sejenis, bagaimanakah tarif layanan BBSPJPPI?', 'Perbandingan tarif dengan penyedia sejenis'], ['t2', 'Perkiraan selisih tarif BBSPJPPI dibandingkan penyedia layanan sejenis', 'Perkiraan selisih tarif'], ['t3', 'Jenis penyedia layanan sejenis yang menjadi pembanding (instansi pemerintah, BUMN, swasta)', 'Jenis penyedia pembanding'], ['t4', 'Kesesuaian tarif layanan dengan mutu dan manfaat layanan yang diterima (1 sangat tidak sesuai – 4 sangat sesuai)', 'Kesesuaian tarif dengan mutu dan manfaat'], ['t5', 'Keterjangkauan tarif layanan bagi kemampuan keuangan perusahaan/instansi (1 sangat tidak terjangkau – 4 sangat terjangkau)', 'Keterjangkauan tarif'], ['t6', 'Kenaikan tarif yang masih dapat diterima apabila dilakukan penyesuaian tarif untuk peningkatan mutu layanan', 'Kenaikan tarif yang masih dapat diterima'], ['t7', 'Skala usaha perusahaan/instansi responden', 'Skala usaha'], ['t8', 'Perkiraan nilai penggunaan layanan BBSPJPPI dalam setahun', 'Nilai penggunaan layanan per tahun'], ['t9', 'Skema lain yang perlu ditambahkan pada pengaturan tarif BBSPJPPI (boleh lebih dari satu)', 'Skema tarif yang perlu ditambahkan'], ['t10', 'Layanan atau parameter uji yang tarifnya perlu ditinjau', 'Layanan/parameter yang perlu ditinjau']];
+const SKW_RE = {nama: /nama perusahaan/, alamat: /^alamat/, email: /^e-?mail/, hp: /handphone|^no\.? ?hp|telepon/, usia: /^usia/, jk: /jenis kelamin/, pend: /pendidikan/, kerja: /^pekerjaan/, dis: /^profil disabilitas/, disj: /jenis disabilitas/, lay: /layanan yang digunakan/, nps: /merekomendasikan/, src: /dari manakah/, t1: /dibandingkan dengan tarif/, t2: /selisih tarif/, t3: /menjadi pembanding/, t4: /kesesuaian tarif/, t5: /keterjangkauan tarif/, t6: /penyesuaian tarif/, t7: /skala usaha/, t8: /nilai penggunaan layanan/, t9: /skema lain/, t10: /perlu ditinjau/, sr: /saran dan masukan/, info: /layanan lain yang ingin/, testi: /testimoni terbaik/, izin: /testimoni anda diizinkan/, idt: /^jika ya, tuliskan nama/, gmap: /google maps/, sumber: /^sumber isian/};
+const skwSrcNm = (y) => y === 'web' ? 'Form website' : 'Google Form ' + y;
+const skwNum = (v) => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+const skwSplit = (s) => String(s || '').split(/,\s*(?![^()]*\))/).map((x) => x.trim()).filter(Boolean);
+function skwWaktu(v) {
+  if (v instanceof Date && !isNaN(v)) return ymd(v) + ' ' + pad(v.getHours()) + ':' + pad(v.getMinutes());
+  const s = String(v == null ? '' : v).trim(); let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\s+(\d{1,2}):(\d{2})/); if (m) return m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]) + ' ' + pad(+m[4]) + ':' + m[5];
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/.test(s)) { const d = new Date(s); if (!isNaN(d)) return ymd(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/); if (m) return m[1] + ' ' + m[2] + ':' + m[3]; return isoDate(v);
+}
+const skwTgl = (w) => String(w || '').slice(0, 10).split('-').reverse().join('-') + (String(w).length > 10 ? ' ' + String(w).slice(11, 16) : '');
+function skwMap(A) {
+  const hi = A.findIndex((r) => r.some((c) => /timestamp|cap waktu/i.test(String(c))) && r.some((c) => /bagaimanakah pendapat/i.test(String(c)))); if (hi < 0) return null;
+  const H = A[hi].map((h) => String(h == null ? '' : h).toLowerCase().trim()), nxt = A[hi + 1] || [], hasU = nxt.some((c) => /^U[1-9]$/.test(String(c).trim()));
+  const q = H.map((h, i) => /bagaimanakah pendapat|pertanyaan ini hanya diperuntukkan/.test(h) ? i : -1).filter((i) => i >= 0), idx = {ts: H.findIndex((h) => /timestamp|cap waktu/.test(h))};
+  Object.entries(SKW_RE).forEach(([k, re]) => { const all = H.map((h, i) => re.test(h) ? i : -1).filter((i) => i >= 0); idx[k] = all.length ? (k === 'gmap' ? all[all.length - 1] : all[0]) : -1; });
+  const last = q[q.length - 1], a = []; for (let i = last + 1; i < (idx.nps > 0 ? idx.nps : H.length); i++) if (H[i] && !/^column/.test(H[i])) a.push(i);
+  return {start: hi + (hasU ? 2 : 1), idx, q, a: a.slice(0, 9)};
+}
+/* tarik isian lengkap per responden langsung dari gsheet jawaban (form website dan Google Form lama) */
+async function skwRaw(per, lay) {
+  const F = skmForms(), rows = [], err = [];
+  for (const y of Object.keys(F).filter((k) => F[k]).sort()) {
+    let A; try { A = await sheetRows(F[y]); } catch (e) { err.push(skwSrcNm(y)); continue; }
+    const M = skwMap(A); if (!M) { err.push(skwSrcNm(y) + ' (format kolom tidak dikenali)'); continue; }
+    A.slice(M.start).forEach((r) => { const t = isoDate(r[M.idx.ts]); if (!t || t < per[2] || t > per[3] || !M.q.some((i) => skwNum(r[i]) != null)) return;
+      const o = {t, w: skwWaktu(r[M.idx.ts]), asal: skwSrcNm(y)}; Object.keys(SKW_RE).forEach((k) => { const i = M.idx[k]; o[k] = i >= 0 ? String(r[i] == null ? '' : r[i]).trim() : ''; });
+      o.q = M.q.map((i) => skwNum(r[i])); o.a = M.a.map((i) => skwNum(r[i])); ['nps', 'usia', 't4', 't5'].forEach((k) => { o[k] = skwNum(o[k]); });
+      if (lay && skmLay(o.lay) !== lay) return; rows.push(o); });
+  }
+  rows.sort((x, y) => x.w.localeCompare(y.w)); return {rows, err};
+}
+function skwSum(rows) {
+  const qm = S.skm && S.skm.qmap && S.skm.qmap.length === 16 ? S.skm.qmap : DEF_QMAP, C = skmCalc(rows.map((o) => ({u: o.q, p: o.a, n: o.nps})), qm);
+  const N = rows.map((o) => o.nps).filter((x) => x != null), P = N.filter((x) => x >= 9).length, D = N.filter((x) => x <= 6).length;
+  return {C, P, Pa: N.length - P - D, D, nN: N.length, lay: cnt(rows.flatMap((o) => skwSplit(o.lay).map((x) => ({x}))), (o) => o.x)};
+}
+const skwNpsK = (v) => v == null ? '' : v >= 9 ? 'Promoter' : v >= 7 ? 'Passive' : 'Detractor';
+const skwAvg = (o) => { const a = o.q.filter((x) => x != null); return a.length ? Math.round(a.reduce((p, x) => p + x, 0) / a.length * 100) / 100 : ''; };
+function skwTarifRek(rows) { /* rekap pertanyaan tarif untuk pelaporan tarif BLU */
+  const out = [], has = (k) => rows.some((o) => o[k] !== '' && o[k] != null);
+  SKW_T.forEach(([k, , nm]) => { if (!has(k)) return;
+    if (k === 't10') { out.push({k, nm, list: rows.filter((o) => o[k] && o[k].length > 1 && !/^(-|tidak ada)$/i.test(o[k])).map((o) => [o[k], o.nama])}); return; }
+    if (k === 't4' || k === 't5') { const L = k === 't4' ? ['Sangat tidak sesuai', 'Tidak sesuai', 'Sesuai', 'Sangat sesuai'] : ['Sangat tidak terjangkau', 'Tidak terjangkau', 'Terjangkau', 'Sangat terjangkau'], V = rows.map((o) => o[k]).filter((x) => x != null), av = V.length ? V.reduce((a, b) => a + b, 0) / V.length : null;
+      out.push({k, nm, n: V.length, dist: [4, 3, 2, 1].map((s) => [s + ' · ' + L[s - 1], V.filter((x) => x === s).length]), avg: av}); return; }
+    const V = rows.filter((o) => o[k]), d = k === 't9' || k === 't3' ? cnt(V.flatMap((o) => skwSplit(o[k]).map((x) => ({x}))), (o) => o.x) : cnt(V, (o) => o[k]);
+    out.push({k, nm, n: V.length, dist: d}); });
+  return out;
+}
+const skwPct = (v, n) => n ? Math.round(v / n * 1000) / 10 : 0;
+function skwXls(rows, lbl) {
+  const {C, P, Pa, D, nN, lay} = skwSum(rows), n = rows.length, cetak = 'Periode: ' + lbl + ' · ' + n + ' responden · diunduh ' + tglPanjang(TODAY), r2 = (x, k = 2) => x == null ? '' : Math.round(x * 10 ** k) / 10 ** k;
+  const S1 = {name: 'Ringkasan', title: 'Rekap Isian Responden Survei Kepuasan Pelanggan BBSPJPPI', sub: cetak, n: 3, widths: [46, 16, 64], rows: [
+    {k: 'h', c: ['Indikator', 'Nilai', 'Keterangan']}, {k: 'b', c: ['Jumlah responden', n, [...new Set(rows.map((o) => o.asal))].join(', ')]},
+    {k: 'b', c: ['Indeks Kepuasan Masyarakat (IKM)', r2(C.ikm), `Indeks 1–4 = ${C.X == null ? '–' : dec(C.X, 3)} · mutu ${C.mutu.join(' (')}${C.ikm == null ? '' : ')'}`]},
+    {k: 'b', c: ['Net Promoter Score (NPS)', C.nps ?? '', `Promoters ${P}, passives ${Pa}, detractors ${D} dari ${nN} responden`]},
+    {k: 'b', c: ['Indeks Persepsi Anti Korupsi (IPAK)', r2(C.ipak), 'Rata-rata skala 1–4 × 25']}, {k: 'blank'},
+    {k: 'sub', c: ['IKM per unsur pelayanan']}, {k: 'h', c: ['Unsur pelayanan', 'NRR (1–4)', 'Nilai konversi (× 25) dan mutu']},
+    ...C.un.map((x) => ({k: 'b', c: [x.u + '. ' + x.nama, r2(x.nrr, 3), x.nrr == null ? '' : dec(x.nrr * 25) + ' · ' + mutuIKM(x.nrr * 25).join(' (') + ')']})), {k: 'tot', c: ['Nilai IKM', r2(C.X, 3), (C.ikm == null ? '–' : dec(C.ikm)) + ' · ' + C.mutu.join(' (') + ')']}, {k: 'blank'},
+    {k: 'sub', c: ['Responden per layanan yang digunakan']}, {k: 'h', c: ['Layanan', 'Responden', 'Persen dari total responden (%)']}, ...lay.map(([l, v]) => ({k: 'b', c: [l, v, skwPct(v, n)]})), {k: 'blank'},
+    {k: 'note', c: ['Metode: Peraturan Menteri PANRB No. 14 Tahun 2017. NRR unsur = rata-rata nilai jawaban unsur; IKM = Σ(NRR × 1/9) × 25. Mutu: A 88,31–100; B 76,61–88,30; C 65,00–76,60; D 25,00–64,99.']},
+    {k: 'note', c: ['NPS = % promoters (9–10) − % detractors (1–6). Satu responden dapat memilih dua layanan, sehingga jumlah per layanan bisa melebihi total responden.']}]};
+  const H = ['No', 'Waktu pengisian', 'Nama perusahaan/instansi', 'Alamat', 'E-mail', 'No. HP', 'Usia', 'Jenis kelamin', 'Pendidikan', 'Pekerjaan', 'Disabilitas', 'Jenis disabilitas', 'Layanan yang digunakan', ...SKW_QU.map((u, i) => 'P' + (i + 1) + ' (' + u + ')'), 'Rata-rata SKM', ...SKW_AT.map((_, i) => 'A' + (i + 1)), 'NPS (1–10)', 'Kategori NPS', 'Sumber informasi', ...SKW_T.map(([k]) => k.toUpperCase()), 'Saran dan masukan', 'Informasi/layanan lain yang diinginkan', 'Testimoni', 'Izin publikasi testimoni', 'Identitas testimoni', 'Ulasan Google Maps', 'Asal data'];
+  const W = H.map((h, i) => i === 0 ? 6 : i === 1 ? 17 : i === 2 ? 30 : i === 3 ? 34 : [4, 5, 12].includes(i) ? 24 : /^(P\d|A\d|T\d|NPS|Usia|Rata)/.test(h) ? (/^T(1|3|6|7|8|9|10)$/.test(h) ? 22 : 9) : /Saran|Testimoni$|Informasi/.test(h) ? 40 : 16);
+  const S2 = {name: 'Isian Responden', title: 'Isian Responden Survei Kepuasan Pelanggan BBSPJPPI', sub: cetak + ' · keterangan kode kolom di sheet "Keterangan Kolom"', n: H.length, widths: W, rows: [{k: 'h', c: H},
+    ...rows.map((o, i) => ({k: 'b', c: [i + 1, skwTgl(o.w), o.nama, o.alamat, o.email, o.hp, o.usia ?? '', o.jk, o.pend, o.kerja, o.dis, o.disj, o.lay, ...SKW_QU.map((_, j) => o.q[j] ?? ''), skwAvg(o), ...SKW_AT.map((_, j) => o.a[j] ?? ''), o.nps ?? '', skwNpsK(o.nps), o.src, ...SKW_T.map(([k]) => o[k] ?? ''), o.sr, o.info, o.testi, o.izin, o.idt, o.gmap ? 'Sudah' : '', o.asal + (o.sumber ? ' · ' + o.sumber : '')]}))]};
+  const TR = skwTarifRek(rows), R3 = [];
+  if (!TR.length) R3.push({k: 'note', c: ['Belum ada jawaban pertanyaan tarif pada periode ini (pertanyaan tarif lengkap tersedia di form website).']});
+  TR.forEach((t) => { R3.push({k: 'sub', c: [t.k.toUpperCase() + '. ' + t.nm]});
+    if (t.list) { R3.push({k: 'h', c: ['No', 'Jawaban', 'Perusahaan/instansi']}); t.list.forEach(([v, nm], i) => R3.push({k: 'b', c: [i + 1, v, nm]})); }
+    else { R3.push({k: 'h', c: ['Jawaban', 'Jumlah', 'Persen (%)']}); t.dist.forEach(([l, v]) => R3.push({k: 'b', c: [l, v, skwPct(v, t.n)]})); R3.push({k: 'tot', c: ['Jumlah responden menjawab', t.n, t.k === 't9' || t.k === 't3' ? '' : 100]}); if (t.avg != null) R3.push({k: 'tot', c: ['Rata-rata (skala 1–4) · indeks (× 25)', r2(t.avg), r2(t.avg * 25)]}); }
+    R3.push({k: 'blank'}); });
+  R3.push({k: 'note', c: ['Rekap ini dapat dipakai sebagai data persepsi pelanggan dalam evaluasi tarif BLU: perbandingan dengan penyedia sejenis, kesesuaian tarif dengan mutu, keterjangkauan (daya beli) dan kesediaan menerima penyesuaian tarif.']});
+  const S3 = {name: 'Tarif Layanan', title: 'Rekap Persepsi Tarif Layanan BBSPJPPI', sub: cetak, n: 3, widths: [58, 34, 26], rows: R3};
+  const SR = rows.filter((o) => [o.sr, o.info, o.testi].some((x) => x && x.length > 2 && !/^(-|tidak ada|belum ada)$/i.test(x)));
+  const S4 = {name: 'Saran & Testimoni', title: 'Saran, Masukan dan Testimoni Pelanggan', sub: cetak, n: 7, widths: [6, 16, 30, 24, 50, 50, 26], rows: [{k: 'h', c: ['No', 'Tanggal', 'Perusahaan/instansi', 'Layanan', 'Saran dan masukan', 'Testimoni', 'Izin publikasi (identitas)']}, ...SR.map((o, i) => ({k: 'b', c: [i + 1, skwTgl(o.w).slice(0, 10), o.nama, o.lay, [o.sr, o.info ? 'Informasi/layanan yang diinginkan: ' + o.info : ''].filter(Boolean).join('\n'), o.testi, o.izin === 'Ya' ? 'Ya' + (o.idt ? ' · ' + o.idt : '') : o.izin]}))]};
+  const S5 = {name: 'Keterangan Kolom', title: 'Keterangan Kode Kolom', sub: 'Skala SKM dan IPAK 1–4 (1 sangat tidak sesuai/setuju – 4 sangat sesuai/setuju); NPS 1–10', n: 3, widths: [10, 34, 96], rows: [{k: 'h', c: ['Kode', 'Bagian', 'Pertanyaan']},
+    ...SKW_QT.map((q, i) => ({k: 'b', c: ['P' + (i + 1), 'SKM · ' + SKW_QU[i] + ' ' + UNSUR_NM[SKW_QU[i]], q]})), ...SKW_AT.map((q, i) => ({k: 'b', c: ['A' + (i + 1), 'IPAK', q]})), {k: 'b', c: ['NPS', 'NPS', 'Seberapa besar Anda akan merekomendasikan BBSPJPPI kepada rekan/saudara Anda untuk memenuhi kebutuhan layanan jasa industri?']}, ...SKW_T.map(([k, q]) => ({k: 'b', c: [k.toUpperCase(), 'Tarif layanan', q]}))]};
+  return saveFile(xBook([S1, S2, S3, S4, S5]), 'Isian responden survei kepuasan pelanggan ' + lbl.replace(/[\\/:*?"<>|·]/g, '-') + '.xlsx', 'Excel isian responden diunduh');
+}
+function skwPdf(rows, lbl) {
+  const {C, P, Pa, D, nN, lay} = skwSum(rows), n = rows.length, f2 = (x, k = 2) => x == null || x === '' ? '–' : dec(x, k), sv = (v) => v == null || v === '' ? '' : String(v).replace('.', ',');
+  const res = [{l: 'Ringkasan', rows: [{h: 1, c: ['Indikator', 'Nilai', 'Keterangan']}, {c: ['Jumlah responden', String(n), [...new Set(rows.map((o) => o.asal))].join(', ')]}, {c: ['Indeks Kepuasan Masyarakat (IKM)', f2(C.ikm), 'Indeks 1–4 = ' + f2(C.X, 3) + ' · mutu ' + C.mutu.join(' (') + (C.ikm == null ? '' : ')')]}, {c: ['Net Promoter Score (NPS)', C.nps == null ? '–' : String(C.nps), `Promoters ${P}, passives ${Pa}, detractors ${D} dari ${nN} responden`]}, {c: ['Indeks Persepsi Anti Korupsi (IPAK)', f2(C.ipak), 'Rata-rata skala 1–4 × 25']}, {c: []},
+      {t: 1, c: ['IKM per unsur pelayanan']}, {h: 1, c: ['Unsur pelayanan', 'NRR (1–4)', 'Konversi (× 25)', 'Mutu']}, ...C.un.map((x) => ({c: [x.u + '. ' + x.nama, f2(x.nrr, 3), x.nrr == null ? '–' : f2(x.nrr * 25), x.nrr == null ? '' : mutuIKM(x.nrr * 25).join(' – ')]})), {c: ['Jumlah', f2(C.X, 3), f2(C.ikm), C.mutu.join(' – ')]}, {c: []},
+      {t: 1, c: ['Responden per layanan yang digunakan']}, {h: 1, c: ['Layanan', 'Responden', 'Persen (%)']}, ...lay.map(([l, v]) => ({c: [l, String(v), dec(skwPct(v, n), 1)]}))]},
+    {l: 'Identitas responden', w: [5, 15, 40, 34, 7, 12, 12, 14], rows: [{h: 1, c: ['No', 'Tanggal', 'Perusahaan/instansi', 'Layanan', 'Usia', 'Jenis kelamin', 'Pendidikan', 'Pekerjaan']}, ...rows.map((o, i) => ({c: [String(i + 1), skwTgl(o.w).slice(0, 10), o.nama || '-', o.lay, sv(o.usia), o.jk, o.pend, o.kerja]}))]},
+    {l: 'Jawaban Survei Kepuasan Masyarakat (skala 1–4)', w: [5, 14, ...SKW_QU.map(() => 4.4), 7], rows: [{h: 1, c: ['No', 'Tanggal', ...SKW_QU.map((u, i) => 'P' + (i + 1) + '\n' + u), 'Rata-\nrata']}, ...rows.map((o, i) => ({c: [String(i + 1), skwTgl(o.w).slice(0, 10), ...SKW_QU.map((_, j) => sv(o.q[j])), sv(skwAvg(o))]}))]},
+    {l: 'Jawaban IPAK (skala 1–4) dan NPS (skala 1–10)', w: [5, 14, ...SKW_AT.map(() => 4.6), 6, 10, 34], rows: [{h: 1, c: ['No', 'Tanggal', ...SKW_AT.map((_, i) => 'A' + (i + 1)), 'NPS', 'Kategori', 'Sumber informasi']}, ...rows.map((o, i) => ({c: [String(i + 1), skwTgl(o.w).slice(0, 10), ...SKW_AT.map((_, j) => sv(o.a[j])), sv(o.nps), skwNpsK(o.nps), o.src]}))]}];
+  const TR = skwTarifRek(rows), tr = [];
+  TR.forEach((t) => { tr.push({t: 1, c: [t.k.toUpperCase() + '. ' + t.nm]});
+    if (t.list) { tr.push({h: 1, c: ['No', 'Jawaban', 'Perusahaan/instansi']}); t.list.forEach(([v, nm], i) => tr.push({c: [String(i + 1), v, nm || '-']})); }
+    else { tr.push({h: 1, c: ['Jawaban', 'Jumlah', 'Persen (%)']}); t.dist.forEach(([l, v]) => tr.push({c: [l, String(v), dec(skwPct(v, t.n), 1)]})); tr.push({c: ['Jumlah', String(t.n), t.k === 't9' || t.k === 't3' ? '' : '100,0']}); if (t.avg != null) tr.push({c: ['Rata-rata skala 1–4 (indeks × 25)', f2(t.avg), f2(t.avg * 25)]}); }
+    tr.push({c: []}); });
+  res.push({l: 'Persepsi tarif layanan (bahan evaluasi tarif BLU)', rows: tr});
+  const SR = rows.filter((o) => [o.sr, o.testi].some((x) => x && x.length > 2 && !/^(-|tidak ada|belum ada)$/i.test(x)));
+  res.push({l: 'Saran, masukan dan testimoni', w: [5, 26, 50, 50], rows: SR.length ? [{h: 1, c: ['No', 'Perusahaan/instansi', 'Saran dan masukan', 'Testimoni']}, ...SR.map((o, i) => ({c: [String(i + 1), o.nama || '-', o.sr || '-', (o.testi || '-') + (o.izin === 'Ya' ? ' (boleh dipublikasikan)' : '')]}))] : []});
+  res.push({l: 'Keterangan kode pertanyaan', w: [8, 92], rows: [{h: 1, c: ['Kode', 'Pertanyaan']}, ...SKW_QT.map((q, i) => ({c: ['P' + (i + 1), SKW_QU[i] + ' · ' + q]})), ...SKW_AT.map((q, i) => ({c: ['A' + (i + 1), q]})), {c: ['NPS', 'Seberapa besar Anda akan merekomendasikan BBSPJPPI kepada rekan/saudara Anda untuk memenuhi kebutuhan layanan jasa industri?']}, {c: ['Catatan', 'Data kontak responden (alamat, e-mail, nomor HP) tidak dicantumkan pada PDF ini; tersedia di file Excel untuk keperluan internal. Metode IKM: Peraturan Menteri PANRB No. 14 Tahun 2017.']}]});
+  dbxPdf({rg: {l: lbl}, res}, 'Rekap Isian Responden Survei Kepuasan Pelanggan BBSPJPPI', 'Isian responden survei kepuasan pelanggan');
+}
+async function skwDl(kind) {
+  const per = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6], lbl = per[1] + (S.skl ? ' · ' + S.skl : '');
+  if (S.skwBusy) return; S.skwBusy = kind; render(); let R;
+  try { R = await skwRaw(per, S.skl || ''); } catch (e) { R = {rows: [], err: [String(e.message || e)]}; } finally { S.skwBusy = ''; render(); }
+  if (!R.rows.length) { toast(R.err.length ? 'Gagal membaca gsheet jawaban: ' + R.err.join(', ') : 'Tidak ada isian responden pada periode ini'); return; }
+  if (R.err.length) toast('Sebagian sumber tidak terbaca: ' + R.err.join(', '));
+  return kind === 'pdf' ? skwPdf(R.rows, lbl) : skwXls(R.rows, lbl);
+}
+function skwTarifCard(rows) {
+  const R = rows.filter((r) => r.tb && (r.tb.t4 || r.tb.t6 || r.tb.t7)), n = R.length; if (!n) return '';
+  const avg = (k) => { const V = R.map((r) => skwNum(r.tb[k])).filter((x) => x != null); return V.length ? V.reduce((a, b) => a + b, 0) / V.length : null; };
+  const bars = (arr) => { const mx = Math.max(1, ...arr.map((x) => x[1])); return arr.map(([k, v]) => `<div class="hb"><span>${esc(k)}</span><div class="bar"><i style="width:${v / mx * 100}%"></i></div><b>${v}</b></div>`).join(''); };
+  const a4 = avg('t4'), a5 = avg('t5');
+  return `<div class="card"><h2>Persepsi tarif layanan (bahan evaluasi tarif BLU)</h2><p class="lead">Dari ${n} responden yang menjawab pertanyaan tarif pada periode ini. Rekap lengkap per pertanyaan ada di unduhan isian responden (sheet Tarif Layanan).</p>
+<section class="kpis"><div class="kpi"><span class="l">Kesesuaian tarif dengan mutu</span><span class="v">${a4 == null ? '–' : dec(a4)} <small style="font-size:14px;color:var(--muted)">/ 4</small></span></div><div class="kpi"><span class="l">Keterjangkauan tarif</span><span class="v">${a5 == null ? '–' : dec(a5)} <small style="font-size:14px;color:var(--muted)">/ 4</small></span></div></section>
+<div class="g2"><div><label>Kenaikan tarif yang masih dapat diterima</label>${bars(cnt(R, (r) => r.tb.t6))}<label style="margin-top:10px">Skala usaha</label>${bars(cnt(R, (r) => r.tb.t7))}</div><div><label>Perkiraan selisih tarif dengan penyedia sejenis</label>${bars(cnt(R, (r) => r.tb.t2))}<label style="margin-top:10px">Skema tarif yang diusulkan</label>${bars(cnt(R.flatMap((r) => skwSplit(r.tb.t9).map((x) => ({x}))), (o) => o.x).slice(0, 7))}</div></div></div>`;
 }
 function skmExport() {
   const rows = skmRows(), C = skmCalc(rows), per = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6], pop = S.skpop != null ? S.skpop : popDefault();
@@ -2222,8 +2344,9 @@ function skmParse(A, src) {
   const fi = (re) => H.findIndex((h) => re.test(h));
   const iT = fi(/timestamp|cap waktu/), iI = fi(/nama perusahaan|instansi/), iL = fi(/layanan yang digunakan/), iN = fi(/merekomendasikan/), iS = fi(/dari manakah/), iTf = fi(/dibandingkan dengan tarif/), iSr = fi(/saran dan masukan/), iU = fi(/^usia/), iJ = fi(/jenis kelamin/), iP = fi(/pendidikan/), iK = fi(/pekerjaan/);
   const last = qi[qi.length - 1], ip = []; for (let i = last + 1; i < (iN > 0 ? iN : H.length); i++) if (H[i] && !/^column/.test(H[i])) ip.push(i);
+  const iTb = ['t2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10'].map((k) => [k, H.findIndex((h) => SKW_RE[k].test(h))]).filter((x) => x[1] >= 0);
   const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
-  const rows = A.slice(hi + (hasU ? 2 : 1)).filter((r) => isoDate(r[iT]) && qi.some((i) => num(r[i]) != null)).map((r) => ({t: isoDate(r[iT]), i: String(r[iI] ?? '').trim(), l: String(r[iL] ?? '').trim(), u: qi.map((i) => num(r[i])), p: ip.slice(0, 9).map((i) => num(r[i])), n: num(r[iN]), s: String(r[iS] ?? ''), tf: String(r[iTf] ?? ''), sr: String(r[iSr] ?? '').slice(0, 300), us: num(r[iU]), jk: String(r[iJ] ?? ''), pd: String(r[iP] ?? ''), pk: String(r[iK] ?? '')}));
+  const rows = A.slice(hi + (hasU ? 2 : 1)).filter((r) => isoDate(r[iT]) && qi.some((i) => num(r[i]) != null)).map((r) => ({t: isoDate(r[iT]), i: String(r[iI] ?? '').trim(), l: String(r[iL] ?? '').trim(), u: qi.map((i) => num(r[i])), p: ip.slice(0, 9).map((i) => num(r[i])), n: num(r[iN]), s: String(r[iS] ?? ''), tf: String(r[iTf] ?? ''), sr: String(r[iSr] ?? '').slice(0, 300), us: num(r[iU]), jk: String(r[iJ] ?? ''), pd: String(r[iP] ?? ''), pk: String(r[iK] ?? ''), ...(iTb.length ? {tb: Object.fromEntries(iTb.map(([k, i]) => [k, String(r[i] ?? '').trim()]))} : {})}));
   if (!rows.length) return 'Tidak ada jawaban yang terbaca';
   return {qmap, rows, src, tgl: TODAY};
 }
@@ -2238,11 +2361,11 @@ async function sheetRows(url) {
 async function skmPull(quiet) {
   const F = skmForms(), ys = Object.keys(F).filter((y) => F[y]).sort(); if (!ys.length) { if (!quiet) toast('Tautan gsheet kuesioner belum diisi'); return; }
   S.skmPulling = true; if (!quiet) render(); let rows = [], qmap = null; const err = [];
-  for (const y of ys) { try { const ds = skmParse(await sheetRows(F[y]), 'Google Form ' + y); if (typeof ds === 'string') { err.push(y + ': ' + ds); continue; } if (qmap && ds.qmap.join() !== qmap.join()) { err.push(y + ': susunan pertanyaan berbeda'); continue; } qmap = qmap || ds.qmap; rows = rows.concat(ds.rows); } catch (e) { err.push(y + ': ' + (window.RAPI ? 'gsheet tidak bisa dibuka akun pemasang Apps Script' : 'gsheet belum dibagikan "Siapa saja yang memiliki link"')); } }
+  for (const y of ys) { try { const ds = skmParse(await sheetRows(F[y]), skwSrcNm(y)); if (typeof ds === 'string') { err.push(y + ': ' + ds); continue; } if (qmap && ds.qmap.join() !== qmap.join()) { err.push(y + ': susunan pertanyaan berbeda'); continue; } qmap = qmap || ds.qmap; rows = rows.concat(ds.rows); } catch (e) { err.push(y + ': ' + (window.RAPI ? 'gsheet tidak bisa dibuka akun pemasang Apps Script' : 'gsheet belum dibagikan "Siapa saja yang memiliki link"')); } }
   S.skmPulling = false; S.skmAt = new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'}); S.skmErr = err.join(' · ');
   if (!rows.length) { if (!quiet) toast('Gagal menarik kuesioner. ' + S.skmErr); render(); return; }
   rows.sort((a, b) => a.t.localeCompare(b.t));
-  const ds = {qmap, rows, src: 'Google Form ' + ys.join(', '), tgl: TODAY}, cur = S.skm || {rows: []};
+  const ds = {qmap, rows, src: ys.map(skwSrcNm).join(', '), tgl: TODAY}, cur = S.skm || {rows: []};
   const same = cur.src === ds.src && cur.rows.length === rows.length && JSON.stringify(cur.rows[cur.rows.length - 1]) === JSON.stringify(rows[rows.length - 1]);
   if (!same) { if (canWrite() && store.mode === 'tim') await store.saveSkm(ds); else S.skm = ds; }
   if (!quiet) toast(same ? 'Data kuesioner sudah terbaru (' + fmt.format(rows.length) + ' jawaban)' : fmt.format(rows.length) + ' jawaban ditarik dan diolah'); render();
@@ -2828,8 +2951,13 @@ function dtCount(cat, what, from, end) { /* what: s sertifikat/laporan, u hasil 
   if (what !== 'v') S.terbit.forEach((t) => { if (!t.tgl || !(t.tgl > from && t.tgl <= end)) return; const isS = t.jenis === 'surv', c = isS ? DCAT[t.skema || 'sni'] : TCAT[t.jenis]; if (c === cat && (what === 'u') === isS) n++; });
   return n;
 }
+function dtFull(cat, what, yr) { /* data di menu sudah lengkap sejak Januari (bukan hanya sejak aplikasi dipakai) sehingga angka file tidak dipakai */
+  if (String(yr) !== '2026') return true; const cut = ((S.umum || {}).ik || {}).cut || IK0.cut, key = [cat, what, S.jadwal.length, S.terbit.length, (S.lph || []).length, cut].join('|'); S._dtf = S._dtf || {}; if (key in S._dtf) return S._dtf[key];
+  const base = cat === 'survSM' ? DT0.survSM : (DT0[cat] || {})[what], ref = base ? base[Math.max(0, Math.min(+cut.slice(5, 7) - 2, base.length - 1))] || 0 : 0, pre = addD(cut, -1);
+  const app = cat === 'survSM' ? ['sni', 'mutu', 'ling'].reduce((t, c) => t + dtCount(c, 'u', '2026-01-00', pre), 0) : dtCount(cat, what, '2026-01-00', pre);
+  return (S._dtf[key] = ref > 0 ? app >= ref * 0.5 : app > 0); }
 function dtVal(cat, what, yr, m) { /* akumulatif s.d. akhir bulan m (0-11) */
-  const y26 = +yr === 2026, cut = ((S.umum || {}).ik || {}).cut || IK0.cut, end = yr + '-' + pad(m + 1) + '-31';
+  const y26 = +yr === 2026 && !dtFull(cat, what, yr), cut = ((S.umum || {}).ik || {}).cut || IK0.cut, end = yr + '-' + pad(m + 1) + '-31';
   const b = (arr, i) => arr ? arr[Math.min(i, arr.length - 1)] : 0;
   const base = cat === 'survSM' ? DT0.survSM : (DT0[cat] || {})[what];
   if (y26 && m < 10) return b(base, m) || 0;
@@ -2840,7 +2968,7 @@ function ikAuto(r, kind, from, end) {
   const C = r === 3 ? ['sni', 'mutu', 'ling', 'ih'] : r === 8 ? ['ver'] : r === 2 ? ['bim'] : r === 9 ? ['halal'] : null; if (!C) return 0;
   return C.reduce((t, c) => t + (kind === 'ind' ? dtCount(c, 'v', from, end) : dtCount(c, 's', from, end) + dtCount(c, 'u', from, end)), 0);
 }
-function dtCum(cat, what, d) { const yr = d.slice(0, 4), y26 = yr === '2026', cut = ((S.umum || {}).ik || {}).cut || IK0.cut, base = cat === 'survSM' ? DT0.survSM : (DT0[cat] || {})[what], bb = (i) => base ? base[Math.min(i, base.length - 1)] || 0 : 0;
+function dtCum(cat, what, d) { const yr = d.slice(0, 4), y26 = yr === '2026' && !dtFull(cat, what, yr), cut = ((S.umum || {}).ik || {}).cut || IK0.cut, base = cat === 'survSM' ? DT0.survSM : (DT0[cat] || {})[what], bb = (i) => base ? base[Math.min(i, base.length - 1)] || 0 : 0;
   if (y26 && d < cut) { const m = +d.slice(5, 7) - 1, last = d >= yr + '-' + pad(m + 1) + '-' + pad(new Date(+yr, m + 1, 0).getDate()); return last ? bb(m) : m ? bb(m - 1) : 0; }
   const app = cat === 'survSM' ? ['sni', 'mutu', 'ling'].reduce((t, c) => t + dtCount(c, 'u', y26 ? cut : yr + '-01-00', d), 0) : dtCount(cat, what, y26 ? cut : yr + '-01-00', d);
   return (y26 ? bb(10) : 0) + app; }
@@ -2861,31 +2989,36 @@ function dtCard(rg) {
   const sS = R.reduce((t, [, c]) => t + (c ? V(c, 's') : 0), 0), sV = R.reduce((t, [, c]) => t + (c ? V(c, 'v') : 0), 0), sU = V('survSM') + V('ih', 'u');
   const dl = (fi, fn) => { const i = dltPer([fi], rg.a, rg.b), n = dltPer([fn], rg.a, rg.b); return [i, n, i == null && n == null ? null : (i || 0) + (n || 0)]; }, d1 = (fl, r) => { const x = dltPer([fl, fl + 'N'], rg.a, rg.b); return x != null ? x : P.v('has', r); }, d3 = (fl, r) => { const i = dltPer([fl], rg.a, rg.b), n = dltPer([fl + 'N'], rg.a, rg.b); return i == null && n == null ? [null, null, P.v('has', r)] : [i, n, (i || 0) + (n || 0)]; }, sg = (lbl, fl, r) => IN3 + '<tbody>' + tr3(lbl, d3(fl, r)) + '</tbody>', dLast = dltLast(rg.b);
   const bim = S.jadwal.filter((j) => jAktif(j) && jkel(j) === 'bimtek' && jVol(j) && inR(j.mulai)).reduce((o, j) => { const h = jpHit(j); o.ind += h.ind || 0; o.non += h.non || 0; return o; }, {ind: 0, non: 0});
-  const pupL = (S.pupData || {})[yr] ? pupAll(yr).filter((o) => pupSt(o)[0] !== 'batal' && (!o.ts || (o.ts.slice(0, 10) <= rg.b && (rg.a <= yr + '-01-01' || o.ts.slice(0, 10) >= rg.a)))) : null;
-  const pupS = pupL ? [pupL.filter((o) => pupKat(o) === 'ind').length, pupL.filter((o) => pupKat(o) !== 'ind').length] : [null, null];
+  const pupL = (S.pupData || {})[yr] ? pupAll(yr).filter((o) => !['batal', 'tolak'].includes(pupSt(o)[0]) && (!o.ts || (o.ts.slice(0, 10) <= rg.b && (rg.a <= yr + '-01-01' || o.ts.slice(0, 10) >= rg.a)))) : null;
+  const pupS = pupL ? ['ind', 'non'].map((k) => ['p1', 'p2'].reduce((t, pk) => t + pupL.filter((o) => pupPaketIn(o, pk) && (pupKat(o) === 'ind') === (k === 'ind')).length, 0)) : [null, null];
+  const pupLap = pupIkOn('has', yr) ? pupIk('has', yr, rg.b) - (rg.a > yr + '-01-01' ? pupIk('has', yr, addD(rg.a, -1)) : 0) : d1('pupL', 10);
+  /* bimtek dari Jadwal Bimtek; konsultansi dan RBPI dari Proyek konsultansi */
+  const bimJ = S.jadwal.filter((j) => jAktif(j) && jkel(j) === 'bimtek' && jVol(j) && inR(j.mulai)), bimK = (j) => { const h = jpHit(j); return h.all ? (h.ind >= h.non ? 'ind' : 'non') : jpJenis(j.nama); }, bimP = [bimJ.filter((j) => bimK(j) === 'ind').length, bimJ.filter((j) => bimK(j) !== 'ind').length];
+  const kmY = (S.kons || []).filter((p) => kmActiveYr(p, yr)), kmIn = (p) => { const s0 = p.tglSpk && p.tglSpk.slice(0, 4) === yr ? p.tglSpk : yr + '-01-01'; return s0 <= rg.b && (rg.a <= yr + '-01-01' || s0 >= rg.a); };
+  const kmN = (fn) => { const X = kmY.filter(fn); if (!X.length) return null; const Y = X.filter(kmIn), i = Y.filter((p) => p.kat !== 'non').length; return [i, Y.length - i, Y.length]; }, konsA = kmN((p) => kmCount(p)), rbpiA = kmN((p) => p.kelompok === KRBPI);
   const th = (c) => `<th class="n">${c}</th>`, tr3 = (l, [a, b, c], cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${l}</td><td class="n">${f(a)}</td><td class="n">${f(b)}</td><td class="n"><b>${f(c)}</b></td></tr>`;
   const sec = (no, nm, body, full) => `<div class="dtsec"${full ? ' style="grid-column:1/-1"' : ''}><div class="dtsec-h"><span>${no}</span>${nm}</div><div class="scroll"><table class="iktab dt">${body}</table></div></div>`;
   const IN3 = `<thead><tr><th style="min-width:190px"></th>${th('Industri')}${th('Non industri')}${th('Jumlah')}</tr></thead>`;
   const one = (lbl, v) => `<thead><tr><th></th>${th(lbl)}</tr></thead><tbody><tr><td></td><td class="n"><b>${f(v)}</b></td></tr></tbody>`;
   return `<details class="card" data-keep="dtcard" open><summary class="dtsum"><h2 style="margin:0;flex:1 1 auto">Data jasa layanan teknis <span class="note" style="font-weight:400">(format Data Layanan Teknis)</span></h2><span class="tag" style="background:var(--mint);color:var(--teal2)">Periode: ${esc(rg.l)}</span><span class="dtcar" aria-hidden="true">▾</span></summary>
-<p class="lead" style="margin-top:8px">Mengikuti susunan file Data Jasa Layanan Teknis BBSPJPPI. Sertifikasi, verifikasi, halal dan bimtek dihitung otomatis dari penjadwalan. Layanan lain dari <b>Isian angka manual</b>${dLast ? ` (data s.d. <b>${dd(dLast)} ${dLast.slice(0, 4)}</b>)` : ''}. Angka periode = data akumulatif terakhir dalam periode dikurangi data sebelum periode.${kasar ? ' <b>Sebelum 13 November 2026 data sertifikasi hanya tersedia per bulan, jadi periode dibulatkan ke bulan penuh.</b>' : ''}</p>
+<p class="lead" style="margin-top:8px">Mengikuti susunan file Data Jasa Layanan Teknis BBSPJPPI. Dihitung otomatis dari menu layanan: <b>sertifikasi</b> (sertifikat/laporan dan hasil surveilen dari tab Penerbitan menurut tanggal terbit, volume kegiatan dari jadwal final yang sudah terlaksana), <b>verifikasi</b> (Hasil terbit jadwal TKDN, B2, IKM dan GRK), <b>halal</b> (Daftar klien LPH yang lulus sidang), <b>bimtek</b> (Jadwal Bimtek dan daftar pesertanya), <b>uji profisiensi</b> (peserta per paket dan Final report di menu Uji profisiensi), <b>konsultansi dan RBPI</b> (Proyek konsultansi)${konsA || rbpiA ? '' : ', bila proyeknya sudah dicatat'}. Layanan lain${konsA ? '' : ', konsultansi'}${rbpiA ? '' : ', RBPI'} dari <b>Isian angka manual</b>${dLast ? ` (data s.d. <b>${dd(dLast)} ${dLast.slice(0, 4)}</b>)` : ''}. Angka periode = data akumulatif terakhir dalam periode dikurangi data sebelum periode.${kasar ? ' <b>Sebelum 13 November 2026 data sertifikasi hanya tersedia per bulan, jadi periode dibulatkan ke bulan penuh.</b>' : ''}</p>
 <div class="dtgrid">
 ${sec(1, 'Layanan Pengujian', IN3 + '<tbody>' + tr3('a. Jumlah pelanggan', dl('pgPi', 'pgPn')) + tr3('b. Jumlah sampel uji (LHU)', dl('pgLi', 'pgLn')) + '</tbody>')}
 ${sec(2, 'Layanan Kalibrasi', IN3 + '<tbody>' + tr3('a. Jumlah pelanggan', dl('klPi', 'klPn')) + tr3('b. Jumlah alat (LHU)', dl('klAi', 'klAn')) + '</tbody>')}
-${sec(3, 'Layanan Bimbingan dan Pendampingan Teknis', IN3 + '<tbody>' + tr3('a. Jumlah pelatihan', [null, null, P.v('ind', 2)]) + tr3('b. Jumlah peserta pelatihan', [bim.ind, bim.non, bim.ind + bim.non]) + '</tbody>')}
-${sec(11, 'Layanan Penyelenggara Uji Profisiensi', `<thead><tr><th></th>${th('Peserta industri')}${th('Peserta non industri')}${th('Laporan hasil uji PUP')}</tr></thead><tbody><tr><td>PUP ${yr}</td><td class="n">${f(dltPer(['pupI'], rg.a, rg.b) ?? pupS[0])}</td><td class="n">${f(dltPer(['pupN'], rg.a, rg.b) ?? pupS[1])}</td><td class="n"><b>${f(d1('pupL', 10))}</b></td></tr></tbody>`)}
+${sec(3, 'Layanan Bimbingan dan Pendampingan Teknis', IN3 + '<tbody>' + tr3('a. Jumlah pelatihan', bimJ.length || !P.v('ind', 2) ? [bimP[0], bimP[1], bimP[0] + bimP[1]] : [null, null, P.v('ind', 2)]) + tr3('b. Jumlah peserta pelatihan', [bim.ind, bim.non, bim.ind + bim.non]) + '</tbody>')}
+${sec(11, 'Layanan Penyelenggara Uji Profisiensi', `<thead><tr><th></th>${th('Peserta industri')}${th('Peserta non industri')}${th('Laporan hasil uji PUP')}</tr></thead><tbody><tr><td>PUP ${yr}</td><td class="n">${f(pupS[0] ?? dltPer(['pupI'], rg.a, rg.b))}</td><td class="n">${f(pupS[1] ?? dltPer(['pupN'], rg.a, rg.b))}</td><td class="n"><b>${f(pupLap)}</b></td></tr></tbody>`)}
 ${sec(4, 'Layanan Sertifikasi', `<thead><tr><th style="min-width:220px"></th>${th('Sertifikat/laporan')}${th('Hasil surveilen')}${th('Volume kegiatan (pelanggan)')}</tr></thead><tbody>
 ${R.map(([n, c], i) => `<tr><td>${n}</td><td class="n">${c ? f(V(c, 's')) : ''}</td>${i === 0 ? `<td class="n" rowspan="3" style="vertical-align:middle">${f(V('survSM'))}</td>` : i === 3 ? '<td></td>' : i === 4 ? `<td class="n">${f(V('ih', 'u'))}</td>` : ''}<td class="n">${c ? f(V(c, 'v')) : 0}</td></tr>`).join('')}
 <tr><td><b>Jumlah</b></td><td class="n"><b>${f(sS)}</b></td><td class="n"><b>${f(sU)}</b></td><td class="n"><b>${f(sV)}</b></td></tr></tbody>`, true)}
 ${sec(9, 'Layanan Verifikasi', `<thead><tr><th></th>${th('Laporan hasil verifikasi')}${th('Volume pelanggan')}</tr></thead><tbody><tr><td>Verifikasi (TKDN, B2, IKM, GRK)</td><td class="n"><b>${f(V('ver', 's'))}</b></td><td class="n"><b>${f(V('ver', 'v'))}</b></td></tr></tbody>`)}
 ${sec(10, 'Layanan Pemeriksaan Produk Halal', `<thead><tr><th></th>${th('Laporan hasil pemeriksaan')}${th('Pelanggan')}</tr></thead><tbody><tr><td>Produk Halal</td><td class="n"><b>${f(V('halal', 's'))}</b></td><td class="n"><b>${f(V('halal', 'v'))}</b></td></tr></tbody>`)}
 ${sec(5, 'Layanan Inspeksi Teknis', sg('Laporan hasil inspeksi', 'insp', 4))}
-${sec(6, 'Layanan Konsultansi', sg('Laporan hasil konsultansi/kajian', 'kons', 5))}
+${sec(6, 'Layanan Konsultansi', konsA ? IN3 + '<tbody>' + tr3('Laporan hasil konsultansi/kajian', konsA) + '</tbody>' : sg('Laporan hasil konsultansi/kajian', 'kons', 5))}
 ${sec(7, 'Layanan Teknologi Proses & Mesin', sg('Laporan hasil teknologi proses & mesin', 'tpm', 6))}
-${sec(8, 'Layanan Jasa Rancang Bangun dan Perekayasaan', sg('Laporan hasil RBPI', 'rbpi', 7))}
+${sec(8, 'Layanan Jasa Rancang Bangun dan Perekayasaan', rbpiA ? IN3 + '<tbody>' + tr3('Laporan hasil RBPI', rbpiA) + '</tbody>' : sg('Laporan hasil RBPI', 'rbpi', 7))}
 ${sec(12, 'Layanan Produsen Bahan Acuan', sg('Sampel', 'ba', 11))}
 ${sec(13, 'Layanan Lainnya', sg('Laporan/order/SPK/rekomendasi', 'lain', 12))}
-</div>${pupL ? '' : '<p class="note" style="margin:8px 0 0">Peserta PUP per kategori muncul setelah menu Uji profisiensi dibuka sekali (data peserta dimuat dari gsheet).</p>'}</details>`;
+</div>${yr === '2026' && rg.a < cut && ['sni', 'mutu', 'ling', 'ih', 'ver', 'halal'].some((c) => !dtFull(c, 's', '2026') || !dtFull(c, 'v', '2026')) ? '<p class="note" style="margin:8px 0 0">Untuk bulan sebelum ' + ddY(cut) + ', layanan yang datanya di menu belum lengkap masih memakai angka file Data Layanan Teknis.</p>' : ''}${pupL ? '' : '<p class="note" style="margin:8px 0 0">Peserta PUP per kategori muncul setelah menu Uji profisiensi dibuka sekali (data peserta dimuat dari gsheet).</p>'}</details>`;
 }
 function jHasil() {
   const W = S.jadwal.filter((j) => jInU(j) && jDone(j)).sort((a, b) => a.mulai.localeCompare(b.mulai)), q = (S.jhq || '').toLowerCase();
@@ -3426,7 +3559,7 @@ document.addEventListener('click', async (e) => { const b = e.target.closest && 
   await slAct(a, b); });
 
 /* ================= KONSULTANSI: PELACAK PROYEK ================= */
-const KKEL = ['Konsultansi dokumen', 'Laporan pemantauan lingkungan', 'Pendampingan SMM', 'Pendampingan TKDN', 'Optimalisasi / evaluasi IPAL', 'Fasilitasi halal', 'Lainnya'];
+const KRBPI = 'Rancang bangun & perekayasaan (RBPI)', KKEL = ['Konsultansi dokumen', 'Laporan pemantauan lingkungan', 'Pendampingan SMM', 'Pendampingan TKDN', 'Optimalisasi / evaluasi IPAL', 'Fasilitasi halal', KRBPI, 'Lainnya'];
 const KTAHAP = ['Menunggu SPK', 'Survei & pengumpulan data', 'Penyusunan dokumen', 'Submit ke DLH/KLHK/instansi', 'Sidang / presentasi', 'Revisi', 'Menunggu SK / rekomtek', 'Pendampingan / pelaksanaan', 'Selesai'];
 const kmYm = () => S.kmym || TODAY.slice(0, 7);
 const kmYr = () => S.kmyr || TODAY.slice(0, 4);
@@ -3434,7 +3567,7 @@ const kmDone = (p) => !!p.selesai || Object.values(p.prog || {}).some((x) => x.t
 const kmEnd = (p) => p.akhir || (p.tglSpk && /\d+/.test(p.durasi || '') ? (() => { const d = pd(p.tglSpk); d.setMonth(d.getMonth() + +(p.durasi.match(/\d+/)[0])); return ymd(d); })() : '');
 function kmActiveYr(p, yr) { const st = p.tglSpk || (Object.keys(p.prog || {}).sort()[0] || '') + '-01', en = p.selesai || ''; return (!st || st.slice(0, 4) <= yr) && (!en || en.slice(0, 4) >= yr) || Object.keys(p.prog || {}).some((m) => m.startsWith(yr)); }
 function kmLast(p) { const k = Object.keys(p.prog || {}).filter((m) => (p.prog[m].tahap || p.prog[m].cat)).sort().pop(); return k ? Object.assign({ym: k}, p.prog[k]) : null; }
-const kmCount = (p) => p.kelompok !== 'Laporan pemantauan lingkungan' && (p.judul || 'konsultansi') !== 'bimtek';
+const kmCount = (p) => p.kelompok !== 'Laporan pemantauan lingkungan' && p.kelompok !== KRBPI && (p.judul || 'konsultansi') !== 'bimtek';
 function kmPen(p) { return p.pid ? S.penawaran.find((x) => x.id === p.pid) : null; }
 function kmPay(p) {
   const q = kmPen(p);
@@ -3493,7 +3626,7 @@ function kmRekap() {
   const yr = kmYr(), L = S.kons.filter((p) => kmActiveYr(p, yr)), C = L.filter(kmCount), R = kmRingkas(yr);
   const ind = C.filter((p) => p.kat !== 'non').length;
   return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end;gap:8px"><h2 style="margin:0">Rekap konsultansi ${yr}</h2><div class="row" style="gap:8px;align-items:flex-end"><label>Tahun<select id="kmyr">${[...new Set([TODAY.slice(0, 4), ...S.kons.map((p) => (p.tglSpk || '').slice(0, 4)).filter(Boolean)])].sort().reverse().map((y) => `<option${y === yr ? ' selected' : ''}>${y}</option>`).join('')}</select></label><button class="btn pri" data-act="kmxls"${L.length ? '' : ' disabled'}>⬇ Excel format 2026 KONSULTANSI</button></div></div></div>
-<div class="card"><h2 style="font-size:16px">Data Layanan Teknis · 6. Layanan Konsultansi</h2><p class="lead">Konsultansi keteknikan: proyek dengan SPK berjalan di tahun ${yr}, kecuali laporan pemantauan lingkungan dan proyek berjudul SPK bimtek.</p>
+<div class="card"><h2 style="font-size:16px">Data Layanan Teknis · 6. Layanan Konsultansi</h2><p class="lead">Konsultansi keteknikan: proyek dengan SPK berjalan di tahun ${yr}, kecuali laporan pemantauan lingkungan, RBPI (masuk layanan 8) dan proyek berjudul SPK bimtek.</p>
 <p style="margin:4px 0"><b>Jumlah: ${C.length}</b> (industri ${ind}, non industri ${C.length - ind})</p><textarea readonly rows="${Math.min(14, C.length + 1)}" style="width:100%;font-size:13px">${esc(C.map((p, i) => `${i + 1}. ${p.nama}${p.lanjutan ? ', lanjutan ' + (+yr - 1) : ''}`).join('\n'))}</textarea></div>
 <div class="card"><h2 style="font-size:16px">Ringkasan update per ${dd(TODAY)}</h2><p class="lead">Tersusun otomatis dari tahap dan catatan bulanan. Bisa disalin ke laporan.</p><textarea readonly rows="${Math.max(4, R.length + 1)}" style="width:100%;font-size:13px">${esc(R.map((x, i) => `${i + 1}. ${x}`).join('\n'))}</textarea></div>`;
 }
@@ -6967,6 +7100,8 @@ document.addEventListener('click', async (e) => {
   if (a === 'skform') { S.skform = !S.skform; render(); return; }
   if (a === 'skformsave') { const F = {}; document.querySelectorAll('[data-skform]').forEach((x) => { if (x.value.trim()) F[x.dataset.skform] = x.value.trim(); }); if (Object.values(F).some((u) => /\/forms\//.test(u))) { toast('Itu tautan formulirnya, bukan gsheet jawabannya'); return; } await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {skmForms: F})); S.skform = false; toast('Tautan disimpan, menarik data…'); skmPull(false); return; }
   if (a === 'skexp') { skmExport(); return; }
+  if (a === 'skwx') { skwDl('xls'); return; }
+  if (a === 'skwp') { skwDl('pdf'); return; }
   if (a === 'ztab') { S.ztab = b.dataset.k; S.zsel = null; render(); return; }
   if (a === 'zload') { S.zm = null; zLoad(); return; }
   if (a === 'zwk') { S.zwk = +b.dataset.k ? zAdd(S.zwk || zMon(TODAY), +b.dataset.k) : zMon(TODAY); render(); return; }
