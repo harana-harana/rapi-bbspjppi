@@ -2132,8 +2132,8 @@ async function skmDocTL(X, K, s, ed, tgl) {
 }
 function pKepuasan() {
   if (!S.skm) return skmOlah();
-  const t = S.sktab || 'olah', T = [['olah', '📊 Hasil olahan'], ['tl', '✅ Tindak lanjut'], ['fly', '🖼 Flyer bulanan'], ['lap', '📄 Laporan']], skys = [...new Set([TODAY.slice(0, 4), ...S.skm.rows.map((r) => r.t.slice(0, 4))])].sort().reverse(), y = skmTLY();
-  const body = t === 'tl' ? skmTLTab() : t === 'fly' ? skmFlyTab() : t === 'lap' ? skmLapTab() : skmOlah();
+  const t = S.sktab || 'olah', T = [['olah', '📊 Hasil olahan'], ['resp', '💬 Respons'], ['form', '🔗 Form & bagikan'], ['tl', '✅ Tindak lanjut'], ['fly', '🖼 Flyer bulanan'], ['lap', '📄 Laporan']], skys = [...new Set([TODAY.slice(0, 4), ...S.skm.rows.map((r) => r.t.slice(0, 4))])].sort().reverse(), y = skmTLY();
+  const body = t === 'resp' ? skmRespTab() : t === 'form' ? skmFormTab() : t === 'tl' ? skmTLTab() : t === 'fly' ? skmFlyTab() : t === 'lap' ? skmLapTab() : skmOlah();
   return `<div class="card" style="padding:8px 12px"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${T.map(([k, l]) => `<button class="btn sm${t === k ? ' pri' : ''}" data-act="sktab" data-k="${k}">${l}</button>`).join('')}<span style="flex:1"></span>${t === 'tl' ? `<label class="bp-yr">Tahun<select id="sky">${skys.map((v) => `<option${v === y ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` : ''}</div></div>${body}`;
 }
 function skmOlah() {
@@ -2298,7 +2298,7 @@ function skwPdf(rows, lbl) {
 async function skwDl(kind) {
   const per = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6], lbl = per[1] + (S.skl ? ' · ' + S.skl : '');
   if (S.skwBusy) return; S.skwBusy = kind; render(); let R;
-  try { R = await skwRaw(per, S.skl || ''); } catch (e) { R = {rows: [], err: [String(e.message || e)]}; } finally { S.skwBusy = ''; render(); }
+  try { R = typeof skwKey === 'function' && S.skwR && S.skwR.k === skwKey() && S.skwR.rows.length ? S.skwR : await skwRaw(per, S.skl || ''); } catch (e) { R = {rows: [], err: [String(e.message || e)]}; } finally { S.skwBusy = ''; render(); }
   if (!R.rows.length) { toast(R.err.length ? 'Gagal membaca gsheet jawaban: ' + R.err.join(', ') : 'Tidak ada isian responden pada periode ini'); return; }
   if (R.err.length) toast('Sebagian sumber tidak terbaca: ' + R.err.join(', '));
   return kind === 'pdf' ? skwPdf(R.rows, lbl) : skwXls(R.rows, lbl);
@@ -2311,6 +2311,66 @@ function skwTarifCard(rows) {
   return `<div class="card"><h2>Persepsi tarif layanan (bahan evaluasi tarif BLU)</h2><p class="lead">Dari ${n} responden yang menjawab pertanyaan tarif pada periode ini. Rekap lengkap per pertanyaan ada di unduhan isian responden (sheet Tarif Layanan).</p>
 <section class="kpis"><div class="kpi"><span class="l">Kesesuaian tarif dengan mutu</span><span class="v">${a4 == null ? '–' : dec(a4)} <small style="font-size:14px;color:var(--muted)">/ 4</small></span></div><div class="kpi"><span class="l">Keterjangkauan tarif</span><span class="v">${a5 == null ? '–' : dec(a5)} <small style="font-size:14px;color:var(--muted)">/ 4</small></span></div></section>
 <div class="g2"><div><label>Kenaikan tarif yang masih dapat diterima</label>${bars(cnt(R, (r) => r.tb.t6))}<label style="margin-top:10px">Skala usaha</label>${bars(cnt(R, (r) => r.tb.t7))}</div><div><label>Perkiraan selisih tarif dengan penyedia sejenis</label>${bars(cnt(R, (r) => r.tb.t2))}<label style="margin-top:10px">Skema tarif yang diusulkan</label>${bars(cnt(R.flatMap((r) => skwSplit(r.tb.t9).map((x) => ({x}))), (o) => o.x).slice(0, 7))}</div></div></div>`;
+}
+/* ---------- tab Form & bagikan dan tab Respons (kepuasan pelanggan) ---------- */
+const SKB0 = {wa: 'Bapak/Ibu pelanggan BBSPJPPI yang kami hormati,\n\nTerima kasih telah mempercayakan kebutuhan layanan Bapak/Ibu kepada BBSPJPPI. Untuk meningkatkan kualitas pelayanan, kami mohon kesediaan Bapak/Ibu mengisi *Survei Kepuasan Masyarakat BBSPJPPI {tahun}* (±10 menit) melalui tautan berikut:\n{link}\n\nPenilaian dan masukan Bapak/Ibu sangat berarti bagi kami. Terima kasih.\n\nSalam,\nBBSPJPPI Kementerian Perindustrian',
+  sub: 'Survei Kepuasan Masyarakat BBSPJPPI {tahun}',
+  mail: 'Bapak/Ibu pelanggan BBSPJPPI yang kami hormati,\n\nTerima kasih telah mempercayakan kebutuhan layanan Bapak/Ibu kepada BBSPJPPI. Untuk meningkatkan kualitas pelayanan, kami mohon kesediaan Bapak/Ibu mengisi Survei Kepuasan Masyarakat BBSPJPPI {tahun} (±10 menit) melalui tautan berikut:\n\n{link}\n\nSurvei ini mencakup penilaian kepuasan layanan, persepsi anti korupsi dan tarif layanan. Jawaban bersifat rahasia dan hanya disajikan dalam bentuk rekapitulasi.\n\nPenilaian dan masukan Bapak/Ibu sangat berarti bagi kami. Terima kasih.\n\nHormat kami,\nBalai Besar Standardisasi dan Pelayanan Jasa Pencegahan Pencemaran Industri (BBSPJPPI)\nKementerian Perindustrian'};
+const skmLinkPub = () => ((S.umum || {}).skmLink || '').trim() || 'https://bbspjppi.kemenperin.go.id/custom/skm';
+const skbGet = () => Object.assign({}, SKB0, (S.umum || {}).skmBlast || {}, S.skbE || {});
+const skbFill = (t) => String(t || '').replace(/\{link\}/g, skmLinkPub()).replace(/\{tahun\}/g, TODAY.slice(0, 4));
+const skbWaHtml = (t) => esc(skbFill(t)).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/_([^_\n]+)_/g, '<i>$1</i>').replace(/\n/g, '<br>');
+const SKM_IFR = () => '<iframe id="survei-skm" src="' + SKM_PUB + '" title="Survei Kepuasan Pelanggan BBSPJPPI" style="display:block;width:100%;max-width:820px;height:1600px;border:0;margin:0 auto"></iframe>\n<script>addEventListener("message",function(e){var f=document.getElementById("survei-skm");if(!f||!e.data)return;if(e.data.skmH)f.style.height=(e.data.skmH+4)+"px";if(e.data.skmTop)f.scrollIntoView({behavior:"smooth"});});<\/script>';
+function skmFormTab() {
+  const B = skbGet(), link = skmLinkPub(), ro = canWrite() ? '' : ' readonly', ta = (k, rows) => `<textarea data-skb="${k}" rows="${rows}" style="width:100%;font-size:13.5px;line-height:1.45"${ro}>${esc(B[k])}</textarea>`;
+  return `<div class="card"><h2>Bagikan ke pelanggan</h2><p class="lead">Form dibuka tanpa login di website BBSPJPPI. Jawaban langsung masuk ke gsheet jawaban dan terbaca di tab Hasil olahan dan Respons.</p>
+<label>Tautan form di website<div class="row" style="gap:6px;flex-wrap:nowrap"><input id="sklink" value="${esc(link)}"${ro} style="margin:0">${canWrite() ? '<button class="btn sm" data-act="sklinksave">Simpan</button>' : ''}<button class="btn sm" data-act="kldcopy" data-k="sklink">Salin</button></div></label>
+<p class="note" style="margin-top:4px">Ganti bila admin website memakai alamat lain. Form yang sama juga bisa dibuka langsung di <a href="${SKM_PUB}" target="_blank" rel="noopener">${SKM_PUB}</a>.</p>
+<div class="row" style="gap:6px;align-items:center;margin-top:10px"><span class="note" style="margin:0">Buka WA lewat</span>${waViaUI()}</div>
+<div class="row" style="gap:8px;margin-top:8px"><a class="btn wa" id="skbwa" href="${waLink('', skbFill(B.wa))}" target="_blank" rel="noopener">📲 Bagikan lewat WA</a><a class="btn" id="skbmail" href="mailto:?subject=${encodeURIComponent(skbFill(B.sub))}&body=${encodeURIComponent(skbFill(B.mail))}">✉ Bagikan lewat email</a><button class="btn" data-act="skbcopy">📋 Salin pesan WA</button><a class="btn" href="${esc(link)}" target="_blank" rel="noopener">↗ Buka form</a></div></div>
+<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Redaksi pesan & pratinjau</h2><div class="row" style="gap:6px">${canWrite() ? '<button class="btn sm" data-act="skbreset">Kembalikan redaksi awal</button><button class="btn sm pri" data-act="skbsave">💾 Simpan redaksi</button>' : ''}</div></div>
+<p class="lead">Tulis <b>{link}</b> untuk tautan form dan <b>{tahun}</b> untuk tahun berjalan. Di WA, teks di antara *bintang* jadi tebal. Redaksi yang disimpan dipakai semua admin.</p>
+<div class="g2"><div><label>Pesan WhatsApp</label>${ta('wa', 11)}</div><div><label>Pratinjau WhatsApp</label><div style="background:#e5ddd5;border-radius:12px;padding:14px"><div id="skbwapv" style="background:#dcf8c6;border-radius:10px 2px 10px 10px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#111;max-width:420px;margin-left:auto;box-shadow:0 1px 1px rgba(0,0,0,.12);word-break:break-word">${skbWaHtml(B.wa)}</div></div></div></div>
+<div class="g2" style="margin-top:14px"><div><label>Subjek email<input data-skb="sub" value="${esc(B.sub)}"${ro}></label><label style="margin-top:8px">Isi email</label>${ta('mail', 12)}</div><div><label>Pratinjau email</label><div style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden"><div style="padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px"><span class="note" style="margin:0">Subjek</span><br><b id="skbsubpv">${esc(skbFill(B.sub))}</b></div><div id="skbmailpv" style="padding:12px 14px;font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word">${esc(skbFill(B.mail))}</div></div></div></div></div>
+<div class="card"><h2>Pasang di website resmi BBSPJPPI</h2><p class="lead">Tempel kode ini di halaman "SURVEY KEPUASAN MASYARAKAT" (mode HTML). Kodenya tetap sama setiap tahun.</p><textarea id="skifr" rows="4" readonly style="font-family:monospace;font-size:12px">${esc(SKM_IFR())}</textarea><button class="btn sm" data-act="kldcopy" data-k="skifr">Salin kode sematan</button></div>`;
+}
+document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset) return;
+  if (t.dataset.skb) { S.skbE = Object.assign({}, S.skbE || {}, {[t.dataset.skb]: t.value}); const B = skbGet(), set = (id, f) => { const x = $(id); if (x) f(x); };
+    set('skbwapv', (x) => { x.innerHTML = skbWaHtml(B.wa); }); set('skbsubpv', (x) => { x.textContent = skbFill(B.sub); }); set('skbmailpv', (x) => { x.textContent = skbFill(B.mail); });
+    set('skbwa', (x) => { x.href = waLink('', skbFill(B.wa)); }); set('skbmail', (x) => { x.href = 'mailto:?subject=' + encodeURIComponent(skbFill(B.sub)) + '&body=' + encodeURIComponent(skbFill(B.mail)); }); return; }
+  if (t.id === 'skwq') { clearTimeout(S.skwqT); S.skwqT = setTimeout(() => { S.skwq = t.value; S.skwLim = 50; render(); const x = $('skwq'); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }, 300); }
+});
+/* respons per pelanggan di layar */
+const skwKey = () => { const per = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6]; return per[2] + '|' + per[3] + '|' + (S.skl || '') + '|' + JSON.stringify(skmForms()); };
+async function skwLoad(force) {
+  const k = skwKey(); if (S.skwL || (!force && S.skwR && S.skwR.k === k)) return; S.skwL = true; render();
+  const per = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6]; let R;
+  try { R = await skwRaw(per, S.skl || ''); } catch (e) { R = {rows: [], err: [String(e.message || e)]}; }
+  S.skwR = Object.assign(R, {k, at: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'})}); S.skwL = false; render();
+}
+const SKW_L4 = ['Sangat tidak sesuai', 'Tidak sesuai', 'Sesuai', 'Sangat sesuai'], SKW_A4 = ['Sangat tidak setuju', 'Tidak setuju', 'Setuju', 'Sangat setuju'], SKW_J4 = ['Sangat tidak terjangkau', 'Tidak terjangkau', 'Terjangkau', 'Sangat terjangkau'];
+function skwDetail(o) {
+  const v = (x, L) => x == null || x === '' ? '<span class="note" style="margin:0">tidak dijawab</span>' : `<b>${esc(String(x))}</b>${L && L[x - 1] ? ' · ' + esc(L[x - 1]) : ''}`, row = (l, val) => `<tr><td style="width:46%">${l}</td><td>${val}</td></tr>`, txt = (x) => x ? esc(x) : '<span class="note" style="margin:0">–</span>';
+  const tb = (h, rows) => `<div style="margin-top:10px"><b style="color:var(--teal2)">${h}</b><div class="scroll"><table style="font-size:13px">${rows.join('')}</table></div></div>`;
+  return `<div style="padding:4px 2px 10px">${tb('Identitas', [row('Waktu pengisian', esc(skwTgl(o.w))), row('Nama perusahaan/instansi', txt(o.nama)), row('Alamat', txt(o.alamat)), row('E-mail', txt(o.email)), row('No. HP', txt(o.hp)), row('Usia · jenis kelamin · pendidikan', txt([o.usia, o.jk, o.pend].filter((x) => x != null && x !== '').join(' · '))), row('Pekerjaan', txt(o.kerja)), row('Disabilitas', txt([o.dis, o.disj].filter(Boolean).join(' · '))), row('Layanan yang digunakan', txt(o.lay)), row('Asal data', txt(o.asal + (o.sumber ? ' · ' + o.sumber : '')))])}
+${tb('Survei Kepuasan Masyarakat (skala 1–4)', SKW_QT.map((q, i) => row(`<span class="tag" style="margin-right:6px">P${i + 1} · ${SKW_QU[i]}</span>${esc(q.replace(/^Pertanyaan ini hanya diperuntukkan bagi responden yang pernah menyampaikan pengaduan\.\s*/, ''))}`, v(o.q[i], SKW_L4))))}
+${tb('Indeks Persepsi Anti Korupsi (skala 1–4)', SKW_AT.map((q, i) => row(`<span class="tag" style="margin-right:6px">A${i + 1}</span>${esc(q)}`, v(o.a[i], SKW_A4))))}
+${tb('Net Promoter Score', [row('Kesediaan merekomendasikan (1–10)', o.nps == null ? txt('') : `<b>${o.nps}</b> · ${skwNpsK(o.nps)}`), row('Sumber informasi layanan', txt(o.src))])}
+${tb('Tarif layanan', SKW_T.map(([k, , nm]) => row(nm, k === 't4' ? v(o.t4, SKW_L4) : k === 't5' ? v(o.t5, SKW_J4) : txt(o[k]))))}
+${tb('Saran dan testimoni', [row('Saran dan masukan', txt(o.sr)), row('Informasi/layanan lain yang diinginkan', txt(o.info)), row('Testimoni', txt(o.testi)), row('Izin publikasi testimoni', txt([o.izin, o.idt].filter(Boolean).join(' · '))), row('Ulasan Google Maps', o.gmap ? 'Sudah klik tautan' : txt(''))])}</div>`;
+}
+function skmRespTab() {
+  const P = skmPeriods(), per = P.find((x) => x[0] === S.skp) || P[6], lays = [...new Set(S.skm.rows.map((r) => skmLay(r.l)))].sort(), skys = [...new Set([TODAY.slice(0, 4), ...S.skm.rows.map((r) => r.t.slice(0, 4))])].sort().reverse();
+  const R = S.skwR && S.skwR.k === skwKey() ? S.skwR : null; if (!R && !S.skwL) setTimeout(() => skwLoad(), 0);
+  const q = (S.skwq || '').toLowerCase(), all = R ? R.rows.slice().reverse() : [], L = q ? all.filter((o) => [o.nama, o.lay, o.sr, o.testi, o.email, o.kerja].join(' ').toLowerCase().includes(q)) : all, lim = S.skwLim || 50;
+  const ctl = `<div class="card"><div class="row">${skys.length > 1 ? `<label style="flex:0 1 120px">Tahun<select id="sky">${skys.map((y) => `<option${y === per[2].slice(0, 4) ? ' selected' : ''}>${y}</option>`).join('')}</select></label>` : ''}<label>Periode<select id="skp">${P.map((p) => `<option value="${p[0]}"${p[0] === per[0] ? ' selected' : ''}>${p[1]}</option>`).join('')}</select></label>${per[0] === 'rb' ? `<label style="flex:0 1 170px">Dari bulan<input type="month" id="skma" value="${per[2].slice(0, 7)}"></label><label style="flex:0 1 170px">Sampai bulan<input type="month" id="skmb" value="${per[3].slice(0, 7)}"></label>` : ''}<label>Layanan<select id="skl"><option value="">Semua layanan</option>${lays.map((l) => `<option${l === S.skl ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Cari<input id="skwq" value="${esc(S.skwq || '')}" placeholder="Nama perusahaan, saran, testimoni…"></label></div>
+<div class="row" style="margin-top:10px;align-items:center;gap:8px"><span class="note" style="flex:1 1 240px;margin:0">${S.skwL ? 'Menarik isian dari gsheet jawaban…' : R ? `${fmt.format(R.rows.length)} responden · ${esc(per[1])}${S.skl ? ' · ' + esc(S.skl) : ''} · ditarik ${R.at}${R.err.length ? `<br><span style="color:var(--bad)">Tidak terbaca: ${esc(R.err.join(', '))}</span>` : ''}` : ''}</span><button class="btn sm" data-act="skwload"${S.skwL ? ' disabled' : ''}>🔄 Perbarui</button><button class="btn sm" data-act="skwx"${S.skwBusy ? ' disabled' : ''}>⬇ Excel</button><button class="btn sm" data-act="skwp"${S.skwBusy ? ' disabled' : ''}>⬇ PDF</button></div></div>`;
+  if (!R) return ctl + `<div class="empty"><b>${S.skwL ? 'Memuat respons pelanggan…' : 'Belum dimuat'}</b></div>`;
+  if (!R.rows.length) return ctl + `<div class="empty"><b>Tidak ada respons pada periode ini</b>${R.err.length && !window.RAPI ? '<p class="note">Respons per pelanggan dibaca langsung dari gsheet, jadi tampil di RAPI versi e-rapi.my.id.</p>' : ''}</div>`;
+  const {C, P: pr, D, nN} = skwSum(R.rows), sel = S.skwOpen;
+  return ctl + `<section class="kpis"><div class="kpi" style="border-top:4px solid var(--teal2)"><span class="l">Responden</span><span class="v">${fmt.format(R.rows.length)}</span></div><div class="kpi"><span class="l">IKM</span><span class="v">${dec(C.ikm)}</span><span class="s">${C.mutu.join(' · ')}</span></div><div class="kpi"><span class="l">NPS</span><span class="v">${C.nps ?? '–'}</span><span class="s">${pr} promoter · ${D} detractor dari ${nN}</span></div><div class="kpi"><span class="l">IPAK</span><span class="v">${dec(C.ipak)}</span></div></section>
+<div class="card"><h2>Respons pelanggan</h2><p class="lead">Terbaru di atas. Klik baris untuk melihat semua jawaban responden.${q ? ` Hasil pencarian: ${L.length}.` : ''}</p><div class="scroll"><table><thead><tr><th>No</th><th>Waktu</th><th>Perusahaan/instansi</th><th>Layanan</th><th class="n">Rata-rata SKM</th><th class="n">NPS</th><th>Tarif dibanding sejenis</th><th>Saran</th></tr></thead><tbody>${L.slice(0, lim).map((o) => { const i = all.indexOf(o), op = sel === i, av = skwAvg(o);
+    return `<tr data-act="skwdet" data-k="${i}" style="cursor:pointer${op ? ';background:var(--mint)' : ''}"><td>${all.length - i}</td><td style="white-space:nowrap">${esc(skwTgl(o.w))}</td><td><b>${esc(o.nama || '-')}</b></td><td>${esc(o.lay)}</td><td class="n" style="${av !== '' && av < 3 ? 'color:var(--bad);font-weight:700' : ''}">${av === '' ? '–' : dec(av)}</td><td class="n" style="${o.nps != null && o.nps <= 6 ? 'color:var(--bad);font-weight:700' : ''}">${o.nps ?? '–'}</td><td>${esc(o.t1 || '–')}</td><td style="max-width:280px">${esc((o.sr || '').length > 90 ? o.sr.slice(0, 90) + '…' : o.sr || '')}</td></tr>${op ? `<tr><td colspan="8" style="background:var(--card)">${skwDetail(o)}</td></tr>` : ''}`; }).join('')}</tbody></table></div>${L.length > lim ? `<div class="row" style="margin-top:10px"><button class="btn" data-act="skwmore">Tampilkan ${Math.min(50, L.length - lim)} lagi (dari ${L.length})</button></div>` : ''}</div>`;
 }
 function skmExport() {
   const rows = skmRows(), C = skmCalc(rows), per = skmPeriods().find((x) => x[0] === S.skp) || skmPeriods()[6], pop = S.skpop != null ? S.skpop : popDefault();
@@ -7104,6 +7164,13 @@ document.addEventListener('click', async (e) => {
   if (a === 'skexp') { skmExport(); return; }
   if (a === 'skwx') { skwDl('xls'); return; }
   if (a === 'skwp') { skwDl('pdf'); return; }
+  if (a === 'skwload') { skwLoad(true); return; }
+  if (a === 'skwdet') { const k = +b.dataset.k; S.skwOpen = S.skwOpen === k ? null : k; render(); return; }
+  if (a === 'skwmore') { S.skwLim = (S.skwLim || 50) + 50; render(); return; }
+  if (a === 'sklinksave') { const v = ($('sklink').value || '').trim(); if (v && !/^https?:\/\//.test(v)) { toast('Tautan harus diawali https://'); return; } await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {skmLink: v})); toast('Tautan form disimpan'); render(); return; }
+  if (a === 'skbsave') { await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {skmBlast: Object.assign({}, (S.umum || {}).skmBlast || {}, S.skbE || {})})); S.skbE = null; toast('Redaksi disimpan'); render(); return; }
+  if (a === 'skbreset') { S.skbE = Object.assign({}, SKB0); render(); toast('Redaksi awal dipulihkan, klik Simpan redaksi untuk menyimpan'); return; }
+  if (a === 'skbcopy') { const m = skbFill(skbGet().wa); try { await navigator.clipboard.writeText(m); toast('Pesan disalin'); } catch (er) { toast('Gagal menyalin'); } return; }
   if (a === 'ztab') { S.ztab = b.dataset.k; S.zsel = null; render(); return; }
   if (a === 'zload') { S.zm = null; zLoad(); return; }
   if (a === 'zwk') { S.zwk = +b.dataset.k ? zAdd(S.zwk || zMon(TODAY), +b.dataset.k) : zMon(TODAY); render(); return; }
