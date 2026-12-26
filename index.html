@@ -6440,7 +6440,7 @@ const MAN_J = {f: 'Penjadwalan kegiatan layanan {L}: rencana, penugasan petugas,
 const MAN_SURAT = {umum: 'Surat dinas umum sesuai Tata Naskah Dinas (Permenperin No. 25 Tahun 2019) dengan pilihan sifat, lampiran, tabel dan tembusan.', subkon: 'Surat pengantar pengujian ke laboratorium subkontrak: pilih lab tujuan, isi rincian sampel manual atau ambil dari Pengambilan contoh (BAPC).', pertamina: 'Surat perizinan kerja di Pertamina RU IV (HSSE passport, MCU, laptop, IMK, IMKK, formulir komitmen APD) lengkap dengan lampiran dan Excel data pekerja dari Database PPC.'};
 const MAN_INTRO = [
   ['Tentang RAPI', ['RAPI (Ruang Kerja Terpadu BBSPJPPI) adalah aplikasi kerja pegawai BBSPJPPI untuk pemasaran, pelayanan teknis, layanan internal, kepegawaian, kerja sama dan monitoring kinerja dalam satu tempat. Data tersimpan di server BBSPJPPI dan dapat dibuka lewat komputer maupun HP.']],
-  ['Masuk ke aplikasi', ['Buka e-rapi.my.id di browser, lalu masuk dengan akun Google yang sudah didaftarkan oleh admin. Menu yang tampil menyesuaikan peran pengguna. Di HP, aplikasi dapat dipasang ke layar utama lewat menu browser "Tambahkan ke Layar Utama".']],
+  ['Masuk ke aplikasi', ['Buka e-rapi.my.id di browser, lalu masuk dengan nama pengguna dan kata sandi dari admin (akun lama berbasis email tetap bisa dipakai). Setelah masuk pertama kali, ganti kata sandi lewat tombol akun di kanan atas. Menu yang tampil menyesuaikan peran pengguna. Di HP, aplikasi dapat dipasang ke layar utama lewat menu browser "Tambahkan ke Layar Utama".']],
   ['Navigasi', ['Menu berada di sisi kiri dan dikelompokkan (Pemasaran, Media sosial, Layanan, Layanan internal, Kepegawaian, Kerja sama, Monitoring). Setiap kelompok dan submenu dapat dilipat. Di HP, buka menu dengan tombol di kiri atas. Status penyimpanan data tampil di kanan atas halaman.']],
   ['Peran dan hak akses', ['Setiap pengguna memiliki peran yang menentukan menu yang dapat dibuka, izin mengubah data, dan kewenangan koreksi level 1 atau level 2. Peran diatur oleh super admin di menu Akses & peran. Isi e-manual ini menyesuaikan hak akses pengunduhnya.']]
 ];
@@ -6475,52 +6475,119 @@ async function manLogo() {
   g.fillStyle = '#c9d6d3'; g.fillRect(20 + kw + 24, 30, 3, H - 20); g.drawImage(bb, 20 + kw + 50, 20, bw, H);
   const u = b64u8(c.toDataURL('image/jpeg', 0.93)); return {data: u, w: c.width, h: c.height};
 }
+/* ---- gambar layar e-manual (data contoh), disimpan di manual/img ---- */
+let MAN_SHOTS = null;
+async function manShots() { if (MAN_SHOTS) return MAN_SHOTS; try { MAN_SHOTS = await (await fetch('manual/shots.json', {cache: 'no-cache'})).json(); } catch (e) { MAN_SHOTS = {}; } return MAN_SHOTS; }
+async function manImg(k) { try { const r = await fetch('manual/img/' + k.replace(/:/g, '_') + '.jpg'); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; } }
+const manTx = (s) => String(s || '').replace(/\s*→\s*/g, ' » ').replace(/[\u{1F000}-\u{1FFFF}\u2190-\u21FF\u2300-\u23FF\u2460-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
+function manCo(c) { const L = manTx(c.label), l = L.toLowerCase();
+  if (c.kind === 'tab') return {b: 'Tab halaman', d: L.split(' · ').filter(Boolean).join(', ') + '.'};
+  if (c.kind === 'kpi') return {b: 'Kartu ringkasan', d: 'Angka utama halaman, misalnya ' + L.toLowerCase() + '. Angka dihitung otomatis dari data.'};
+  if (c.kind === 'field') return {b: L, d: 'Pilih atau isi untuk menyaring atau mengisi data.'};
+  const d = /^\+|baru|tambah|buat|catat/.test(l) ? 'Menambah data baru.' : /unduh|excel|pdf|ekspor|cetak/.test(l) ? 'Mengunduh data atau laporan.' : /simpan/.test(l) ? 'Menyimpan isian.' : /muat|tarik|impor|sinkron/.test(l) ? 'Menarik atau mengimpor data.' : /pengaturan|tautan|sambung/.test(l) ? 'Membuka pengaturan atau sambungan.' : /kalender|daftar|papan|respons|hasil/.test(l) ? 'Mengganti tampilan halaman.' : 'Tombol pada halaman ini.';
+  return {b: L, d}; }
 async function manPdf() {
   const C = manSel(); if (!C.length) { toast('Pilih minimal satu bagian'); return; }
   const sup = manSup(), all = sup && !Object.keys(S.manOff || {}).some((k) => S.manOff[k]), rn = (myRole() || {}).nama || '';
-  const img = await manLogo(), TEAL = '0.059 0.420 0.373', LIGHT = '0.925 0.961 0.953', ORG = '0.957 0.565 0.110', GREY = '0.42', HEAD = 'E-Manual Aplikasi RAPI · BBSPJPPI';
-  const MP = class extends PdfDoc { newPage() { this.c = []; this.pages.push(this.c); this.y = this.H - this.mt;
-    if (this.pages.length > 1) { const h = 20, w = h * this.img.w / this.img.h; this.c.push(`q ${w.toFixed(2)} 0 0 ${h} ${this.ml} ${(this.H - 46).toFixed(2)} cm /Im1 Do Q`, GREY + ' g'); this.txt(this.W - this.mr - tw(winStr(HEAD), 8, 0), this.H - 38, winStr(HEAD), 8, 0, 0); this.c.push('0 g', `${TEAL} RG 0.8 w ${this.ml} ${(this.H - 54).toFixed(2)} m ${(this.W - this.mr).toFixed(2)} ${(this.H - 54).toFixed(2)} l S 0 G`); this.y = this.H - 72; } } };
-  const d = new MP({img, ml: 62, mr: 56, mt: 40, mb: 62}), W = d.W, H = d.H;
-  d.footer = (i, n) => i === 1 ? [] : [`0.8 G 0.5 w ${d.ml} 40 m ${(W - d.mr).toFixed(2)} 40 l S 0 G`, GREY + ' g', `BT /F1 8 Tf ${d.ml} 27 Td (${pesc(winStr('RAPI · Ruang Kerja Terpadu BBSPJPPI'))}) Tj ET`, `BT /F1 8 Tf ${(W - d.mr - tw(winStr('Halaman ' + i + ' dari ' + n), 8, 0)).toFixed(2)} 27 Td (${pesc(winStr('Halaman ' + i + ' dari ' + n))}) Tj ET`, '0 g'];
-  const T = (x, y, s, sz, b, rgb, i) => { if (rgb) d.c.push(rgb + ' rg'); d.txt(x, y, winStr(s), sz, b, i); if (rgb) d.c.push('0 0 0 rg'); };
-  const ctr = (y, s, sz, b, rgb) => T((W - tw(winStr(s), sz, b)) / 2, y, s, sz, b, rgb);
+  const [logo, SH] = await Promise.all([manLogo(), manShots()]);
+  const TEAL = '0.059 0.420 0.373', DARK = '0.035 0.243 0.216', LIGHT = '0.925 0.961 0.953', MINT = '0.835 0.925 0.906', ORG = '0.957 0.565 0.110', ORGL = '0.996 0.949 0.886', INK = '0.11 0.16 0.15', MUTE = '0.40 0.45 0.44', LINE = '0.86 0.89 0.88';
+  const K = 0.5523;
+  const circ = (x, y, r) => `${(x + r).toFixed(2)} ${y.toFixed(2)} m ${(x + r).toFixed(2)} ${(y + r * K).toFixed(2)} ${(x + r * K).toFixed(2)} ${(y + r).toFixed(2)} ${x.toFixed(2)} ${(y + r).toFixed(2)} c ${(x - r * K).toFixed(2)} ${(y + r).toFixed(2)} ${(x - r).toFixed(2)} ${(y + r * K).toFixed(2)} ${(x - r).toFixed(2)} ${y.toFixed(2)} c ${(x - r).toFixed(2)} ${(y - r * K).toFixed(2)} ${(x - r * K).toFixed(2)} ${(y - r).toFixed(2)} ${x.toFixed(2)} ${(y - r).toFixed(2)} c ${(x + r * K).toFixed(2)} ${(y - r).toFixed(2)} ${(x + r).toFixed(2)} ${(y - r * K).toFixed(2)} ${(x + r).toFixed(2)} ${y.toFixed(2)} c h`;
+  const rr = (x, y, w, h, r) => { const k = r * K, f = (v) => v.toFixed(2); return `${f(x + r)} ${f(y)} m ${f(x + w - r)} ${f(y)} l ${f(x + w - r + k)} ${f(y)} ${f(x + w)} ${f(y + r - k)} ${f(x + w)} ${f(y + r)} c ${f(x + w)} ${f(y + h - r)} l ${f(x + w)} ${f(y + h - r + k)} ${f(x + w - r + k)} ${f(y + h)} ${f(x + w - r)} ${f(y + h)} c ${f(x + r)} ${f(y + h)} l ${f(x + r - k)} ${f(y + h)} ${f(x)} ${f(y + h - r + k)} ${f(x)} ${f(y + h - r)} c ${f(x)} ${f(y + r)} l ${f(x)} ${f(y + r - k)} ${f(x + r - k)} ${f(y)} ${f(x + r)} ${f(y)} c h`; };
+  const MP = class extends PdfDoc {
+    newPage() { this.c = []; this.pages.push(this.c); this.y = this.H - this.mt; }
+    addImg(o) { this.imgs = this.imgs || []; this.imgs.push(o); return 'Im' + this.imgs.length; }
+    build() {
+      const enc = (s) => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+      const parts = [], offs = []; let len = 0; const push = (u) => { parts.push(u); len += u.length; };
+      const objs = [], obj = (b) => { objs.push(b); return objs.length; };
+      const fonts = ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'].map((f) => obj(`<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`));
+      const ims = (this.imgs || []).map((im) => obj({img: im})), xo = ims.length ? ` /XObject << ${ims.map((id, i) => `/Im${i + 1} ${id} 0 R`).join(' ')} >>` : '';
+      const pagesId = obj(null), kids = [];
+      this.pages.forEach((c, i) => { const ft = this.footer ? this.footer(i + 1, this.pages.length) : []; const cs = obj({stream: c.concat(ft).join('\n')}); kids.push(obj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R /F4 ${fonts[3]} 0 R >>${xo} >> /Contents ${cs} 0 R >>`)); });
+      objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
+      const cat = obj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+      push(enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+      objs.forEach((b, i) => { offs[i] = len; push(enc(`${i + 1} 0 obj\n`));
+        if (b && b.img) { push(enc(`<< /Type /XObject /Subtype /Image /Width ${b.img.w} /Height ${b.img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${b.img.data.length} >>\nstream\n`)); push(b.img.data); push(enc('\nendstream')); }
+        else if (b && b.stream != null) { const d = enc(b.stream); push(enc(`<< /Length ${d.length} >>\nstream\n`)); push(d); push(enc('\nendstream')); }
+        else push(enc(b)); push(enc('\nendobj\n')); });
+      const xref = len; let x = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`; offs.forEach((o) => x += String(o).padStart(10, '0') + ' 00000 n \n');
+      push(enc(x + `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`));
+      return new Blob(parts, {type: 'application/pdf'});
+    }
+  };
+  const d = new MP({ml: 56, mr: 56, mt: 64, mb: 66}), W = d.W, H = d.H, X0 = d.ml, CW = d.cw, LBL = 118, RX = X0 + LBL + 14, RW = CW - LBL - 14;
+  const LOGO = d.addImg(logo);
+  d.footer = (i) => i === 1 ? [] : [`${LINE} RG 0.6 w ${X0} 44 m ${(W - d.mr).toFixed(2)} 44 l S 0 G`, `${MUTE} rg`, `BT /F1 8 Tf ${X0} 30 Td (${pesc(winStr('E-Manual Aplikasi RAPI · BBSPJPPI'))}) Tj ET`, `${INK} rg`, `BT /F2 9 Tf ${(W - d.mr - tw(String(i), 9, 1)).toFixed(2)} 30 Td (${i}) Tj ET`, '0 g'];
+  const T = (x, y, s, sz, b, rgb) => { d.c.push((rgb || '0 0 0') + ' rg'); d.txt(x, y, winStr(manTx(s)), sz, b, 0); d.c.push('0 g'); };
+  const twx = (s, sz, b) => tw(winStr(manTx(s)), sz, b);
+  const badge = (x, y, n, col, r) => { r = r || 7.2; const s = String(n), sz = r > 8 ? 9 : 7.8; d.c.push(`${col || ORG} rg ${circ(x, y, r)} f`); T(x - tw(s, sz, 1) / 2, y - sz * 0.35, s, sz, 1, col === MINT ? DARK : '1 1 1'); };
+  const rule = (y) => { d.c.push(`${TEAL} RG 1.6 w ${(X0 + 4).toFixed(2)} ${y.toFixed(2)} m ${(W - d.mr - 4).toFixed(2)} ${y.toFixed(2)} l S 0 G`, `${ORG} rg ${circ(X0 + 4, y, 3.6)} f ${circ(W - d.mr - 4, y, 3.6)} f 0 g`); };
+  /* teks dengan lebar bebas; kembali ke y akhir */
+  const runsAt = (runs, x, w, sz, lh, col) => { const L = d.layout(runs.map(([t, st]) => [manTx(t), st]), w, sz); d.c.push((col || INK) + ' rg'); d.drawLines(L, x, w, sz, lh, 'left'); d.c.push('0 g'); return L.length; };
+  const hgt = (runs, w, sz, lh) => d.layout(runs.map(([t, st]) => [manTx(t), st]), w, sz).length * lh;
+  const para = (t, o = {}) => { const sz = o.sz || 10.2, lh = sz * 1.48; d.ensure(lh * 2); runsAt([[t, '']], o.x || X0, o.w || CW, sz, lh, o.col); d.y -= o.after ?? 8; };
+  /* blok dua kolom ala manual: label di kiri, isi di kanan */
+  const side = (label, fn, need) => { d.ensure(need || 40); const top = d.y; const ll = d.layout([[label, 'b']], LBL, 11); let yy = top; d.c.push(INK + ' rg'); ll.forEach((ln) => { yy -= 14; d.txt(X0, yy + 3, ln.ws.map((w) => w.t).join(' '), 11, 1, 0); }); d.c.push('0 g'); const p0 = d.pages.length; fn(); if (d.pages.length === p0) d.y = Math.min(d.y, yy - 6); d.y -= 10; };
+  const steps = (arr, x, w) => arr.forEach((s, i) => { const sz = 10, lh = 15, h = hgt([[s, '']], w - 22, sz, lh); d.ensure(Math.min(h, 40) + 4); const top = d.y; badge(x + 7.5, top - 9.5, i + 1, ORG); d.y = top; runsAt([[s, '']], x + 22, w - 22, sz, lh); d.y -= 5; });
+  const chips = (arr, x, w) => { let cx = x, cy = d.y - 4; const hh = 17; d.ensure(30); arr.forEach((t) => { t = manTx(t); const tw0 = twx(t, 8.8, 1) + 16; if (cx + tw0 > x + w) { cx = x; cy -= hh + 6; } d.c.push(`${MINT} rg ${rr(cx, cy - hh, tw0, hh, 8.5)} f`); T(cx + 8, cy - hh + 5.4, t, 8.8, 1, DARK); cx += tw0 + 6; }); d.y = cy - hh - 6; };
+  const box = (title, arr, col, bar) => { const sz = 9.6, lh = 14, w = CW - 30; const h = 16 + 18 + arr.reduce((a, t) => a + hgt([[t, '']], w - 14, sz, lh) + 3, 0) + 8; d.ensure(Math.min(h, 200) + 8); const top = d.y; d.c.push(`${col} rg ${rr(X0, top - h, CW, h, 6)} f`, `${bar} rg ${X0} ${(top - h + 6).toFixed(2)} 3.2 ${(h - 12).toFixed(2)} re f 0 g`); T(X0 + 16, top - 22, title, 10.5, 1, INK); d.y = top - 30; arr.forEach((t) => { const t0 = d.y; d.c.push(`${MUTE} rg ${circ(X0 + 19, t0 - 9.6, 1.8)} f 0 g`); runsAt([[t, '']], X0 + 28, w - 14, sz, lh); d.y -= 3; }); d.y = Math.min(d.y, top - h) - 12; };
+  /* ---- gambar layar dengan nomor penunjuk ---- */
+  let shotLast = 0;
+  const shot = async (it, label) => { const m = SH[it.k]; if (!m) return []; const data = await manImg(it.k); if (!data || data.length === shotLast) return []; shotLast = data.length; const sz = jpegSize(data) || {w: m.w, h: m.h};
+    const iw = CW - 2, ih = iw * sz.h / sz.w, fh = ih + 2; d.ensure(Math.min(fh + 30, H - d.mt - d.mb)); const top = d.y - 2, x = X0, y = top - fh;
+    const nm = d.addImg({data, w: sz.w, h: sz.h});
+    d.c.push(`0.80 0.84 0.83 rg ${rr(x + 1.2, y - 1.6, CW, fh, 7)} f`, `1 1 1 rg ${rr(x, y, CW, fh, 7)} f`, `q ${rr(x + 1, y + 1, iw, ih, 6)} W n ${iw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${(x + 1).toFixed(2)} ${(y + 1).toFixed(2)} cm /${nm} Do Q`, `${LINE} RG 0.8 w ${rr(x, y, CW, fh, 7)} S 0 G`);
+    const cs = (m.c || []).slice().sort((a, b) => (Math.round(a.y * 30) - Math.round(b.y * 30)) || a.x - b.x);
+    cs.forEach((c, i) => { const bx = Math.min(x + iw - 10, Math.max(x + 10, x + 1 + c.x * iw + 9)), by = y + 1 + ih - c.y * ih; d.c.push(`1 1 1 rg ${circ(bx, by, 9)} f`); badge(bx, by, i + 1, ORG, 7.6); });
+    d.y = y - 14; T(X0, d.y + 2, label, 8.4, 0, MUTE); d.y -= 14;
+    return cs; };
+  const legend = (cs) => { if (!cs.length) return; const colW = (CW - 16) / 2; let i = 0; while (i < cs.length) { const row = cs.slice(i, i + 2).map((c) => manCo(c)), hs = row.map((o) => hgt([[o.b + '. ', 'b'], [o.d, '']], colW - 22, 9.4, 13.4)); const h = Math.max(...hs); d.ensure(h + 6); const top = d.y; row.forEach((o, j) => { const x = X0 + j * (colW + 16); badge(x + 7.5, top - 8.8, i + j + 1, ORG); d.y = top; runsAt([[o.b + '. ', 'b'], [o.d, '']], x + 22, colW - 22, 9.4, 13.4); }); d.y = top - h - 7; i += 2; } d.y -= 4; };
   /* ---- sampul ---- */
-  const lw = 330, lh = lw * img.h / img.w; d.c.push(`q ${lw} 0 0 ${lh.toFixed(2)} ${((W - lw) / 2).toFixed(2)} ${(H - 70 - lh).toFixed(2)} cm /Im1 Do Q`);
-  d.c.push(`${TEAL} rg 0 ${(H - 470).toFixed(2)} ${W} 200 re f`, `${ORG} rg 0 ${(H - 476).toFixed(2)} ${W} 6 re f 0 0 0 rg`);
-  ctr(H - 338, 'E-MANUAL APLIKASI', 30, 1, '1 1 1'); ctr(H - 372, 'RAPI · Ruang Kerja Terpadu BBSPJPPI', 15, 1, '1 1 1'); ctr(H - 398, 'Panduan Penggunaan Aplikasi', 11.5, 0, '0.86 0.95 0.93');
-  ctr(H - 440, all ? 'Edisi lengkap' : sup ? 'Edisi pilihan' : 'Edisi untuk peran ' + rn, 11, 1, '1 1 1');
-  const info = [['Disusun', tglPanjang(TODAY) + ', otomatis dari susunan menu aplikasi'], ['Cakupan', C.reduce((a, c) => a + c.items.length, 0) + ' menu dalam ' + C.length + ' bab, ditambah pendahuluan'], ['Peran pengguna', rn || '-'], ['Alamat aplikasi', 'e-rapi.my.id']];
-  let yy = H - 530; info.forEach(([a, b]) => { T(150, yy, a, 10, 1, '0.25 0.32 0.30'); T(250, yy, b, 10, 0); yy -= 18; });
-  ctr(118, 'BALAI BESAR STANDARDISASI DAN PELAYANAN JASA', 10.5, 1, TEAL); ctr(104, 'PENCEGAHAN PENCEMARAN INDUSTRI', 10.5, 1, TEAL);
-  ctr(88, 'Badan Standardisasi dan Kebijakan Jasa Industri · Kementerian Perindustrian', 8.5, 0, '0.35 0.35 0.35');
-  ctr(74, 'Jl. Ki Mangunsarkoro No. 6 Semarang 50136 · bbspjppi.kemenperin.go.id', 8.5, 0, '0.35 0.35 0.35');
-  d.c.push(`${TEAL} rg 0 0 ${W} 18 re f 0 0 0 rg`);
-  /* ---- daftar isi (halaman dicadangkan, diisi setelah isi selesai) ---- */
-  const toc = [{lv: 1, n: '1', t: 'Pendahuluan'}].concat(MAN_INTRO.map(([t], i) => ({lv: 2, n: '1.' + (i + 1), t})));
-  C.forEach((c, ci) => { toc.push({lv: 1, n: String(ci + 2), t: c.g}); let m = 0, s = 0; c.items.forEach((it) => { it.elv = it.lv === 3 && !m ? 2 : it.lv; if (it.elv === 2) { m++; s = 0; it.no = (ci + 2) + '.' + m; } else { s++; it.no = (ci + 2) + '.' + m + '.' + s; } toc.push({lv: it.elv, n: it.no, t: it.t, it}); }); });
-  const per = Math.floor((H - 72 - d.mb - 50) / 16.5), tocN = Math.ceil(toc.length / per), tocP = [];
-  for (let i = 0; i < tocN; i++) { d.newPage(); tocP.push(d.pages.length - 1); }
-  /* ---- isi ---- */
-  let first = true; const bab = (n, t) => { if (first) { d.newPage(); first = false; } else { d.y -= 18; d.ensure(230); } const top = d.y; d.c.push(`${TEAL} rg ${d.ml} ${(top - 58).toFixed(2)} ${d.cw.toFixed(2)} 58 re f`, `${ORG} rg ${d.ml} ${(top - 58).toFixed(2)} 5 58 re f 0 0 0 rg`); T(d.ml + 18, top - 22, 'BAB ' + n, 9.5, 1, '0.80 0.93 0.90'); T(d.ml + 18, top - 44, t, 18, 1, '1 1 1'); d.y = top - 76; return d.pages.length; };
-  const head = (no, t, lv) => { d.ensure(lv === 2 ? 70 : 54); d.y -= lv === 2 ? 8 : 4; const sz = lv === 2 ? 13 : 11.5; if (lv === 2) d.c.push(`${TEAL} rg ${d.ml} ${(d.y - 16).toFixed(2)} 3.5 16 re f 0 0 0 rg`); T(d.ml + (lv === 2 ? 11 : 0), d.y - 12.5, no + '  ' + t, sz, 1, TEAL); d.y -= lv === 2 ? 24 : 20; return d.pages.length; };
-  const sub = (t) => { d.ensure(36); T(d.ml, d.y - 11, t, 10, 1, '0.20 0.28 0.26'); d.y -= 16; };
-  const par = (t) => d.para([[t, '']], {sz: 10.2, lh: 1.42, align: 'justify', after: 6});
-  const list = (arr, num) => arr.forEach((x, i) => d.para([[x, '']], {sz: 10, lh: 1.38, ind: 6, hang: 16, label: num ? (i + 1) + '.' : '•', after: 3}));
-  const tips = (arr) => { if (!arr.length) return; const runs = arr.map((x, i) => [(i ? '\n' : '') + x, '']), L = d.layout([['Tips  ', 'b']].concat(runs), d.cw - 26, 9.5), h = L.length * 12.6 + 14; d.ensure(h + 6); d.y -= 4; const top = d.y;
-    d.c.push(`${LIGHT} rg ${d.ml} ${(top - h).toFixed(2)} ${d.cw.toFixed(2)} ${h.toFixed(2)} re f`, `${ORG} rg ${d.ml} ${(top - h).toFixed(2)} 3 ${h.toFixed(2)} re f 0 0 0 rg`); d.y = top - 6; d.drawLines(L, d.ml + 14, d.cw - 26, 9.5, 12.6, 'left'); d.y = top - h - 8; };
-  toc[0].p = bab(1, 'Pendahuluan'); MAN_INTRO.forEach(([t, ps], i) => { toc[i + 1].p = head('1.' + (i + 1), t, 2); ps.forEach(par); });
-  const pAcc = d.pages.length; d.y -= 2; sub('Menu yang dibahas dalam e-manual ini'); C.forEach((c) => list([c.g + ': ' + c.items.filter((x) => x.lv === 2).map((x) => x.t).join(', ')], false));
-  C.forEach((c, ci) => { toc.find((x) => x.lv === 1 && x.t === c.g).p = bab(ci + 2, c.g);
-    c.items.forEach((it) => { const M = manOf(it), e = toc.find((x) => x.it === it); e.p = head(it.no, it.t, it.elv); par(M.f);
-      if (M.l.length) { sub('Langkah penggunaan'); list(M.l, true); }
-      if (M.tabs.length) { sub('Tab pada menu ini'); list([M.tabs.join(', ')], false); }
-      tips(M.t || []); }); });
+  d.pages = []; d.newPage();
+  d.c.push(`${DARK} rg 0 0 ${W} ${H - 150} re f`, `${TEAL} rg 0 ${(H - 150).toFixed(2)} m ${W} ${(H - 150).toFixed(2)} l ${W} ${(H - 420).toFixed(2)} l 0 ${(H - 290).toFixed(2)} l h f`, `${ORG} rg 0 ${(H - 156).toFixed(2)} ${W} 6 re f 0 g`);
+  const lw = 290, lh0 = lw * logo.h / logo.w; d.c.push(`q ${lw} 0 0 ${lh0.toFixed(2)} ${((W - lw) / 2).toFixed(2)} ${(H - 22 - lh0).toFixed(2)} cm /${LOGO} Do Q`);
+  T(X0 + 6, H - 232, 'E-Manual', 46, 1, '1 1 1'); T(X0 + 8, H - 262, 'RAPI · Ruang Kerja Terpadu BBSPJPPI', 17, 1, ORG);
+  T(X0 + 8, H - 288, 'Panduan penggunaan aplikasi untuk pemasaran, layanan teknis,', 11, 0, '0.86 0.95 0.93'); T(X0 + 8, H - 303, 'layanan internal, kepegawaian, kerja sama dan monitoring.', 11, 0, '0.86 0.95 0.93');
+  const cov = SH.beranda ? await manImg('beranda') : null;
+  if (cov) { const sz = jpegSize(cov) || {w: SH.beranda.w, h: SH.beranda.h}, fw = 420, ih = fw * sz.h / sz.w, fx = (W - fw) / 2, fy = H - 352 - ih - 22, nm = d.addImg({data: cov, w: sz.w, h: sz.h});
+    d.c.push(`0.02 0.16 0.14 rg ${rr(fx + 5, fy - 7, fw, ih + 22, 9)} f`, `1 1 1 rg ${rr(fx, fy, fw, ih + 22, 9)} f`, `0.93 0.95 0.95 rg ${fx + 0.6} ${(fy + ih).toFixed(2)} ${fw - 1.2} 21 re f`, `0.98 0.42 0.36 rg ${circ(fx + 14, fy + ih + 11, 3.4)} f 0.99 0.74 0.18 rg ${circ(fx + 26, fy + ih + 11, 3.4)} f 0.30 0.78 0.45 rg ${circ(fx + 38, fy + ih + 11, 3.4)} f`, `1 1 1 rg ${rr(fx + 60, fy + ih + 5, fw - 120, 12, 6)} f 0 g`, `q ${fw.toFixed(2)} 0 0 ${ih.toFixed(2)} ${fx.toFixed(2)} ${fy.toFixed(2)} cm /${nm} Do Q`);
+    T(fx + 70, fy + ih + 8.2, 'e-rapi.my.id', 7, 0, MUTE); }
+  T(X0 + 6, 132, all ? 'Edisi lengkap' : sup ? 'Edisi pilihan' : 'Edisi peran ' + rn, 12, 1, '1 1 1');
+  T(X0 + 6, 115, 'Disusun ' + tglPanjang(TODAY) + ' · peran pengguna: ' + (rn || '-'), 9.5, 0, '0.74 0.86 0.83');
+  T(X0 + 6, 76, 'BALAI BESAR STANDARDISASI DAN PELAYANAN JASA PENCEGAHAN PENCEMARAN INDUSTRI', 8.6, 1, '1 1 1');
+  T(X0 + 6, 62, 'Kementerian Perindustrian · Jl. Ki Mangunsarkoro No. 6 Semarang · bbspjppi.kemenperin.go.id', 8, 0, '0.74 0.86 0.83');
+  d.c.push(`${ORG} rg ${X0 + 6} 96 40 3 re f 0 g`);
+  /* ---- daftar isi: halaman dicadangkan ---- */
+  const toc = [{lv: 1, n: 1, t: 'Pendahuluan'}];
+  C.forEach((c, ci) => { toc.push({lv: 1, n: ci + 2, t: c.g, c}); let m = 0, s = 0; c.items.forEach((it) => { it.elv = it.lv === 3 && !m ? 2 : it.lv; if (it.elv === 2) { m++; s = 0; it.no = (ci + 2) + '.' + m; } else { s++; it.no = (ci + 2) + '.' + m + '.' + s; } toc.push({lv: it.elv, n: it.no, t: it.t, it}); }); });
+  const rowH = (e) => e.lv === 1 ? 26 : 15.5; let tocN = 1, ty = H - d.mt - 74; toc.forEach((e) => { if (ty - rowH(e) < d.mb) { tocN++; ty = H - d.mt; } ty -= rowH(e); });
+  const tocP = []; for (let i = 0; i < tocN; i++) { d.newPage(); tocP.push(d.pages.length - 1); }
+  /* ---- bab ---- */
+  const bab = (n, t, lead) => { d.newPage(); const y = d.y - 30; T(X0, y, String(n), 34, 1, '0.55 0.62 0.60'); T(X0 + (n > 9 ? 56 : 40), y, t, 28, 1, INK); rule(y - 22); d.y = y - 46; if (lead) para(lead, {sz: 11.2, after: 12}); return d.pages.length; };
+  const head = (no, t, lv, need) => { d.ensure(Math.max(need || 0, lv === 2 ? 120 : 90)); d.y -= lv === 2 ? 10 : 6; const sz = lv === 2 ? 15 : 12.5, top = d.y; T(X0, top - sz, no, sz, 1, TEAL); T(X0 + twx(no, sz, 1) + 10, top - sz, t, sz, 1, INK); d.y = top - sz - (lv === 2 ? 9 : 7); if (lv === 2) d.c.push(`${LINE} RG 0.7 w ${X0} ${d.y.toFixed(2)} m ${(W - d.mr).toFixed(2)} ${d.y.toFixed(2)} l S 0 G`); d.y -= 12; return d.pages.length; };
+  /* pendahuluan */
+  toc[0].p = bab(1, 'Pendahuluan', 'RAPI mengumpulkan pekerjaan pemasaran, layanan teknis, layanan internal, kepegawaian, kerja sama dan monitoring kinerja BBSPJPPI dalam satu aplikasi. Data yang diisi di satu menu langsung dipakai menu lain, misalnya dashboard dan laporan.');
+  const FLOW = [['Pemasaran', 'Catat pelanggan, kirim kampanye dan penawaran.'], ['Penawaran → SPK', 'Penawaran dikoreksi, dikirim, lalu disetujui klien.'], ['Pelaksanaan', 'Jadwal, petugas dan proyek di menu layanan.'], ['Penerbitan', 'Sertifikat, laporan dan surat layanan.'], ['Monitoring', 'Dashboard, pendapatan dan kepuasan pelanggan.']];
+  { d.ensure(110); const top = d.y - 8, gw = CW / FLOW.length; d.c.push(`${TEAL} RG 1.6 w ${(X0 + 8).toFixed(2)} ${top.toFixed(2)} m ${(X0 + gw * (FLOW.length - 1) + 8).toFixed(2)} ${top.toFixed(2)} l S 0 G`); FLOW.forEach(([t, s], i) => { const x = X0 + gw * i; badge(x + 8, top, i + 1, TEAL, 8.6); T(x, top - 26, t, 10.5, 1, INK); d.y = top - 32; runsAt([[s, '']], x, gw - 10, 8.6, 12, MUTE); }); d.y = top - 92; }
+  MAN_INTRO.forEach(([t, ps]) => side(t, () => ps.forEach((p) => { runsAt([[p, '']], RX, RW, 10, 15); d.y -= 6; }), 60));
+  side('Tentang manual ini', () => { runsAt([['Susunan bab dan menu mengikuti menu aplikasi saat manual diunduh, jadi menu baru otomatis ikut. Gambar layar memakai ', ''], ['data contoh', 'b'], [': nama perusahaan, orang dan angkanya bukan data sebenarnya. Nomor oranye pada gambar dijelaskan tepat di bawahnya.', '']], RX, RW, 10, 15); }, 60);
+  side('Bab dalam manual ini', () => { C.forEach((c, ci) => { const t0 = d.y; T(RX, t0 - 11, String(ci + 2), 10, 1, TEAL); d.y = t0; runsAt([[c.g + ': ', 'b'], [c.items.filter((x) => x.elv === 2).map((x) => x.t).join(', '), '']], RX + 20, RW - 20, 9.4, 13.6); d.y -= 4; }); }, 60);
+  /* isi per menu */
+  for (let ci = 0; ci < C.length; ci++) { const c = C[ci]; toc.find((x) => x.lv === 1 && x.c === c).p = bab(ci + 2, c.g);
+    for (const it of c.items) { const M = manOf(it), e = toc.find((x) => x.it === it), m0 = SH[it.k]; e.p = head(it.no, it.t, it.elv, m0 ? 110 + Math.min(CW * m0.h / m0.w, 330) : 0); para(M.f, {after: 10});
+      if (m0) legend(await shot(it, 'Gambar ' + it.no + '  Tampilan ' + it.t + ' (data contoh)'));
+      if (M.l.length) side('Langkah penggunaan', () => steps(M.l, RX, RW), 50);
+      if (M.tabs.length) side('Tab pada menu', () => chips(M.tabs, RX, RW), 40);
+      if ((M.t || []).length) box('Tips', M.t, ORGL, ORG);
+      d.y -= 6; } }
   /* ---- isi daftar isi ---- */
-  tocP.forEach((pi, j) => { d.c = d.pages[pi]; d.y = H - 72; if (!j) { T(d.ml, d.y - 18, 'Daftar Isi', 18, 1, TEAL); d.c.push(`${ORG} rg ${d.ml} ${(d.y - 28).toFixed(2)} 46 3 re f 0 0 0 rg`); d.y -= 44; }
-    toc.slice(j * per, (j + 1) * per).forEach((e) => { const sz = e.lv === 1 ? 10.8 : e.lv === 2 ? 10 : 9.3, b = e.lv === 1, x = d.ml + (e.lv - 1) * 16, lab = (e.lv === 1 ? 'BAB ' + e.n + '   ' : e.n + '   ') + e.t, pg = String(e.p || ''), pw = tw(pg, sz, b), xe = W - d.mr;
-      if (e.lv === 1) d.y -= 4; const col = e.lv === 1 ? TEAL : e.lv === 3 ? '0.32 0.32 0.32' : null; T(x, d.y - 12, lab, sz, b, col);
-      const lwid = tw(winStr(lab), sz, b), dw = tw('.', sz, 0), n = Math.max(0, Math.floor((xe - pw - 6 - (x + lwid + 6)) / dw)); T(x + lwid + 4, d.y - 12, '.'.repeat(n), sz, 0, '0.65 0.65 0.65'); T(xe - pw, d.y - 12, pg, sz, b, col); d.y -= 16.5; }); });
+  let ti = 0; tocP.forEach((pi, j) => { d.c = d.pages[pi]; d.y = H - d.mt; if (!j) { const y = d.y - 30; T(X0, y, 'Daftar isi', 30, 1, INK); rule(y - 22); d.y = y - 44; }
+    const lim = d.mb + (j === tocP.length - 1 ? 0 : 0); while (ti < toc.length) { const e = toc[ti], h = rowH(e); if (d.y - h < lim) break; const pg = String(e.p || ''), xe = W - d.mr;
+      if (e.lv === 1) { const y = d.y - 17; T(X0, y, String(e.n), 13, 1, '0.55 0.62 0.60'); T(X0 + 30, y, e.t, 11.5, 1, INK); T(xe - tw(pg, 11, 1), y, pg, 11, 1, INK); d.c.push(`${LINE} RG 0.6 w ${X0} ${(d.y - h + 2).toFixed(2)} m ${xe.toFixed(2)} ${(d.y - h + 2).toFixed(2)} l S 0 G`); }
+      else { const x = X0 + 30 + (e.lv - 2) * 16, y = d.y - 11.5, sz = e.lv === 2 ? 9.6 : 9; T(x, y, e.n + '   ' + e.t, sz, 0, e.lv === 2 ? INK : MUTE); T(xe - tw(pg, sz, 0), y, pg, sz, 0, MUTE); }
+      d.y -= h; ti++; } });
   const fn = 'E-Manual RAPI BBSPJPPI' + (all ? '' : sup ? ' (pilihan)' : ' - ' + rn) + '.pdf';
   return saveFile(d.build(), fsafe(fn), 'E-manual diunduh');
 }
