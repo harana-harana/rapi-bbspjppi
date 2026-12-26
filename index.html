@@ -6476,9 +6476,10 @@ async function manLogo() {
   const u = b64u8(c.toDataURL('image/jpeg', 0.93)); return {data: u, w: c.width, h: c.height};
 }
 /* ---- gambar layar e-manual (data contoh), disimpan di manual/img ---- */
-let MAN_SHOTS = null;
-async function manShots() { if (MAN_SHOTS) return MAN_SHOTS; try { MAN_SHOTS = await (await fetch('manual/shots.json', {cache: 'no-cache'})).json(); } catch (e) { MAN_SHOTS = {}; } return MAN_SHOTS; }
-async function manImg(k) { try { const r = await fetch('manual/img/' + k.replace(/:/g, '_') + '.jpg'); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; } }
+let MAN_SHOTS = null, MAN_BASE = 'manual/';
+/* folder gambar: manual/ (bisa juga terunggah sebagai manual-e-rapi/manual/) */
+async function manShots() { if (MAN_SHOTS && Object.keys(MAN_SHOTS).length) return MAN_SHOTS; for (const b of ['manual/', 'manual-e-rapi/manual/']) { try { const r = await fetch(b + 'shots.json', {cache: 'no-cache'}); if (!r.ok) continue; const j = await r.json(); if (j && typeof j === 'object' && Object.keys(j).length) { MAN_BASE = b; return (MAN_SHOTS = j); } } catch (e) {} } return {}; }
+async function manImg(k) { try { const r = await fetch(MAN_BASE + 'img/' + k.replace(/:/g, '_') + '.jpg'); if (!r.ok) return null; const u = new Uint8Array(await r.arrayBuffer()); return u[0] === 0xFF && u[1] === 0xD8 ? u : null; } catch (e) { return null; } }
 const manTx = (s) => String(s || '').replace(/\s*→\s*/g, ' » ').replace(/[\u{1F000}-\u{1FFFF}\u2190-\u21FF\u2300-\u23FF\u2460-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();
 function manCo(c) { const L = manTx(c.label), l = L.toLowerCase();
   if (c.kind === 'tab') return {b: 'Tab halaman', d: L.split(' · ').filter(Boolean).join(', ') + '.'};
