@@ -6420,7 +6420,7 @@ const MAN = {
   s_sert: {f: 'Pemantauan Service Level Agreement / Standar Pelayanan Minimum sertifikasi: hari proses tiap klien dibandingkan standar per lembaga.', l: ['Proses berjalan: isi tanggal tiap tahap klien yang sedang diproses.', 'Rekap SPM: lihat persentase klien yang selesai sesuai standar.', 'Hari libur: perbarui daftar hari libur agar hitungan hari kerja benar.'], t: ['Rekap SPM ini otomatis dipakai pada tabel SLA di Dashboard layanan.']},
   h_halal: {f: 'Daftar klien Lembaga Pemeriksa Halal (LPH): data produk, tanggal audit, submit, sidang fatwa dan hasilnya.', l: ['Daftar klien: tambah klien dan lengkapi tahapan pemeriksaan.', 'Perlu dilengkapi: daftar klien yang datanya belum lengkap.', 'Rekap & unduh: rekap jumlah klien dan hasil sidang.'], t: ['Klien yang lulus sidang menjadi dasar jumlah laporan hasil pemeriksaan halal.']},
   zoom: {f: 'Peminjaman akun Zoom kantor untuk pegawai. Pemohon mengajukan lewat halaman publik; admin memproses permohonan, mengatur akun, host key dan pengingat.', l: ['Permohonan: periksa permohonan masuk, isi atau buat link Zoom, lalu setujui (Terjadwal).', 'Jadwal: lihat pemakaian akun per hari agar tidak bentrok.', 'Pengaturan: isi nama dan email akun, host key, link ruang tetap, jeda antar-rapat dan pesan untuk pemohon.', 'Pemohon menerima email berisi link, passcode, host key dan cara klaim host.'], t: ['Pemohon dapat klaim host sendiri dengan host key (Participants > Claim host).', 'Ganti host key secara berkala di profil Zoom, lalu perbarui di Pengaturan.']},
-  surat: {f: 'Penyusunan surat layanan sesuai Tata Naskah Dinas: surat layanan umum, surat pengantar lab subkon dan surat perizinan Pertamina, lengkap dengan alur koreksi level 1 dan 2, unduh Word/PDF dan penyimpanan ke Google Drive.', l: ['Pilih jenis surat, klik tombol surat baru, isi nomor urut agenda, hal, tujuan dan isi surat. Pratinjau tampil di sebelah kanan.', 'Pilih Pembuat (wajib, inisial untuk nama file), lalu Simpan & ajukan koreksi L1.', 'Pengoreksi memberi OK1 lalu OK2, atau mengembalikan dengan catatan (nomor revisi bertambah).', 'Setelah OK2, unduh atau simpan ke Drive, tandatangani, lalu unggah PDF bertanda tangan.'], t: ['Nama file Word: nomor_TAHAP_tgl.bln_INISIAL_keterangan; berganti otomatis saat OK1 dan OK2.', 'Surat lab subkon dapat mengambil rincian sampel dari modul Pengambilan contoh (BAPC).']},
+  surat: {f: 'Penyusunan surat layanan sesuai Tata Naskah Dinas: surat layanan umum, surat pengantar lab subkon dan surat perizinan Pertamina, lengkap dengan alur koreksi level 1 dan 2, unduh Word/PDF dan penyimpanan ke Google Drive.', l: ['Pilih jenis surat, klik tombol surat baru, isi nomor urut agenda, hal, tujuan dan isi surat. Pratinjau tampil di sebelah kanan.', 'Pilih Pembuat (wajib, inisial untuk nama file), lalu Simpan & ajukan koreksi L1.', 'Pengoreksi memberi OK1 lalu OK2, atau mengembalikan dengan catatan (nomor revisi bertambah).', 'Setelah OK2, unduh atau simpan ke Drive, tandatangani, lalu unggah PDF bertanda tangan.'], t: ['Lampiran berkas (Word, Excel, PDF atau gambar) ditambahkan di bagian bawah form dan otomatis digabung setelah surat saat unduh Word/PDF dan Simpan ke Drive. Centang Sesuaikan tata naskah dinas agar diberi kepala lampiran, nomor halaman dan tanda tangan.', 'Nama file Word: nomor_TAHAP_tgl.bln_INISIAL_keterangan; berganti otomatis saat OK1 dan OK2.', 'Surat lab subkon dapat mengambil rincian sampel dari modul Pengambilan contoh (BAPC).']},
   pegawai: {f: 'Data pegawai BBSPJPPI yang dipakai di berbagai modul (penandatangan, PIC, peserta kegiatan).', l: ['Cari pegawai, tambah atau ubah data jabatan, unit dan kontak.', 'Impor dari Excel bila ada pembaruan data massal.'], t: ['Data pribadi pegawai hanya tampil untuk peran yang berhak.']},
   dinasumum: {f: 'Pengajuan dan pencatatan exit permit serta Surat Perintah Perjalanan Dinas (SPPD).', l: ['Buat pengajuan baru, isi tujuan, tanggal dan pegawai yang berangkat.', 'Unduh dokumen yang diperlukan dan pantau statusnya.'], t: []},
   ppc: {f: 'Database petugas (PPC) untuk perizinan kerja di Pertamina: identitas, MCU, HSSE passport, badge dan tim APD. Menjadi sumber lampiran dan Excel di surat perizinan Pertamina.', l: ['Impor data pekerja dari Excel atau tambah satu per satu.', 'Perbaiki baris bertanda peringatan (data belum lengkap atau tidak valid).', 'Atur tim APD tiap pekerja (air, udara, CEMS, safety man).', 'Ekspor ke template Pertamina terbaru langsung dari menu ini atau dari surat perizinan.'], t: ['Database ini berisi data pribadi (KTP, BPJS); jangan diunggah ke tempat publik.']},
@@ -6652,7 +6652,7 @@ const XS_ISI2SUB = 'Pada sertifikat mohon dicantumkan kode contoh aslinya dan di
 const XS_ISIUMUM = XS_INTRO + '\n…\nDemikian, atas perhatian dan kerjasama Bapak/Ibu kami sampaikan terima kasih.';
 
 const xsDoc = (id) => (S.slset || []).find((x) => x.id === id);
-function xsCfg() { const c = xsDoc('cfg') || {}; return {base: c.base || '', nara: c.nara || XS_NARA0, ttd: c.ttd && c.ttd.length ? c.ttd : XS_TTD0, pt: Object.assign({}, XS_PT0, c.pt || {})}; }
+function xsCfg() { const c = xsDoc('cfg') || {}; return {base: c.base || '', nara: c.nara || XS_NARA0, ttd: c.ttd && c.ttd.length ? c.ttd : XS_TTD0, pt: Object.assign({}, XS_PT0, c.pt || {}), lh: c.lh || ''}; }
 const xsTtd = (k) => { const T = xsCfg().ttd; return T.find((t) => t.k === k) || T[0]; };
 function xsLabs() { const M = {}; XS_LAB0.forEach((l, i) => M[l.id] = Object.assign({u: i}, l)); (S.slset || []).filter((x) => /^lab_/.test(x.id)).forEach((x) => M[x.id] = Object.assign({u: 99}, M[x.id] || {}, x)); return Object.values(M).filter((l) => !l.hapus).sort((a, b) => (a.u - b.u) || String(a.s).localeCompare(String(b.s))); }
 function xsFmts() { const M = {}; Object.entries(XS_FMT0).forEach(([k, f], i) => M[k] = Object.assign({k, u: i, bawaan: true}, f)); (S.slset || []).filter((x) => /^fmt_/.test(x.id)).forEach((x) => { const k = x.id.slice(4); M[k] = Object.assign({k, u: M[k] ? M[k].u : 50}, M[k] || {}, x, {ubah: true}); }); return Object.values(M).filter((f) => !f.hapus).sort((a, b) => a.u - b.u); }
@@ -6790,8 +6790,9 @@ async function xsDrive(id) {
   S.xsbusy = id; render(); toast('Menyimpan ke Google Drive…');
   try {
     const F = await xsFolders(m, s), up = async (title, parentId, blob, mime) => { const r = await gdCall(m, 'create_file', {title, parentId, base64Content: await b64(blob), contentMimeType: mime, disableConversionToGoogleType: true}); return {name: title, url: r.viewUrl || '', id: r.id || ''}; };
-    const doc = await up(xsFname(s, 'docx'), F.fW, xsDocx(s), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-    const pdf = await up(xsFname(s, 'pdf'), F.fN, xsPdf(s), 'application/pdf');
+    const doc = await up(xsFname(s, 'docx'), F.fW, await xsDocxL(s), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    const pdf = await up(xsFname(s, 'pdf'), F.fN, await xsPdfL(s), 'application/pdf');
+    if ((s.lampF || []).some((m) => !(m.drive && m.drive.id)) && s.doc !== 'apd') { const LF = JSON.parse(JSON.stringify(s.lampF)); let ch = 0; for (let i = 0; i < LF.length; i++) { const m = LF[i]; if (m.drive && m.drive.id) continue; const r = await XSLDB.get(m.id); if (!r) continue; const MIME = {docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: XLSX_MIME, pdf: 'application/pdf'}; const u = await up(fsafe(xsNo(s).replace(/\//g, '-') + ' - Lampiran ' + (LF.length > 1 ? xslRom(i + 1) + ' - ' : '') + m.nama), F.fW, new Blob([r.data]), MIME[m.tipe] || (/png$/i.test(m.nama) ? 'image/png' : 'image/jpeg')); m.drive = {id: u.id, url: u.url}; ch++; } if (ch) { const cur = (S.surat || []).find((x) => x.id === id) || s, o = Object.assign({}, cur, {lampF: LF}); delete o.id; await store.put('surat', id, clean(o)); } }
     let xls = null; const W = xsWorkers(s); if (s.jenis === 'pertamina' && W.length && s.doc !== 'apd') { const X = await xpXlsx(W); xls = []; for (let i = 0; i < X.length; i++) xls.push(await up(xsFname(s, 'xlsx', ' - Template Pekerja Vendor' + (X.length > 1 ? ` (${i + 1})` : '')), F.fW, X[i], XLSX_MIME)); const mb = s.lmcu ? xsMcuXlsx(s) : null; if (mb) xls.push(await up(xsFname(s, 'xlsx', ' - Data PPC MCU dan HSSE'), F.fW, mb, XLSX_MIME)); }
     await xsSetDrive(id, {doc, pdf, xls, fS: F.fS, path: F.path, at: TODAY, err: '', stale: false});
     toast('Word dan PDF tersimpan di Drive');
@@ -6871,6 +6872,7 @@ ${A ? '' : J === 'subkon' ? `${f('jsam', 'Jenis sampel (untuk kalimat pembuka)',
 <div class="row" style="margin-top:8px"><label>Penandatangan<select data-xss="ttd">${c.ttd.map((x) => `<option value="${esc(x.k)}"${x.k === s.ttd ? ' selected' : ''}>${esc([x.an, x.jab, x.nama].filter(Boolean).join(' '))}</option>`).join('')}</select></label>${J === 'pertamina' && !A ? f('sigPre', 'Baris di atas a.n.', c.pt.sigPre) : ''}</div>
 ${J === 'pertamina' && !A ? `${ta('meng', 'Kolom "Mengetahui" (kosongkan bila tidak ada)', 4)}<label style="display:block;margin-top:4px">Letak kolom Mengetahui<select data-xss="mpos"><option value="kiri"${s.mpos !== 'kanan' ? ' selected' : ''}>Kiri (BBSPJPPI di kanan)</option><option value="kanan"${s.mpos === 'kanan' ? ' selected' : ''}>Kanan (BBSPJPPI di kiri)</option></select></label>` : ''}
 ${A ? '' : ta('tem', 'Tembusan (satu per baris, kosongkan bila tidak ada)', 2)}
+${A ? '' : xslUI(s)}
 ${pick}
 <div class="row" style="margin-top:8px;align-items:flex-end"><label style="flex:0 1 230px">Pembuat <b style="color:#c0392b">*</b><select data-xss="pemb"${s.pemb ? '' : ' style="border-color:#e07a00;background:var(--org2)"'}><option value="">Pilih…</option>${PEMB.map(([k, n]) => `<option value="${k}"${s.pemb === k ? ' selected' : ''}>${k} = ${esc(n)}</option>`).join('')}</select></label>${f('fket', 'Keterangan nama file', xsKet(Object.assign({}, s, {fket: ''})), {st: 'flex:2 1 220px'})}</div><div class="note" style="margin:2px 0 0">Nama file Word: <span id="xsfnm">${esc(xsFname(s, 'docx'))}</span><br>Tahap ${xsStage(s)}${s.rev ? ' · Rev ' + s.rev : ''} · ${XS_STL[xsSt(s)][0]}. Nama file berganti otomatis saat OK1 dan OK2.</div>
 ${J === 'pertamina' && canWrite() ? `<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="xsfmtsave">💾 Simpan sebagai format "${esc((fmts.find((x) => x.k === s.fmt) || {}).nm || '')}"</button><button class="btn sm" data-act="xsfmtnew">＋ Simpan sebagai format baru</button></div>` : ''}
@@ -6878,9 +6880,12 @@ ${J === 'pertamina' && canWrite() ? `<div class="row" style="gap:6px;margin-top:
 }
 /* rincian sampel lab subkon: ambil dari modul Pengambilan contoh (BAPC), tetap bisa diisi manual */
 function xsBpPick(s) {
-  const F = (S.ppcform || []).filter((f) => (f.sampel || []).length).sort((a, b) => (b.tgl || '').localeCompare(a.tgl || '')).slice(0, 200);
-  if (!F.length) return '<div class="note" style="margin:2px 0 6px">Isi tabel manual, atau catat dulu pengambilan contoh di Sertifikasi › Pengambilan contoh (BAPC) supaya bisa diambil dari sini.</div>';
-  return `<div class="row" style="gap:6px;align-items:flex-end;margin:4px 0 6px"><label style="flex:1 1 260px">Ambil dari pengambilan contoh (BAPC)<select id="xsbpsel"><option value="">Pilih BAPC…</option>${F.map((f) => `<option value="${esc(f.id)}">${esc([f.kode, f.pt, f.tgl ? tglPanjang(f.tgl) : '', (f.sampel || []).length + ' contoh'].filter(Boolean).join(' · '))}</option>`).join('')}</select></label><button class="btn sm pri" data-act="xsbpadd">➕ Tambahkan ke tabel</button></div><div class="note" style="margin:0 0 6px">Satu kode LS jadi satu baris: kode contoh, jumlah, jenis (tipe dan merek) dan parameter terisi otomatis. Baris tetap bisa diubah, ditambah atau dihapus manual.</div>`;
+  const ALL = (S.ppcform || []).filter((f) => (f.sampel || []).length).sort((a, b) => (b.tgl || '').localeCompare(a.tgl || ''));
+  if (!ALL.length) return '<div class="note" style="margin:2px 0 6px">Isi tabel manual, atau catat dulu pengambilan contoh di Sertifikasi › Pengambilan contoh (BAPC) supaya bisa diambil dari sini.</div>';
+  const O = S.xsbpo, opt = (f) => `<option value="${esc(f.id)}">${esc([f.kode, f.pt, f.tgl ? tglPanjang(f.tgl) : '', (f.sampel || []).length + ' contoh'].filter(Boolean).join(' · '))}</option>`;
+  let F = ALL.slice(0, 10), extra = '';
+  if (O) { F = ALL.filter((f) => { const m = String(f.tgl || '').slice(0, 7); return (!O.a || m >= O.a) && (!O.z || m <= O.z); }); extra = `<div class="row" style="gap:8px;margin:6px 0 0"><label style="flex:1 1 150px">Dari bulan<input type="month" data-xsbpo="a" value="${esc(O.a || '')}"></label><label style="flex:1 1 150px">Sampai bulan<input type="month" data-xsbpo="z" value="${esc(O.z || '')}"></label></div><div class="note" style="margin:2px 0 0">${F.length ? F.length + ' BAPC pada rentang ini. Pilih di daftar di atas.' : 'Tidak ada BAPC pada rentang ini.'}</div>`; }
+  return `<div class="row" style="gap:6px;align-items:flex-end;margin:4px 0 4px"><label style="flex:1 1 260px">Ambil dari pengambilan contoh (BAPC)<select id="xsbpsel"><option value="">${O ? 'Pilih BAPC pada rentang bulan…' : ALL.length > 10 ? 'Pilih BAPC (10 terbaru)…' : 'Pilih BAPC…'}</option>${F.map(opt).join('')}</select></label><button class="btn sm pri" data-act="xsbpadd">➕ Tambahkan ke tabel</button></div>${ALL.length > 10 || O ? `<button class="linkb" data-act="xsbpold" style="margin:0 0 2px">${O ? '← Kembali ke 10 BAPC terbaru' : '🔎 Cari BAPC yang lebih lama (pilih rentang bulan)'}</button>` : ''}${extra}<div class="note" style="margin:4px 0 6px">Satu kode LS jadi satu baris: kode contoh, jumlah, jenis (tipe dan merek) dan parameter terisi otomatis. Baris tetap bisa diubah, ditambah atau dihapus manual.</div>`;
 }
 function xsBpRows(s, f) {
   const h = xsHead(s), au = xsAuto(h), cols = h.slice(au ? 1 : 0).map((x) => String(x).toLowerCase()), par = f.param || (f.standar ? f.standar + ' (lengkap)' : '');
@@ -6908,6 +6913,7 @@ function xsSetPage() {
   const inp = (id, l, v, ph, st) => `<label${st ? ` style="${st}"` : ''}>${l}<input id="${id}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"${w ? '' : ' disabled'}></label>`;
   return `<div class="card"><h3 style="margin-top:0">Folder Google Drive</h3><p class="note">Buat folder (mis. <b>SURAT LAYANAN</b>) di Google Drive <b>bbtppi.kemenperin@gmail.com</b>, salin link-nya lalu tempel di sini. Isi folder disusun otomatis: tahun › (Pengantar lab subkon / Perizinan Pertamina) › bulan › <i>ms word</i>, <i>not signed</i>, <i>signed</i>.</p>
 <div class="row" style="align-items:flex-end;gap:8px">${inp('xsbase', 'Link atau ID folder', c.base, 'https://drive.google.com/drive/folders/…', 'flex:1 1 300px')}${w ? '<button class="btn pri" data-act="xsbasesave">Simpan</button>' : ''}</div>${c.base ? `<p class="note"><a href="https://drive.google.com/drive/folders/${esc(c.base)}" target="_blank" rel="noopener">Buka folder di Drive ↗</a></p>` : ''}</div>
+<div class="card"><h3 style="margin-top:0">Kepala lampiran (tata naskah dinas)</h3><p class="note">Dipakai pada lampiran berkas yang dicentang "Sesuaikan tata naskah dinas": LAMPIRAN (I, II, …), baris di bawah ini, lalu NOMOR dan TANGGAL surat.</p><div class="row" style="align-items:flex-end;gap:8px">${inp('xslh', 'Baris kedua kepala lampiran', c.lh || XS_LH0, XS_LH0, 'flex:1 1 300px')}${w ? '<button class="btn pri" data-act="xslhsave">Simpan</button>' : ''}</div></div>
 <div class="card"><h3 style="margin-top:0">Penandatangan</h3><div class="scroll"><table><thead><tr><th>a.n.</th><th>Jabatan</th><th>Nama</th><th></th></tr></thead><tbody>${c.ttd.map((t, i) => `<tr><td><input id="xsta_${i}" value="${esc(t.an)}" placeholder="a.n. Kepala,"${w ? '' : ' disabled'}></td><td><input id="xstj_${i}" value="${esc(t.jab)}"${w ? '' : ' disabled'}></td><td><input id="xstn_${i}" value="${esc(t.nama)}" style="min-width:240px"${w ? '' : ' disabled'}></td><td>${w && c.ttd.length > 1 ? `<button class="btn sm" data-act="xsttddel" data-i="${i}">✕</button>` : ''}</td></tr>`).join('')}</tbody></table></div>${w ? '<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-act="xsttdadd">+ Penandatangan</button><button class="btn sm pri" data-act="xsttdsave">Simpan penandatangan</button></div>' : ''}<p class="note">Sesuai Tata Naskah Dinas Kemenperin: tulis "a.n. Kepala," untuk atas nama, jabatan diakhiri koma, lalu nama lengkap.</p></div>
 <div class="card"><h3 style="margin-top:0">Lab subkon</h3><p class="note">Dipakai sebagai tujuan surat lab subkon (Yth., alamat dan Up.).</p>
 <div class="row" style="align-items:flex-end;gap:8px">${inp('xsnara', 'Narahubung invoice ({NARAHUBUNG})', c.nara, XS_NARA0, 'flex:1 1 300px')}${w ? '<button class="btn sm pri" data-act="xsnarasave">Simpan</button>' : ''}</div>
@@ -6945,6 +6951,10 @@ document.addEventListener('change', async (e) => { const t = e.target; if (!t ||
   if ((t.dataset.xso != null || t.dataset.xsx != null) && t.tagName === 'SELECT' && S.xse) { xsSaveDraft(); render(); return; }
   if (t.id === 'xsapdlogo') { const f = t.files && t.files[0]; t.value = ''; if (f) await xsLogoUpload(f); return; }
   if (t.dataset.xptim != null) { if (!canWrite()) return; const p = (S.ppc || []).find((x) => x.id === t.dataset.xptim); if (p) { const o = Object.assign({}, p, {tim: t.value, at: TODAY}); delete o.id; await store.put('ppc', p.id, o); } return; }
+  if (t.id === 'xslfile') { const fs = [...(t.files || [])]; t.value = ''; if (fs.length) await xslAdd(fs); return; }
+  if (t.dataset.xslre != null) { const f = t.files && t.files[0]; const id = t.dataset.xslre; t.value = ''; if (f) await xslAdd([f], id); return; }
+  if (t.dataset.xsltnd != null && S.xse) { const m = (S.xse.lampF || []).find((x) => x.id === t.dataset.xsltnd); if (m) { m.tnd = t.checked; xsSaveDraft(); } return; }
+  if (t.dataset.xsbpo != null) { S.xsbpo = Object.assign({}, S.xsbpo || {}, {[t.dataset.xsbpo]: t.value}); render(); return; }
   if (t.dataset.xsup != null) { const f = t.files && t.files[0]; if (f && canWrite()) await xsUpSigned(t.dataset.xsup, f); t.value = ''; return; }
   if (t.dataset.xl != null) { if (!canWrite()) return; const id = t.dataset.xl, l = xsLabs().find((x) => x.id === id) || {id}, o = Object.assign({}, l, {[t.dataset.k]: t.value.trim()}); delete o.id; await store.put('slset', id, o); return; }
   if (t.id === 'xpfile') { const f = t.files && t.files[0]; t.value = ''; if (f) await xpImport(f); return; }
@@ -6955,7 +6965,7 @@ document.addEventListener('change', async (e) => { const t = e.target; if (!t ||
   if (t.dataset.xph != null && S.xpe) { const H = new Set(xpHz(S.xpe.hazard)); t.checked ? H.add(t.dataset.xph) : H.delete(t.dataset.xph); S.xpe.hazard = [...H].join(', '); return; }
 });
 async function xsAct(a, b) {
-  const id = b.dataset.id, W = new Set(['xsnew', 'xsedit', 'xscopy', 'xssave', 'xsgd', 'xsdel', 'xsbasesave', 'xsttdadd', 'xsttddel', 'xsttdsave', 'xsnarasave', 'xslabadd', 'xslabdel', 'xsptsave', 'xsfmtsave', 'xsfmtnew', 'xsfmtreset', 'xsfmtdel', 'xsapdsave', 'xsapddel', 'xsapdadd']);
+  const id = b.dataset.id, W = new Set(['xsnew', 'xsedit', 'xscopy', 'xssave', 'xsgd', 'xsdel', 'xsbasesave', 'xsttdadd', 'xsttddel', 'xsttdsave', 'xsnarasave', 'xslabadd', 'xslabdel', 'xsptsave', 'xsfmtsave', 'xsfmtnew', 'xsfmtreset', 'xsfmtdel', 'xsapdsave', 'xsapddel', 'xsapdadd', 'xsldel', 'xslmv', 'xslhsave']);
   if (W.has(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
   const find = () => (S.surat || []).find((x) => x.id === id);
   if (a === 'xstab') { S.xst = b.dataset.k; S.xse = null; S.xsm = null; if (b.closest('#nav')) { $('side').classList.remove('open'); $('mbtn').setAttribute('aria-expanded', 'false'); } if (location.hash !== '#surat') location.hash = 'surat'; else render(); scrollTo(0, 0); return; }
@@ -6965,6 +6975,10 @@ async function xsAct(a, b) {
   if (a === 'xscopy') { const s = find(); if (s) { const c = JSON.parse(JSON.stringify(s)); delete c.id; delete c.drive; c.noUrut = ''; c.tgl = TODAY; c.fket = ''; c.st = 'draf'; c.ok1 = c.ok2 = ''; c.rev = 0; c.log = []; c.dibuat = ''; S.xse = c; xsSaveDraft(); render(); scrollTo(0, 0); } return; }
   if (a === 'xsback') { if (S.xse && !S.xse.id && !confirm('Tutup formulir? Draf tetap tersimpan di perangkat ini.')) return; S.xse = null; render(); return; }
   if (a === 'xsrow') { const h = xsHead(S.xse), nc = Math.max(1, h.length - (xsAuto(h) ? 1 : 0)); (S.xse.rows = S.xse.rows || []).push(Array(nc).fill('')); render(); return; }
+  if (a === 'xsbpold') { const y = TODAY.slice(0, 4); S.xsbpo = S.xsbpo ? null : {a: (+y - 1) + '-01', z: TODAY.slice(0, 7)}; render(); return; }
+  if (a === 'xsldel' && S.xse) { const L = S.xse.lampF || [], i = +b.dataset.i; if (!L[i] || !confirm('Hapus lampiran "' + L[i].nama + '" dari surat ini?')) return; L.splice(i, 1); xslAutoLamp(S.xse); xsSaveDraft(); render(); return; }
+  if (a === 'xslmv' && S.xse) { const L = S.xse.lampF || [], i = +b.dataset.i, j = i + (+b.dataset.d); if (!L[i] || !L[j]) return; [L[i], L[j]] = [L[j], L[i]]; xsSaveDraft(); render(); return; }
+  if (a === 'xslhsave') { await xsCfgPatch({lh: val('xslh').trim()}); toast('Kepala lampiran disimpan'); return; }
   if (a === 'xsbpadd') { const sel = $('xsbpsel'), f = sel && (S.ppcform || []).find((x) => x.id === sel.value); if (!f) { toast('Pilih BAPC dulu'); return; } const s = S.xse, add = xsBpRows(s, f); if (!add.length) { toast('Tabel belum punya kolom. Atur judul kolom lab di ⚙ Pengaturan.'); return; }
     s.rows = (s.rows || []).filter((r) => (r || []).some((v) => String(v || '').trim())).concat(add); if (!String(s.jsam || '').trim() && f.komoditi) s.jsam = String(f.komoditi).toLowerCase(); xsSaveDraft(); render(); toast(add.length + ' baris dari ' + (f.kode || 'BAPC') + ' ditambahkan'); return; }
   if (a === 'xsrowdel') { S.xse.rows.splice(+b.dataset.i, 1); render(); return; }
@@ -6989,8 +7003,9 @@ async function xsAct(a, b) {
     if (s.drive && s.drive.doc) s.drive = Object.assign({}, s.drive, {stale: true});
     await store.put('surat', id, clean(Object.assign(s, {at: TODAY}))); toast(a === 'xsaju' ? 'Diajukan ke pengoreksi' : a === 'xsok' ? 'OK' + lv + ' disimpan' : 'Dikembalikan ke pembuat'); render(); return; }
   if (a === 'xsdl' || a === 'xsdlx') { const s = a === 'xsdl' ? find() : S.xse; if (!s) return; const k = b.dataset.k;
-    if (k === 'docx') return saveFile(xsDocx(s), xsFname(s, 'docx'), 'Word diunduh');
-    if (k === 'pdf') return saveFile(xsPdf(s), xsFname(s, 'pdf'), 'PDF diunduh');
+    if ((k === 'docx' || k === 'pdf') && (s.lampF || []).length && s.doc !== 'apd') toast('Menggabung lampiran…');
+    if (k === 'docx') return saveFile(await xsDocxL(s), xsFname(s, 'docx'), 'Word diunduh');
+    if (k === 'pdf') return saveFile(await xsPdfL(s), xsFname(s, 'pdf'), 'PDF diunduh');
     if (k === 'mcux') { const b = xsMcuXlsx(s); return b ? saveFile(b, xsFname(s, 'xlsx', ' - Data PPC MCU dan HSSE'), 'Excel Data PPC diunduh') : toast('Centang lampiran MCU dan pilih pekerja dulu'); }
     const X = await xpXlsx(xsWorkers(s)); for (let i = 0; i < X.length; i++) await saveFile(X[i], xsFname(s, 'xlsx', ' - Template Pekerja Vendor' + (X.length > 1 ? ` (${i + 1})` : '')), 'Excel diunduh'); return; }
   if (a === 'xsgd') return xsDrive(id);
@@ -7250,6 +7265,195 @@ async function xpAct(a, b) {
   if (a === 'xptplreset') { if (!confirm('Kembali memakai format bawaan (per Desember 2026)?')) return; for (const o of (S.slset || []).filter((x) => /^ppctpl/.test(x.id))) await store.del('slset', o.id); XP_TC = null; XP_TP = null; render(); return; }
 }
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act^="xs"],[data-act^="xp"]'); if (!b) return; const a = b.dataset.act; e.preventDefault(); try { if (a.startsWith('xs')) await xsAct(a, b); else await xpAct(a, b); } catch (er) { console.error(er); toast('Terjadi kesalahan: ' + (er.message || er)); } });
+
+/* ---------- lampiran berkas surat layanan: Word, Excel, PDF, gambar ---------- */
+const XS_LH0 = 'SURAT KEPALA BALAI BESAR STANDARDISASI DAN PELAYANAN JASA PENCEGAHAN PENCEMARAN INDUSTRI';
+const XSL_ACC = '.docx,.xlsx,.xls,.csv,.pdf,.jpg,.jpeg,.png,.gif,.webp';
+const xslType = (n) => { n = String(n || '').toLowerCase(); return /\.docx$/.test(n) ? 'docx' : /\.(xlsx|xls|csv)$/.test(n) ? 'xlsx' : /\.pdf$/.test(n) ? 'pdf' : /\.(jpe?g|png|gif|webp)$/.test(n) ? 'img' : ''; };
+const XSL_TN = {docx: 'Word', xlsx: 'Excel', pdf: 'PDF', img: 'Gambar'};
+const xslRom = (n) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
+const xslKb = (b) => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+/* simpanan berkas di perangkat (IndexedDB) */
+const XSLDB = (() => { let p; const open = () => p || (p = new Promise((ok, no) => { const r = indexedDB.open('rapi-lamp', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => { p = null; no(r.error); }; }));
+  const tx = async (m, fn) => { const db = await open(); return new Promise((ok, no) => { const t = db.transaction('f', m), q = fn(t.objectStore('f')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }); };
+  return {get: (k) => tx('readonly', (s) => s.get(k)).catch(() => null), put: (k, v) => tx('readwrite', (s) => s.put(v, k)), del: (k) => tx('readwrite', (s) => s.delete(k)).catch(() => null)}; })();
+S.xslHave = S.xslHave || {};
+async function xslCheck(L) { const need = (L || []).filter((m) => S.xslHave[m.id] === undefined); if (!need.length) return; for (const m of need) S.xslHave[m.id] = !!(await XSLDB.get(m.id)); render(); }
+function xslAutoLamp(s) { const n = (s.lampF || []).length, cur = String(s.lamp || '').trim(); if (!cur || cur === '-' || /^\d+ \(\S+\) berkas$/.test(cur)) s.lamp = n ? `${n} (${['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'][n] || n}) berkas` : '-'; }
+function xslUI(s) {
+  const L = s.lampF || []; xslCheck(L);
+  const rows = L.map((m, i) => { const have = S.xslHave[m.id], dl = m.drive && m.drive.url;
+    return `<div class="it" style="grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px"><span class="tag" style="min-width:58px;text-align:center">${L.length > 1 ? 'Lamp. ' + xslRom(i + 1) : 'Lampiran'}</span><div style="min-width:0"><b style="overflow-wrap:anywhere">${esc(m.nama)}</b> <span class="tag">${XSL_TN[m.tipe] || m.tipe}</span> <span class="note" style="margin:0">${xslKb(m.size || 0)}</span>
+<label style="display:flex;gap:6px;align-items:center;margin:4px 0 0;font-weight:500"><input type="checkbox" data-xsltnd="${esc(m.id)}"${m.tnd ? ' checked' : ''} style="width:auto"> Sesuaikan tata naskah dinas</label>
+${have === false ? `<div class="note" style="margin:2px 0 0;color:#a4441c">Berkas tidak ada di perangkat ini, jadi belum bisa digabung.${dl ? ` <a href="${esc(dl)}" target="_blank" rel="noopener">Buka di Drive ↗</a>, unduh, lalu` : ''} <label style="display:inline;cursor:pointer;color:var(--teal2);text-decoration:underline;margin:0">unggah ulang<input type="file" accept="${XSL_ACC}" data-xslre="${esc(m.id)}" hidden></label>.</div>` : dl ? `<div class="note" style="margin:2px 0 0"><a href="${esc(dl)}" target="_blank" rel="noopener">Berkas asli di Drive ↗</a></div>` : ''}</div>
+<div class="row" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-act="xslmv" data-i="${i}" data-d="-1"${i ? '' : ' disabled'} aria-label="Naikkan">↑</button><button class="btn sm" data-act="xslmv" data-i="${i}" data-d="1"${i < L.length - 1 ? '' : ' disabled'} aria-label="Turunkan">↓</button><button class="btn sm" data-act="xsldel" data-i="${i}" aria-label="Hapus lampiran">✕</button></div></div>`; }).join('');
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)"><b>Lampiran berkas</b><div class="note" style="margin:2px 0 6px">Word (.docx), Excel, PDF atau gambar. Digabung setelah surat saat unduh Word/PDF dan Simpan ke Drive, sesuai urutan di bawah.</div>${rows}
+<label class="btn sm" style="cursor:pointer;display:inline-flex;width:auto;margin:6px 0 0">⬆ Tambah lampiran<input type="file" multiple accept="${XSL_ACC}" id="xslfile" hidden></label>
+${L.length ? `<div class="note" style="margin:6px 0 0"><b>Tata naskah dinas</b>: diberi kepala lampiran (LAMPIRAN, nomor dan tanggal surat), huruf dan margin surat, nomor halaman lampiran dan tanda tangan di akhir. Tanpa centang, isi dipertahankan apa adanya; khusus Word/Excel tampilannya disusun ulang sehingga bisa sedikit berbeda dari berkas aslinya. Lampiran PDF di unduhan Word disisipkan sebagai gambar per halaman.</div>` : ''}</div>`;
+}
+async function xslAdd(files, reId) {
+  const s = S.xse; if (!s) return; s.lampF = s.lampF || [];
+  for (const f of files) { const t = xslType(f.name); if (!t) { toast(/\.doc$/i.test(f.name) ? 'Simpan dulu sebagai .docx (Word 2007 ke atas)' : 'Jenis berkas tidak didukung: ' + f.name); continue; } if (f.size > 25 * 1048576) { toast('Berkas terlalu besar (maks. 25 MB): ' + f.name); continue; }
+    const buf = await f.arrayBuffer();
+    if (reId) { const m = s.lampF.find((x) => x.id === reId); if (!m) return; await XSLDB.put(reId, {data: buf, nama: f.name}); Object.assign(m, {nama: f.name, tipe: t, size: f.size}); S.xslHave[reId] = true; toast('Berkas lampiran dimuat ulang'); break; }
+    const id = 'lf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await XSLDB.put(id, {data: buf, nama: f.name}); S.xslHave[id] = true;
+    s.lampF.push({id, nama: f.name, tipe: t, size: f.size, tnd: true}); }
+  xslAutoLamp(s); xsSaveDraft(); render();
+}
+async function xslItems(s) { const out = []; for (const m of s.lampF || []) { const r = await XSLDB.get(m.id); out.push({m, data: r ? new Uint8Array(r.data) : null}); } return out; }
+const xslHead = (s, i, n) => [n > 1 ? 'LAMPIRAN ' + xslRom(i + 1) : 'LAMPIRAN', (xsCfg().lh || XS_LH0).toUpperCase(), 'NOMOR', 'TANGGAL'].map((t, k) => k === 2 ? ['NOMOR', ': ' + xsNo(s)] : k === 3 ? ['TANGGAL', ': ' + tglPanjang(s.tgl || TODAY)] : t);
+/* ---------- pustaka dari CDN (dimuat saat dibutuhkan) ---------- */
+const xslScript = (urls) => new Promise((ok) => { const go = (i) => { if (i >= urls.length) return ok(false); const t = document.createElement('script'); t.src = urls[i]; t.onload = () => ok(true); t.onerror = () => { t.remove(); go(i + 1); }; document.head.appendChild(t); }; go(0); });
+let _plP = null; const xslPdfLib = () => window.PDFLib ? Promise.resolve(window.PDFLib) : (_plP = _plP || xslScript(['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js']).then((ok) => { if (!ok || !window.PDFLib) { _plP = null; throw new Error('Pustaka PDF tidak dapat dimuat (periksa koneksi internet)'); } return window.PDFLib; }));
+let _pjP = null; const XSL_PJ = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/'];
+async function xslPdfJs() { if (_pjP) return _pjP; _pjP = (async () => { for (const b of XSL_PJ) { try { const lib = await import(b + 'pdf.min.mjs'); try { const w = new Worker(URL.createObjectURL(new Blob([`import "${b}pdf.worker.min.mjs";`], {type: 'text/javascript'})), {type: 'module'}); lib.GlobalWorkerOptions.workerPort = w; } catch (e) { lib.GlobalWorkerOptions.workerSrc = b + 'pdf.worker.min.mjs'; } return lib; } catch (e) {} } _pjP = null; return null; })(); return _pjP; }
+/* halaman PDF -> JPEG (untuk Word) */
+async function xslPdfPages(data) { const lib = await xslPdfJs(); if (!lib) return null; const pdf = await lib.getDocument({data: data.slice()}).promise, out = [];
+  for (let i = 1; i <= pdf.numPages; i++) { const pg = await pdf.getPage(i), vp = pg.getViewport({scale: 1.7}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); await pg.render({canvasContext: ctx, canvas: c, viewport: vp}).promise; const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85)); out.push({data: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height}); }
+  return out; }
+/* gambar apa pun -> JPEG (PdfDoc hanya mengenal JPEG) */
+async function xslJpeg(data, mime) { if (data[0] === 0xFF && data[1] === 0xD8) { const z = jpegSize(data); if (z) return {data, w: z.w, h: z.h}; }
+  try { const bm = await createImageBitmap(new Blob([data], {type: mime || 'image/png'})), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bm, 0, 0); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9)); return {data: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height}; } catch (e) { return null; } }
+/* ---------- baca Word & Excel jadi blok sederhana ---------- */
+const XW = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', XRl = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+async function xslDocx(data) {
+  const F = await unzipB(data), get = (n) => (F.find(([k]) => k === n) || [])[1], td = new TextDecoder(), dp = new DOMParser();
+  const xml = get('word/document.xml'); if (!xml) throw new Error('Isi Word tidak terbaca');
+  const doc = dp.parseFromString(td.decode(xml), 'application/xml'), relX = get('word/_rels/document.xml.rels'), rels = {};
+  if (relX) [...dp.parseFromString(td.decode(relX), 'application/xml').getElementsByTagName('Relationship')].forEach((r) => rels[r.getAttribute('Id')] = {t: r.getAttribute('Target'), type: r.getAttribute('Type'), mode: r.getAttribute('TargetMode')});
+  const media = (id) => { const r = rels[id]; if (!r) return null; const p = r.t.replace(/^\.?\//, '').replace(/^word\//, ''); const d = get('word/' + p) || get(p); return d ? {data: d, name: p.split('/').pop()} : null; };
+  return {F, doc, rels, media};
+}
+const xslOn = (el) => !el || !['0', 'false', 'off'].includes(el.getAttributeNS(XW, 'val') || '');
+function xslRuns(p) { const out = []; const walk = (n) => { for (const c of n.childNodes) { if (c.nodeType !== 1) continue; const ln = c.localName;
+    if (ln === 'r') { const pr = [...c.childNodes].find((x) => x.localName === 'rPr'), b = pr && [...pr.childNodes].find((x) => x.localName === 'b'), it = pr && [...pr.childNodes].find((x) => x.localName === 'i'), st = (b && xslOn(b) ? 'b' : '') + (it && xslOn(it) ? 'i' : '');
+      for (const x of c.childNodes) { if (x.localName === 't') out.push([x.textContent, st]); else if (x.localName === 'tab') out.push([' ', st]); else if (x.localName === 'br' || x.localName === 'cr') out.push(['\n', st]); } }
+    else if (['hyperlink', 'smartTag', 'ins', 'sdt', 'sdtContent', 'fldSimple', 'customXml'].includes(ln)) walk(c); } }; walk(p); return out; }
+function xslBlocks(D) {
+  const B = [], body = D.doc.getElementsByTagNameNS(XW, 'body')[0]; if (!body) return B;
+  const pText = (p) => xslRuns(p).map((r) => r[0]).join('');
+  const one = (n) => { const ln = n.localName;
+    if (ln === 'p') { const pPr = [...n.childNodes].find((x) => x.localName === 'pPr'), jc = pPr && [...pPr.childNodes].find((x) => x.localName === 'jc'), num = pPr && [...pPr.childNodes].find((x) => x.localName === 'numPr'), sty = pPr && [...pPr.childNodes].find((x) => x.localName === 'pStyle'), sv = sty ? sty.getAttributeNS(XW, 'val') || '' : '';
+      [...n.getElementsByTagNameNS('*', 'blip')].forEach((bl) => { const m = D.media(bl.getAttributeNS(XRl, 'embed')); if (m) B.push({img: m}); });
+      let runs = xslRuns(n); if (/heading|judul|title/i.test(sv)) runs = runs.map(([t, s]) => [t, s.includes('b') ? s : s + 'b']);
+      if (num) runs.unshift(['• ', '']);
+      const a = jc ? jc.getAttributeNS(XW, 'val') : ''; B.push({p: runs, al: a === 'center' ? 'center' : a === 'right' || a === 'end' ? 'right' : a === 'both' ? 'justify' : 'left'}); }
+    else if (ln === 'tbl') { const rows = [...n.childNodes].filter((x) => x.localName === 'tr').map((tr) => [...tr.childNodes].filter((x) => x.localName === 'tc').map((tc) => [...tc.childNodes].filter((x) => x.localName === 'p').map(pText).join('\n'))); if (rows.length) B.push({tbl: rows}); }
+    else if (ln === 'sdt') [...n.childNodes].filter((x) => x.localName === 'sdtContent').forEach((x) => [...x.childNodes].forEach(one)); };
+  [...body.childNodes].forEach((n) => n.nodeType === 1 && one(n));
+  while (B.length && B[B.length - 1].p && !B[B.length - 1].p.some((r) => r[0].trim())) B.pop();
+  return B;
+}
+async function xslSheets(data) { if (!(await xlReady()) || !window.XLSX) throw new Error('Pustaka Excel tidak dapat dimuat'); const wb = XLSX.read(data, {type: 'array'});
+  return wb.SheetNames.map((nm) => { let R = XLSX.utils.sheet_to_json(wb.Sheets[nm], {header: 1, raw: false, defval: ''}).map((r) => r.map((v) => String(v ?? '').trim()));
+    R = R.filter((r) => r.some((v) => v)); const nc = Math.max(0, ...R.map((r) => { let k = r.length; while (k && !r[k - 1]) k--; return k; })); R = R.map((r) => Array.from({length: nc}, (_, j) => r[j] || ''));
+    const keep = Array.from({length: nc}, (_, j) => R.some((r) => r[j])); R = R.map((r) => r.filter((_, j) => keep[j])); return {nm, rows: R}; }).filter((x) => x.rows.length); }
+/* ---------- PDF: halaman lampiran dibuat dengan PdfDoc ---------- */
+function xslPdfDoc() { return class extends PdfDoc {
+  newPage() { this.c = []; this.pages.push(this.c); this.y = this.H - this.mt; }
+  addImg(o) { this.imgs = this.imgs || []; this.imgs.push(o); return 'Im' + (this.imgs.length + 1); }
+  build() { const enc = (s) => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+    const parts = [], offs = []; let len = 0; const push = (u) => { parts.push(u); len += u.length; }, objs = [], obj = (b) => { objs.push(b); return objs.length; };
+    const fonts = ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'].map((f) => obj(`<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`));
+    const ims = (this.imgs || []).map((im) => obj({img: im})), xo = ims.length ? ` /XObject << ${ims.map((id, i) => `/Im${i + 2} ${id} 0 R`).join(' ')} >>` : '', pagesId = obj(null), kids = [];
+    this.pages.forEach((c, i) => { const ft = this.footer ? this.footer(i + 1, this.pages.length) : []; const cs = obj({stream: c.concat(ft).join('\n')}); kids.push(obj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R /F4 ${fonts[3]} 0 R >>${xo} >> /Contents ${cs} 0 R >>`)); });
+    objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map((k) => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`; const cat = obj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+    push(enc('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+    objs.forEach((b, i) => { offs[i] = len; push(enc(`${i + 1} 0 obj\n`)); if (b && b.img) { push(enc(`<< /Type /XObject /Subtype /Image /Width ${b.img.w} /Height ${b.img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${b.img.data.length} >>\nstream\n`)); push(b.img.data); push(enc('\nendstream')); } else if (b && b.stream != null) { const d = enc(b.stream); push(enc(`<< /Length ${d.length} >>\nstream\n`)); push(d); push(enc('\nendstream')); } else push(enc(b)); push(enc('\nendobj\n')); });
+    const xref = len; let x = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`; offs.forEach((o) => x += String(o).padStart(10, '0') + ' 00000 n \n'); push(enc(x + `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`));
+    return new Blob(parts, {type: 'application/pdf'}); } }; }
+const xslCell = (t) => String(t ?? '').replace(/\t/g, ' ');
+function xslTblPdf(d, rows, hdr) { const nc = Math.max(...rows.map((r) => r.length)), sz = nc > 10 ? 6.5 : nc > 7 ? 7.5 : nc > 4 ? 8.5 : 9.5;
+  const wts = Array.from({length: nc}, (_, j) => Math.min(40, Math.max(4, ...rows.slice(0, 60).map((r) => Math.min(40, String(r[j] || '').length)))));
+  d.table(rows.map((r, i) => ({fill: hdr && !i ? 0.88 : undefined, cells: Array.from({length: nc}, (_, j) => ({runs: [[xslCell(r[j] || ''), hdr && !i ? 'b' : '']], align: String(r[j] || '').length < 4 ? 'center' : 'left'}))})), wts, {sz, vc: true, after: 10}); }
+async function xslRender(s, it, idx, n) {
+  const m = it.m, tnd = !!m.tnd, Doc = xslPdfDoc(), M = xsModel(s), lbl = n > 1 ? 'Lampiran ' + xslRom(idx + 1) : 'Lampiran';
+  const d = new Doc(tnd ? {ml: 85, mr: 57, mt: 56, mb: 78} : {ml: 56, mr: 50, mt: 50, mb: 56}); const sz = tnd ? 11 : 10;
+  d.footer = tnd ? (i, nn) => { const t = winStr(lbl + ' · halaman ' + i + ' dari ' + nn), w = tw(t, 8, 0); return [`0.35 0.35 0.35 rg BT /F1 8 Tf ${((d.W - w) / 2).toFixed(2)} 40 Td (${pesc(t)}) Tj ET 0 g`]; } : null;
+  if (tnd) { const H = xslHead(s, idx, n), x0 = d.ml + d.cw * 0.47, ml0 = d.ml; d.ml = x0; H.forEach((h) => { if (Array.isArray(h)) d.para([[h[1]]], {label: h[0], hang: 56, sz: 10, after: 0}); else d.para([[h]], {sz: 10, after: 0}); }); d.ml = ml0; d.y -= 22; }
+  const imgPut = async (raw, name) => { const j = await xslJpeg(raw, /\.png$/i.test(name || '') ? 'image/png' : undefined); if (!j) { d.para([['[gambar tidak dapat ditampilkan]', 'i']], {sz: 9}); return; } const nm = d.addImg(j); let w = d.cw, h = w * j.h / j.w; const maxH = d.H - d.mt - d.mb - (tnd ? 40 : 0); if (h > maxH) { h = maxH; w = h * j.w / j.h; } d.ensure(h + 8); d.c.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${(d.ml + (d.cw - w) / 2).toFixed(2)} ${(d.y - h).toFixed(2)} cm /${nm} Do Q`); d.y -= h + 10; };
+  if (m.tipe === 'docx') { const D = await xslDocx(it.data); for (const b of xslBlocks(D)) { if (b.img) await imgPut(b.img.data, b.img.name); else if (b.tbl) xslTblPdf(d, b.tbl, true); else { const txt = b.p.map((r) => r[0]).join(''); if (!txt.trim()) { d.y -= sz * 0.8; continue; } const runs = []; b.p.forEach(([t, st]) => String(t).split('\n').forEach((x, k) => { if (k) runs.push(['\n', '']); if (x) runs.push([xslCell(x), st]); })); const segs = [[]]; runs.forEach((r) => r[0] === '\n' ? segs.push([]) : segs[segs.length - 1].push(r)); segs.forEach((sg) => sg.length ? d.para(sg, {sz, align: b.al === 'justify' ? 'justify' : b.al, after: 0, lh: 1.35}) : d.y -= sz); d.y -= 5; } } }
+  else if (m.tipe === 'xlsx') { const SH = await xslSheets(it.data); SH.forEach((sh, k) => { if (SH.length > 1) d.para([[sh.nm, 'b']], {sz: sz + 0.5, before: k ? 8 : 0, after: 4}); xslTblPdf(d, sh.rows, true); }); }
+  if (tnd) { d.y -= 10; d.ensure(130); const Sg = M.sign.main || []; d.table([{cells: [{runs: [['']]}, {runs: [[Sg.join('\n')]], align: 'center'}]}], [45, 55], {border: false, sz, after: 0}); }
+  return new Uint8Array(await d.build().arrayBuffer());
+}
+/* kepala lampiran, nomor halaman & tanda tangan pada halaman PDF/gambar (pdf-lib) */
+async function xslStamp(P, out, s, it, idx, n) {
+  const {StandardFonts, rgb} = P, f = await out.embedFont(StandardFonts.Helvetica), W = 595.28, H = 841.89, ml = 85, mr = 57, cw = W - ml - mr, lbl = n > 1 ? 'Lampiran ' + xslRom(idx + 1) : 'Lampiran';
+  const wrap = (t, w, z) => { const ws = String(t).split(/\s+/), L = []; let c = ''; ws.forEach((x) => { const tt = c ? c + ' ' + x : x; if (f.widthOfTextAtSize(tt, z) > w && c) { L.push(c); c = x; } else c = tt; }); if (c) L.push(c); return L; };
+  const tx = (t) => winStr(String(t)).replace(/[^\x20-\x7e\xa0-\xff]/g, '?');
+  let srcs = [];
+  if (it.m.tipe === 'pdf') { const src = await P.PDFDocument.load(it.data, {ignoreEncryption: true}); srcs = await out.embedPdf(src, src.getPageIndices()); }
+  else { const j = await xslJpeg(it.data); if (!j) throw new Error('Gambar lampiran tidak terbaca: ' + it.m.nama); srcs = [await out.embedJpg(j.data)]; }
+  const Sg = (xsModel(s).sign.main || []).filter((x, i, a) => x || (i && a[i - 1])), sigH = Sg.length * 13 + 18;
+  srcs.forEach((src, k) => { const pg = out.addPage([W, H]); let top = H - 56;
+    if (!k) { const x0 = ml + cw * 0.47, w0 = cw * 0.53; xslHead(s, idx, n).forEach((h) => { const t = Array.isArray(h) ? h : [h]; if (t.length === 2) { const L = wrap(t[1], w0 - 58, 10); L.forEach((ln, q) => { if (!q) pg.drawText(tx(t[0]), {x: x0, y: top - 10, size: 10, font: f}); pg.drawText(tx(ln), {x: x0 + 56, y: top - 10, size: 10, font: f}); top -= 12.5; }); } else wrap(t[0], w0, 10).forEach((ln) => { pg.drawText(tx(ln), {x: x0, y: top - 10, size: 10, font: f}); top -= 12.5; }); }); top -= 18; }
+    const last = k === srcs.length - 1, bot = 64 + (last ? sigH : 0), bw = cw, bh = top - bot, sw = src.width, sh = src.height, sc = Math.min(bw / sw, bh / sh); const dw = sw * sc, dh = sh * sc;
+    if (src.embed || src.scale) {}
+    if (it.m.tipe === 'pdf') pg.drawPage(src, {x: ml + (bw - dw) / 2, y: top - dh, width: dw, height: dh}); else pg.drawImage(src, {x: ml + (bw - dw) / 2, y: top - dh, width: dw, height: dh});
+    pg.drawRectangle({x: ml + (bw - dw) / 2, y: top - dh, width: dw, height: dh, borderColor: rgb(0.82, 0.82, 0.82), borderWidth: 0.5});
+    if (last) { const cx = ml + cw * 0.45 + cw * 0.55 / 2; let y = 64 + sigH - 14; Sg.forEach((ln) => { const t = tx(ln), w = f.widthOfTextAtSize(t, 11); pg.drawText(t, {x: cx - w / 2, y, size: 11, font: f}); y -= 13; }); }
+  });
+  const cnt = srcs.length, base = out.getPageCount() - cnt; for (let k = 0; k < cnt; k++) { const t = tx(lbl + ' · halaman ' + (k + 1) + ' dari ' + cnt), w = f.widthOfTextAtSize(t, 8); out.getPage(base + k).drawText(t, {x: (W - w) / 2, y: 40, size: 8, font: f, color: rgb(0.35, 0.35, 0.35)}); }
+}
+async function xsPdfL(s) {
+  const base = xsPdf(s), L = (s.lampF || []); if (!L.length || s.doc === 'apd') return base;
+  const items = await xslItems(s), miss = items.filter((x) => !x.data); if (miss.length) toast('Lampiran tidak ada di perangkat ini, dilewati: ' + miss.map((x) => x.m.nama).join(', '));
+  const ok = items.filter((x) => x.data); if (!ok.length) return base;
+  const P = await xslPdfLib(), out = await P.PDFDocument.load(await base.arrayBuffer()), n = L.length;
+  for (const it of ok) { const idx = L.indexOf(it.m);
+    try { if (it.m.tipe === 'docx' || it.m.tipe === 'xlsx') { const src = await P.PDFDocument.load(await xslRender(s, it, idx, n)); (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p)); }
+      else if (it.m.tipe === 'pdf' && !it.m.tnd) { const src = await P.PDFDocument.load(it.data, {ignoreEncryption: true}); (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p)); }
+      else if (it.m.tipe === 'img' && !it.m.tnd) { const j = await xslJpeg(it.data); if (!j) throw new Error('gambar tidak terbaca'); const im = await out.embedJpg(j.data), pg = out.addPage([595.28, 841.89]), sc = Math.min(523 / j.w, 770 / j.h); pg.drawImage(im, {x: (595.28 - j.w * sc) / 2, y: 841.89 - 36 - j.h * sc, width: j.w * sc, height: j.h * sc}); }
+      else await xslStamp(P, out, s, it, idx, n); }
+    catch (e) { console.warn(e); toast('Lampiran ' + it.m.nama + ' gagal digabung: ' + (e.message || e)); } }
+  return new Blob([await out.save()], {type: 'application/pdf'});
+}
+/* ---------- Word: lampiran disisipkan ke dokumen surat ---------- */
+const xslEmu = (tw0) => Math.round(tw0 * 635);
+const xslPic = (rid, cx, cy, id, nm) => `<w:p><w:pPr><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="${xe(nm)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="${xe(nm)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+function xslXlsxX(rows, tnd) { const nc = Math.max(...rows.map((r) => r.length)), z = nc > 10 ? 13 : nc > 7 ? 15 : nc > 4 ? 18 : tnd ? 22 : 20;
+  const wts = Array.from({length: nc}, (_, j) => Math.min(40, Math.max(4, ...rows.slice(0, 60).map((r) => Math.min(40, String(r[j] || '').length))))), tot = wts.reduce((a, b) => a + b, 0), cw = wts.map((x) => Math.round(x / tot * XSW)); cw[cw.length - 1] += XSW - cw.reduce((a, b) => a + b, 0);
+  return TBL_(rows.map((r, i) => `<w:tr>${Array.from({length: nc}, (_, j) => TC_(P_(R_(r[j] || '', {sz: z, b: !i}), {after: 0, line: 240, jc: String(r[j] || '').length < 4 ? 'center' : 'left'}), cw[j], {fill: !i ? 'D9D9D9' : '', va: 'center'})).join('')}</w:tr>`), cw, true); }
+async function xsDocxL(s) {
+  const base = xsDocx(s), L = s.lampF || []; if (!L.length || s.doc === 'apd') return base;
+  const items = await xslItems(s), ok = items.filter((x) => x.data); if (!ok.length) return base;
+  const F = await unzipB(await base.arrayBuffer()), td = new TextDecoder(), dp = new DOMParser(), xs = new XMLSerializer(), get = (n) => F.find(([k]) => k === n), n = L.length;
+  const docE = get('word/document.xml'), relE = get('word/_rels/document.xml.rels'), M = xsModel(s); let dx = typeof docE[1] === 'string' ? docE[1] : td.decode(docE[1]), rx = typeof relE[1] === 'string' ? relE[1] : td.decode(relE[1]);
+  const add = [], newRel = [], exts = new Set(); let rn = 0, pid = 100;
+  const rel = (target, type, mode) => { const id = 'rIdL' + (++rn); newRel.push(`<Relationship Id="${id}" Type="${type}" Target="${xe(target)}"${mode ? ` TargetMode="${mode}"` : ''}/>`); return id; };
+  const IMG = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image';
+  const media = (data, ext) => { ext = (ext || 'png').toLowerCase().replace('jpeg', 'jpg'); exts.add(ext); const nm = `media/lamp${rn + 1}.${ext}`; add.push(['word/' + nm, data]); return rel(nm, IMG); };
+  const fitPic = (data, ext, w, h, nm) => { let cx = xslEmu(XSW), cy = Math.round(cx * h / w); const maxY = xslEmu(11800); if (cy > maxY) { cx = Math.round(cx * maxY / cy); cy = maxY; } return xslPic(media(data, ext), cx, cy, ++pid, nm); };
+  const parts = [];
+  for (const it of ok) { const idx = L.indexOf(it.m), tnd = !!it.m.tnd, P = ['<w:p><w:r><w:br w:type="page"/></w:r></w:p>'];
+    if (tnd) { const H = xslHead(s, idx, n), wR = Math.round(XSW * 0.53); P.push(TBL_([`<w:tr>${TC_(P_('', {after: 0}), XSW - wR)}${TC_(H.map((h) => Array.isArray(h) ? XKV(h[0], ': ' + h[1].replace(/^: /, ''), 1134, 20) : P_(R_(h, {sz: 20}), {after: 0, line: 240})).join(''), wR)}</w:tr>`], [XSW - wR, wR], false), P_('', {after: 240})); }
+    try {
+      if (it.m.tipe === 'docx') { const D = await xslDocx(it.data), body = D.doc.getElementsByTagNameNS(XW, 'body')[0], map = {};
+        const rid = (old) => { if (map[old]) return map[old]; const r = D.rels[old]; if (!r) return null; if (/\/image$/.test(r.type)) { const m = D.media(old); if (!m) return null; return map[old] = media(m.data, m.name.split('.').pop()); } if (/\/hyperlink$/.test(r.type)) return map[old] = rel(r.t, r.type, 'External'); return null; };
+        const kill = ['sectPr', 'footnoteReference', 'endnoteReference', 'commentReference', 'commentRangeStart', 'commentRangeEnd', 'object', 'headerReference', 'footerReference'];
+        const clean = (el) => { [...el.getElementsByTagNameNS('http://schemas.openxmlformats.org/markup-compatibility/2006', 'AlternateContent')].reverse().forEach((ac) => { const fb = [...ac.childNodes].find((x) => x.localName === 'Fallback'), ch = [...ac.childNodes].find((x) => x.localName === 'Choice'), src = (ch && ch.getElementsByTagNameNS('*', 'blip').length && ch.getElementsByTagNameNS('*', 'inline').length) ? ch : fb; if (src) [...src.childNodes].forEach((x) => ac.parentNode.insertBefore(x, ac)); ac.remove(); });
+          kill.forEach((k) => [...el.getElementsByTagNameNS(XW, k)].forEach((x) => { if (k === 'sectPr' && !tnd && x.parentNode && x.parentNode.localName === 'pPr') { [...x.childNodes].filter((c) => /Reference$/.test(c.localName || '')).forEach((c) => c.remove()); return; } x.remove(); }));
+          [...el.getElementsByTagName('*')].forEach((x) => { [...x.attributes].forEach((a) => { if (a.namespaceURI === XRl) { const nv = rid(a.value); if (nv) a.value = nv; else if (x.localName === 'blip' || x.localName === 'imagedata') { const d = x.closest ? x.closest('drawing,pict') : null; (d || x).remove(); } else x.removeAttributeNode(a); } }); });
+          const mk = (tag, at) => { const e = D.doc.createElementNS(XW, 'w:' + tag); Object.entries(at || {}).forEach(([k, v]) => e.setAttributeNS(XW, 'w:' + k, v)); return e; };
+          [...(el.localName === 'tbl' ? [el] : []), ...el.getElementsByTagNameNS(XW, 'tbl')].forEach((t) => { let pr = [...t.childNodes].find((c) => c.localName === 'tblPr'); if (!pr) { pr = mk('tblPr'); t.insertBefore(pr, t.firstChild); } if (![...pr.childNodes].some((c) => c.localName === 'tblBorders')) { const bd = mk('tblBorders'); ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].forEach((k) => bd.appendChild(mk(k, {val: 'single', sz: '4', space: '0', color: '808080'}))); const after = [...pr.childNodes].find((c) => ['shd', 'tblLayout', 'tblCellMar', 'tblLook', 'tblCaption'].includes(c.localName)); pr.insertBefore(bd, after || null); } });
+          [...(el.localName === 'p' ? [el] : []), ...el.getElementsByTagNameNS(XW, 'p')].forEach((pp) => { const pPr = [...pp.childNodes].find((c) => c.localName === 'pPr'), st = pPr && [...pPr.childNodes].find((c) => c.localName === 'pStyle'); if (!st || !/heading|judul|title/i.test(st.getAttributeNS(XW, 'val') || '')) return; [...pp.getElementsByTagNameNS(XW, 'r')].forEach((r) => { let pr = [...r.childNodes].find((c) => c.localName === 'rPr'); if (!pr) { pr = mk('rPr'); r.insertBefore(pr, r.firstChild); } if (![...pr.childNodes].some((c) => c.localName === 'b')) pr.insertBefore(mk('b'), [...pr.childNodes].find((c) => !['rStyle', 'rFonts'].includes(c.localName)) || null); }); });
+          if (tnd) { [...el.getElementsByTagNameNS(XW, 'r')].forEach((r) => { let pr = [...r.childNodes].find((c) => c.localName === 'rPr'); if (!pr) { pr = D.doc.createElementNS(XW, 'w:rPr'); r.insertBefore(pr, r.firstChild); } ['rFonts', 'sz', 'szCs', 'color', 'highlight'].forEach((k) => [...pr.childNodes].filter((c) => c.localName === k).forEach((c) => c.remove())); const inT = !!(r.closest && r.closest('tbl')), z = inT ? '20' : '24', fo = D.doc.createElementNS(XW, 'w:rFonts'); ['ascii', 'hAnsi', 'cs'].forEach((k) => fo.setAttributeNS(XW, 'w:' + k, 'Arial')); pr.insertBefore(fo, pr.firstChild); ['sz', 'szCs'].forEach((k) => { const e = D.doc.createElementNS(XW, 'w:' + k); e.setAttributeNS(XW, 'w:val', z); pr.appendChild(e); }); }); } };
+        [...body.childNodes].filter((x) => x.nodeType === 1 && x.localName !== 'sectPr').forEach((x) => { clean(x); P.push(xs.serializeToString(x)); }); }
+      else if (it.m.tipe === 'xlsx') { const SH = await xslSheets(it.data); SH.forEach((sh, k) => { if (SH.length > 1) P.push(P_(R_(sh.nm, {b: true, sz: tnd ? 24 : 22}), {before: k ? 200 : 0, after: 80})); P.push(xslXlsxX(sh.rows, tnd), P_('', {after: 120})); }); }
+      else if (it.m.tipe === 'img') { const j = await xslJpeg(it.data); if (!j) throw new Error('gambar tidak terbaca'); P.push(fitPic(j.data, 'jpg', j.w, j.h, it.m.nama)); }
+      else if (it.m.tipe === 'pdf') { const pg = await xslPdfPages(it.data); if (!pg) P.push(P_(R_(`[Lampiran PDF "${it.m.nama}" disertakan pada unduhan PDF]`, {i: true, sz: 22}), {after: 120})); else pg.forEach((g, k) => { if (k) P.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'); P.push(fitPic(g.data, 'jpg', g.w, g.h, it.m.nama + ' hal ' + (k + 1))); }); }
+      if (tnd) P.push(P_('', {after: 240}), xsSignX(M.sign, 24));
+      parts.push(P.join(''));
+    } catch (e) { console.warn(e); toast('Lampiran ' + it.m.nama + ' gagal digabung ke Word: ' + (e.message || e)); } }
+  const k = dx.lastIndexOf('<w:sectPr'); dx = k > 0 ? dx.slice(0, k) + parts.join('') + dx.slice(k) : dx.replace('</w:body>', parts.join('') + '</w:body>');
+  if (!/xmlns:wp=/.test(dx.slice(0, 600))) dx = dx.replace('<w:document ', '<w:document xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ');
+  rx = rx.replace('</Relationships>', newRel.join('') + '</Relationships>');
+  const ctE = get('[Content_Types].xml'); let ct = typeof ctE[1] === 'string' ? ctE[1] : td.decode(ctE[1]); const MIME = {png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', emf: 'image/x-emf', wmf: 'image/x-wmf', tif: 'image/tiff', tiff: 'image/tiff', webp: 'image/webp', svg: 'image/svg+xml'};
+  exts.forEach((e) => { if (!new RegExp(`Extension="${e}"`, 'i').test(ct)) ct = ct.replace('<Default ', `<Default Extension="${e}" ContentType="${MIME[e] || 'application/octet-stream'}"/><Default `); });
+  docE[1] = dx; relE[1] = rx; ctE[1] = ct;
+  return zip(F.concat(add));
+}
 
 const PAGES = {zoom: pZoom, surat: pSurat, ppc: pPpc, dlt: pDlt, kld: pKld, pegawai: pPegawai, dinasumum: pDinasUmum, dashboard: pDashboard, dashpji: () => pDashboard('pji'), akses: pAkses, beranda: pBeranda, pelanggan: pPelanggan, kampanye: pKampanye, penawaran: pPenawaran, medsos: pMedsos, kerjasama: pKerjasama, kegiatan: pKegiatan, ...Object.fromEntries(LAYS.map(([k]) => ['l_' + k, () => pLay(k)])), j_sert: () => pUnit('sert'), k_sert: pKlien, t_sert: pTerbit, s_sert: pSla, b_sert: pBapc, p_kons: pKons, r_opt: pRbpi, m_opt: pTpm, h_halal: pLph, u_pup: pPup, j_halal: () => pUnit('halal'), j_tkdn: () => pUnit('tkdn'), j_b2: () => pUnit('b2'), j_ikm: () => pUnit('ikm'), j_grk: () => pUnit('grk'), j_bimtek: () => pUnit('bimtek'), pendapatan: pPendapatan, kepuasan: pKepuasan, pengaturan: pPengaturan};
 let lastAlerts = [];
