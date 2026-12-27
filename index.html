@@ -1424,10 +1424,10 @@ function pKsMon() {
 <div class="card"><div class="row"><label style="flex:2 1 240px">Cari<input id="kq" value="${esc(S.kq || '')}" placeholder="Para pihak, judul, nomor SPK atau penawaran"></label>
 <label>Ruang lingkup umum<select id="klu"><option value="">Semua</option>${lus.map((l) => `<option${l === S.klu ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
 <label>Kondisi<select id="kst"><option value="">Semua</option><option value="aktif"${S.kst === 'aktif' ? ' selected' : ''}>Masih berjalan</option><option value="segera"${S.kst === 'segera' ? ' selected' : ''}>Berakhir ≤ 90 hari</option><option value="lewat"${S.kst === 'lewat' ? ' selected' : ''}>Sudah berakhir</option></select></label></div>
-<div class="row" style="margin-top:12px"><span style="flex:1 1 200px"><b>${fmt.format(L.length)}</b> perjanjian tampil</span><button class="btn sm" data-act="tplw">⬇ Contoh file impor</button><button class="btn sm" data-act="kpanel" data-k="imp">⬆ Impor Excel</button><button class="btn sm pri" data-act="kpanel" data-k="exp">Unduh Excel</button><button class="btn sm" data-act="kpanel" data-k="add">+ Tambah</button></div>
-${S.kpanel === 'exp' ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Pilih kolom yang diunduh</b><p class="note" style="margin-top:2px">Urutan dan judul kolom mengikuti sheet "Rekap ALL 2026" di Monitoring SPK. Baris yang diunduh: ${fmt.format(L.length)} perjanjian sesuai filter di atas.</p>
+<div class="row" style="margin-top:12px"><span style="flex:1 1 200px"><b>${fmt.format(L.length)}</b> perjanjian tampil</span><button class="btn sm" data-act="tplw">⬇ Contoh file impor</button><button class="btn sm" data-act="kpanel" data-k="imp">⬆ Impor Excel</button><button class="btn sm pri" data-act="kpanel" data-k="exp">⬇ Unduh Excel / PDF</button><button class="btn sm" data-act="kpanel" data-k="add">+ Tambah</button></div>
+${S.kpanel === 'exp' ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Pilih kolom yang diunduh</b><p class="note" style="margin-top:2px">Urutan dan judul kolom mengikuti sheet "Rekap ALL 2026" di Monitoring SPK. Baris yang diunduh: ${fmt.format(L.length)} perjanjian sesuai filter di atas. Excel berisi sheet Ringkasan dan Daftar perjanjian (kolom sesuai pilihan + Kondisi). PDF berisi ringkasan, rekap per ruang lingkup dan jenis pihak, daftar yang berakhir ≤ 90 hari, serta daftar perjanjian dengan kolom ringkas.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;margin-top:8px">${KF.map((f) => `<label class="ck" style="color:var(--ink);font-weight:500;font-size:14px"><input type="checkbox" data-kc="${f[0]}"${sel.has(f[0]) ? ' checked' : ''}><span>${esc(f[1])}</span></label>`).join('')}</div>
-<div class="row" style="margin-top:10px"><button class="btn sm" data-act="kcall">Pilih semua</button><button class="btn sm" data-act="kcdef">Sesuai format Monitoring SPK</button><button class="btn org" data-act="kexp">Unduh .xlsx</button></div></div>` : ''}
+<div class="row" style="margin-top:10px"><button class="btn sm" data-act="kcall">Pilih semua</button><button class="btn sm" data-act="kcdef">Sesuai format Monitoring SPK</button><button class="btn org" data-act="kexp">⬇ Excel</button><button class="btn org" data-act="kexpdf">⬇ PDF</button></div></div>` : ''}
 ${S.kpanel === 'imp' ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Impor dari Excel</b><p class="note" style="margin-top:2px">Bisa langsung file MONITORING SPK. Kolom dikenali dari judulnya (Para Pihak, Nomor SPK/MoU/Lainnya, dan seterusnya). Perjanjian dengan nomor SPK yang sama akan diperbarui, bukan digandakan.</p>
 <div class="row" style="margin-top:8px"><label><input type="file" id="kfile2" accept=".xlsx,.xls"></label><label>Sheet<select id="ksheet">${(S.ksheets || []).map((s) => `<option>${esc(s)}</option>`).join('') || '<option value="">Pilih file dulu</option>'}</select></label><button class="btn pri" data-act="kimp2">Impor</button><button class="btn" data-act="tplw">Unduh contoh Excel</button></div></div>` : ''}
 ${S.kpanel === 'add' ? `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><b>Tambah perjanjian</b><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px">${KF.filter((f) => f[0] !== 'tahap').map((f) => `<label>${esc(f[1])}${f[0] === 'mulai' || f[0] === 'akhir' ? `<input type="date" id="kn_${f[0]}">` : `<input id="kn_${f[0]}" value="${f[0] === 'balai' ? 'BBSPJPPI' : f[0] === 'pic' ? esc(S.me) : ''}" ${f[0] === 'mitra' ? 'list="dlinst2"' : ''} placeholder="${esc(f[3])}">`}</label>`).join('')}<label>Tahap<select id="kn_tahap">${TAHAP.map((t) => `<option${t === 'Berjalan' ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -1468,6 +1468,43 @@ async function saveFile(blob, name, okMsg) {
   if (!dl) { toast('Unduhan tidak tersedia di tampilan ini. Buka aplikasi di claude.ai'); return; }
   try { await dl.save({filename: name, data: blob}); toast(okMsg); }
   catch (e) { toast(e && e.code === 'declined' ? 'Unduhan dibatalkan' : e && e.code === 'rate_limited' ? 'Tunggu sebentar lalu coba lagi' : 'Gagal mengunduh'); }
+}
+function ksExportX(kind) {
+  const sel = S.kcols || KF_DEF, cols = ['no', ...KF.map((f) => f[0]).filter((c) => sel.includes(c))];
+  const L = ksFilt().sort((a, b) => (a.mulaiIso || isoDate(a.mulai) || '').localeCompare(b.mulaiIso || isoDate(b.mulai) || ''));
+  if (!L.length) { toast('Tidak ada perjanjian untuk diunduh'); return; }
+  const tg = tglPanjang(TODAY), nom = (k, f) => kNum(k[f]) || 0, sd = (k) => ksKondisi(k).s;
+  const flt = [S.kq ? 'pencarian "' + S.kq + '"' : '', S.klu ? 'ruang lingkup ' + S.klu : '', S.kst ? ({aktif: 'masih berjalan', segera: 'berakhir <= 90 hari', lewat: 'sudah berakhir'})[S.kst] : ''].filter(Boolean).join(', ');
+  const jalan = L.filter((k) => (sd(k) ?? 1) >= 0), seg = L.filter((k) => sd(k) != null && sd(k) >= 0 && sd(k) <= 90), lewat = L.filter((k) => sd(k) != null && sd(k) < 0);
+  const totN = L.reduce((a, k) => a + nom(k, 'nominal'), 0), totS = L.reduce((a, k) => a + nom(k, 'surv'), 0), jalanN = jalan.reduce((a, k) => a + nom(k, 'nominal'), 0);
+  const grp = (f) => { const o = {}; L.forEach((k) => { const g = String(k[f] || '').trim() || '(belum diisi)'; const x = o[g] = o[g] || [0, 0, 0]; x[0]++; if ((sd(k) ?? 1) >= 0) x[1]++; x[2] += nom(k, 'nominal'); }); return Object.entries(o).sort((a, b) => b[1][2] - a[1][2] || b[1][0] - a[1][0]).map(([g, x], i) => [i + 1, g, x[0], x[1], x[2], totN ? Math.round(x[2] / totN * 1000) / 10 : 0]); };
+  const gL = grp('lingkupUmum'), gJ = grp('jenis');
+  const pc = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0, sN = (A) => A.reduce((a, k) => a + nom(k, 'nominal'), 0), lama = jalan.filter((k) => !seg.includes(k));
+  const ikh = [[1, 'Masih berjalan, sisa > 90 hari', lama.length, pc(lama.length, L.length), sN(lama), pc(sN(lama), totN)], [2, 'Berakhir dalam 90 hari', seg.length, pc(seg.length, L.length), sN(seg), pc(sN(seg), totN)], [3, 'Sudah berakhir', lewat.length, pc(lewat.length, L.length), sN(lewat), pc(sN(lewat), totN)]], ikhT = ['Jumlah', '', L.length, L.length ? 100 : 0, totN, totN ? 100 : 0], IH = ['No', 'Kondisi', 'Jumlah', 'Porsi jumlah (%)', 'Nilai (Rp)', 'Porsi nilai (%)'];
+  const svN = totS ? 'Nominal survailen (khusus sertifikasi SNI): Rp ' + fmt.format(totS) + '.' : '';
+  const segR = seg.sort((a, b) => sd(a) - sd(b)).map((k, i) => { const n = kNum(k.nominal); return [i + 1, k.mitra || '', k.noSpk || '', tglTeks(ksAkhir(k), k.akhir), sd(k), n != null ? n : (k.nominal || '-')]; });
+  const tot = (rows, ix) => { const r = ['Jumlah']; for (let j = 1; j < rows[0].length; j++) r.push(ix.includes(j) ? rows.reduce((a, x) => a + (+x[j] || 0), 0) : ''); return r; };
+  const sub = 'BBSPJPPI · per ' + tg + (flt ? ' · filter: ' + flt : '');
+  if (kind === 'xlsx') {
+    const F = cols.map((c) => c === 'no' ? ['no', 'No.', 6] : KF.find((f) => f[0] === c)), head = F.map((f) => f[1]).concat(['Kondisi']);
+    const rows = L.map((k, i) => ksRow(k, i, cols).concat([ksKondisi(k).t]));
+    const ti = (c) => cols.indexOf(c), totRow = head.map((_, j) => j === 0 ? 'Jumlah' : (j === ti('nominal') || j === ti('surv')) ? rows.reduce((a, r) => a + (typeof r[j] === 'number' ? r[j] : 0), 0) : '');
+    const B = (h, rr, t) => [{k: 'h', c: h}].concat(rr.map((c) => ({k: 'b', c})), t ? [{k: 'tot', c: t}] : []);
+    const ring = [{k: 'sub', c: ['Ikhtisar kondisi perjanjian']}].concat(B(IH, ikh, ikhT), svN ? [{k: 'note', c: [svN]}] : [], [{k: 'blank'}, {k: 'sub', c: ['Per ruang lingkup umum']}], B(['No', 'Ruang lingkup umum', 'Jumlah', 'Masih berjalan', 'Nilai (Rp)', 'Porsi nilai (%)'], gL, ['Jumlah', '', L.length, jalan.length, totN, totN ? 100 : 0]), [{k: 'blank'}, {k: 'sub', c: ['Per jenis pihak']}], B(['No', 'Jenis pihak', 'Jumlah', 'Masih berjalan', 'Nilai (Rp)', 'Porsi nilai (%)'], gJ, ['Jumlah', '', L.length, jalan.length, totN, totN ? 100 : 0]), [{k: 'blank'}, {k: 'sub', c: ['Berakhir dalam 90 hari (siapkan perpanjangan)']}], segR.length ? B(['No', 'Para pihak', 'Nomor SPK/MoU', 'Tanggal akhir', 'Sisa hari', 'Nilai (Rp)'], segR) : [{k: 'note', c: ['Tidak ada perjanjian yang berakhir dalam 90 hari.']}]);
+    return saveFile(xBook([
+      {name: 'Ringkasan', title: 'RINGKASAN MONITORING KERJA SAMA', sub, n: 6, widths: [6, 44, 34, 18, 20, 18], rows: ring},
+      {name: 'Daftar perjanjian', title: 'MONITORING PERJANJIAN KERJA SAMA', sub, n: head.length, widths: F.map((f) => Math.max(8, Math.min(40, Math.round((f[2] || 14) * 0.75)))).concat([22]), rows: B(head, rows, totRow)}
+    ]), 'Monitoring Kerja Sama BBSPJPPI ' + TODAY + '.xlsx', fmt.format(L.length) + ' perjanjian diunduh (Excel)');
+  }
+  const f = (n) => fmt.format(Math.round(+n || 0)), blk = (head, rows) => [{h: 1, c: head.map(String)}].concat(rows.map((c) => ({c: c.map((v) => typeof v === 'number' ? f(v) : String(v ?? ''))})));
+  const pct = (r) => r.map((v, j) => j === 5 || (r.length === 6 && j === 3 && typeof v === 'number' && !Number.isInteger(v)) ? String(v).replace('.', ',') : v);
+  const dr = L.map((k, i) => { const n = kNum(k.nominal); return [i + 1, k.mitra || '', k.judul || '', k.noSpk || '', k.lingkupUmum || '', tglTeks(k.mulaiIso || isoDate(k.mulai), k.mulai), tglTeks(ksAkhir(k), k.akhir), ksKondisi(k).t, n != null ? n : (k.nominal || '-')]; });
+  const res = [{l: 'Ikhtisar kondisi perjanjian', rows: blk(IH, ikh.map(pct).concat([ikhT.map((v, j) => j === 3 || j === 5 ? String(v) : v)])).concat(svN ? [{c: ['', svN, '', '', '', '']}] : []), w: [30, 300, 80, 100, 150, 100]},
+    {l: 'Per ruang lingkup umum', rows: blk(['No', 'Ruang lingkup umum', 'Jumlah', 'Masih berjalan', 'Nilai (Rp)', 'Porsi nilai (%)'], gL.map(pct).concat([['Jumlah', '', L.length, jalan.length, totN, totN ? '100' : '0']])), w: [30, 300, 80, 90, 150, 100]},
+    {l: 'Per jenis pihak', rows: blk(['No', 'Jenis pihak', 'Jumlah', 'Masih berjalan', 'Nilai (Rp)', 'Porsi nilai (%)'], gJ.map(pct).concat([['Jumlah', '', L.length, jalan.length, totN, totN ? '100' : '0']])), w: [30, 300, 80, 90, 150, 100]},
+    {l: 'Berakhir dalam 90 hari', rows: segR.length ? blk(['No', 'Para pihak', 'Nomor SPK/MoU', 'Tanggal akhir', 'Sisa hari', 'Nilai (Rp)'], segR) : [], w: [30, 250, 210, 110, 70, 104]},
+    {l: 'Daftar perjanjian', rows: blk(['No', 'Para pihak', 'Judul perjanjian', 'Nomor SPK/MoU', 'Ruang lingkup umum', 'Tanggal ttd', 'Tanggal akhir', 'Kondisi', 'Nominal (Rp)'], dr).concat([{c: ['Jumlah', '', '', '', '', '', '', '', f(totN)]}]), w: [24, 128, 150, 128, 80, 64, 64, 66, 70]}];
+  return dbxPdf({rg: {l: 'posisi ' + tg + (flt ? ' · ' + flt : '')}, res}, 'Monitoring Kerja Sama BBSPJPPI', 'Monitoring Kerja Sama BBSPJPPI');
 }
 function ksExport() {
   const sel = S.kcols || KF_DEF, cols = ['no', ...KF.map((f) => f[0]).filter((c) => sel.includes(c))];
@@ -7750,7 +7787,8 @@ document.addEventListener('click', async (e) => {
   if (a === 'kpanel') { S.kpanel = S.kpanel === b.dataset.k ? null : b.dataset.k; render(); return; }
   if (a === 'kcall') { S.kcols = KF.map((f) => f[0]); render(); return; }
   if (a === 'kcdef') { S.kcols = KF_DEF.slice(); render(); return; }
-  if (a === 'kexp') { ksExport(); return; }
+  if (a === 'kexp') { ksExportX('xlsx'); return; }
+  if (a === 'kexpdf') { ksExportX('pdf'); return; }
   if (a === 'kimp2') { ksImport(); return; }
   if (a === 'kmore') { S.klim = (S.klim || 60) + 100; render(); return; }
   if (a === 'skpanel') { S.skpanel = !S.skpanel; render(); return; }
