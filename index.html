@@ -602,7 +602,7 @@ function pBeranda() {
   return `<div class="card" style="padding:0;overflow:hidden"><div style="display:flex;align-items:center;gap:14px;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)"><h2 style="margin:0;font-size:17px;letter-spacing:.2px">SELAMAT DATANG${nm ? ' "' + esc(nm.toUpperCase()) + '"' : ''}</h2><img src="${LOGO_BB}" alt="Logo BBSPJPPI" style="height:40px;width:auto;flex:none"></div>
 <div style="padding:16px 20px 18px;font-size:14.5px;line-height:1.7"><p style="margin:0 0 10px">${salam}. Selamat datang di <b>RAPI · Ruang Kerja Terpadu</b> <b>Balai Besar Standardisasi dan Pelayanan Jasa Pencegahan Pencemaran Industri</b>.</p>
 <p style="margin:0">Anda masuk sebagai <b>${esc(rn || 'pengguna')}</b>. Gunakan daftar menu di samping untuk mengakses menu sesuai hak akses Anda. Panduan lengkap penggunaan aplikasi dapat diunduh pada kartu <b>E-manual aplikasi</b> di bawah.</p>
-${links ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px">${links}</div>` : ''}${bakCard().startsWith('<div class="note"') ? bakCard() : ''}</div></div>${bakCard().startsWith('<div class="card"') ? bakCard() : ''}${manCard()}`;
+${links ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px">${links}</div>` : ''}${bakCard().startsWith('<div class="note"') ? bakCard() : ''}</div></div>${bakCard().startsWith('<div class="card"') ? bakCard() : ''}${pwaCard()}${manCard()}`;
 }
 
 function filtered() {
@@ -2644,6 +2644,40 @@ async function backupAll() {
   try { await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {bakLast: TODAY, bakBy: myName() || ''})); } catch (e) {}
   render(); return r;
 }
+/* pasang sebagai aplikasi (PWA): tombol pasang + cek penyebab bila belum bisa */
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bip = e; try { render(); } catch (er) {} });
+window.addEventListener('appinstalled', () => { window.__bip = null; toast('RAPI terpasang sebagai aplikasi'); try { render(); } catch (er) {} });
+const pwaStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+async function pwaCheck() {
+  const R = [], add = (ok, t, d) => R.push({ok, t, d: d || ''});
+  add(location.protocol === 'https:' && window.isSecureContext, 'Alamat aman (https)', location.protocol === 'https:' ? '' : 'Situs terbuka lewat ' + location.protocol + '//. Buka https://' + location.host + ' dan aktifkan Enforce HTTPS di GitHub Pages.');
+  const sw = 'serviceWorker' in navigator; let reg = null; if (sw) { try { reg = await navigator.serviceWorker.getRegistration(); } catch (e) {} }
+  add(!!reg && !!(reg.active || reg.waiting || reg.installing), 'Service worker (sw.js) terpasang', !sw ? 'Browser tidak mendukung service worker (mode Samaran atau browser di dalam aplikasi lain?).' : !reg ? 'sw.js belum terdaftar. Muat ulang halaman, tunggu sebentar, lalu cek lagi. Pastikan sw.js ada di GitHub.' : '');
+  add(!!navigator.serviceWorker && !!navigator.serviceWorker.controller, 'Halaman dikendalikan service worker', 'Tutup lalu buka lagi halaman ini sekali.');
+  const lk = document.querySelector('link[rel="manifest"]'); let man = null, mErr = '';
+  if (!lk) mErr = 'Tag manifest tidak ada di index.html.'; else { try { const r = await fetch(lk.href, {cache: 'no-store'}); if (!r.ok) mErr = 'manifest.webmanifest tidak ditemukan (HTTP ' + r.status + ').'; else man = await r.json(); } catch (e) { mErr = 'manifest.webmanifest gagal dibaca: ' + (e.message || e); } }
+  add(!!man, 'Manifest aplikasi terbaca', mErr);
+  if (man) {
+    add(!!(man.name || man.short_name) && !!man.start_url && /standalone|fullscreen|minimal-ui/.test(man.display || ''), 'Isi manifest lengkap (nama, start_url, display)', 'Periksa isi manifest.webmanifest.');
+    const ic = man.icons || [], base = new URL(lk.href); let ok192 = false, ok512 = false, bad = [];
+    for (const i of ic) { try { const r = await fetch(new URL(i.src, base), {cache: 'no-store'}); if (r.ok) { if (/192/.test(i.sizes)) ok192 = true; if (/512/.test(i.sizes)) ok512 = true; } else bad.push(i.src); } catch (e) { bad.push(i.src); } }
+    add(ok192 && ok512, 'Ikon 192 dan 512 piksel tersedia', bad.length ? 'Ikon tidak ditemukan: ' + bad.join(', ') + '. Unggah ulang ke GitHub.' : 'Ikon ukuran 192 atau 512 belum ada.');
+  }
+  add(!pwaStandalone(), 'Belum terpasang di perangkat ini', 'Sudah dibuka sebagai aplikasi.');
+  add(!!window.__bip, 'Browser menawarkan pemasangan', /iPhone|iPad/.test(navigator.userAgent) ? 'Di iPhone/iPad: ketuk tombol Bagikan di Safari › Tambahkan ke Layar Utama.' : 'Chrome belum menawarkan. Bila semua poin di atas ✓, tunggu 30 detik lalu muat ulang, atau pakai menu ⋮ › Tambahkan ke layar utama › Instal.');
+  S.pwaRes = {at: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'}), R}; render();
+}
+function pwaCard() {
+  if (!window.RAPI || pwaStandalone()) return '';
+  let hide = ''; try { hide = localStorage.getItem('rk-pwax') || ''; } catch (e) {} if (hide && !S.pwaRes && !window.__bip) return '';
+  const res = S.pwaRes;
+  return `<div class="card" style="border-left:4px solid var(--teal2)"><div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 280px"><h2 style="margin:0 0 4px;font-size:16px">📲 Pasang RAPI sebagai aplikasi</h2><p class="note" style="margin:0">RAPI bisa dipasang di HP Android atau laptop agar terbuka seperti aplikasi, dengan ikon sendiri di layar.</p></div><div class="row" style="gap:6px;flex:none">${window.__bip ? '<button class="btn pri" data-act="pwainst">Pasang sekarang</button>' : ''}<button class="btn" data-act="pwacek">${res ? '↻ Cek ulang' : 'Kenapa belum bisa dipasang?'}</button>${res ? '' : '<button class="btn" data-act="pwax">Sembunyikan</button>'}</div></div>
+${res ? `<div style="margin-top:10px;display:grid;gap:4px">${res.R.map((x) => `<div style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px"><b style="color:${x.ok ? 'var(--ok,#1a7f4b)' : '#b42318'};flex:none;width:16px">${x.ok ? '✓' : '✗'}</b><span>${esc(x.t)}${!x.ok && x.d ? `<span class="note" style="display:block;margin:1px 0 0">${esc(x.d)}</span>` : ''}</span></div>`).join('')}<p class="note" style="margin:6px 0 0">Dicek ${res.at} · ${esc(navigator.userAgent.replace(/^.*?\\((.*?)\\).*$/, '$1').slice(0, 80))}</p></div>` : ''}</div>`;
+}
+document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act="pwainst"],[data-act="pwacek"],[data-act="pwax"]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'pwax') { try { localStorage.setItem('rk-pwax', '1'); } catch (er) {} render(); return; }
+  if (a === 'pwacek') { b.disabled = true; b.textContent = 'Mengecek…'; await pwaCheck(); return; }
+  if (a === 'pwainst' && window.__bip) { const p = window.__bip; p.prompt(); try { const c = await p.userChoice; if (c && c.outcome === 'accepted') window.__bip = null; } catch (er) {} render(); } });
 /* pengingat cadangan berkala (super admin, tiap 14 hari) */
 const BAK_HARI = 14;
 function bakInfo() { const u = S.umum || {}, last = u.bakLast || '', d = last ? Math.max(0, Math.round((new Date(TODAY) - new Date(last)) / 864e5)) : null; return {last, by: u.bakBy || '', d, due: d == null || d >= BAK_HARI, next: last ? new Date(new Date(last).getTime() + BAK_HARI * 864e5).toISOString().slice(0, 10) : TODAY}; }
