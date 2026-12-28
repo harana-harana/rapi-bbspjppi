@@ -6985,7 +6985,7 @@ const xsLabYth = (l) => [l.yth, l.alamat, l.up ? 'Up. ' + l.up : '', 'Di Tempat'
 function xsApplyFmt(s, k) { const f = xsFmts().find((x) => x.k === k) || xsFmts()[0]; if (!f) return s; const h = String(f.th || '').split('|').map((x) => x.trim()).filter(Boolean), nc = Math.max(0, h.length - (xsAuto(h) ? 1 : 0));
   return Object.assign(s, {fmt: f.k, hal: f.hal || '', lamp: f.lamp || '-', yth: f.yth || '', isi: f.isi || '', th: f.th || '', rows: f.rows && f.rows.length ? JSON.parse(JSON.stringify(f.rows)) : nc ? [Array(nc).fill('')] : [], isi2: f.isi2 || '', tem: f.tem || '', meng: f.meng || '', mpos: f.mpos || 'kiri', lmcu: !!f.lmcu, doc: f.doc || ''}); }
 function xsYears(j) { const Y = new Set([TODAY.slice(0, 4)]); (S.surat || []).forEach((s) => { if (s.jenis === j && s.tgl) Y.add(s.tgl.slice(0, 4)); }); return [...Y].sort().reverse(); }
-function pSurat() {
+function pSuratLay() {
   const t = xsTab(), tabs = XS_J.concat([['set', '⚙ Pengaturan']]);
   const top = `<div class="card" style="padding:8px 12px"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${tabs.map(([k, l]) => `<button class="btn sm${t === k ? ' pri' : ''}" data-act="xstab" data-k="${k}">${l}</button>`).join('')}</div></div>`;
   const nb = typeof ctNotifBar === 'function' ? ctNotifBar() : '';
@@ -7679,7 +7679,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && _ctpv) {
 window.addEventListener('hashchange', () => { if (_ctpv) { _ctpv = null; xsPvMount(''); } });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#xspvhost [data-act^="ct"],#xspvhost [data-act="bsword"]'); if (!b || !_ctpv) return; const a = b.dataset.act; if (a === 'ctedit') { _ctpv = null; setTimeout(() => xsPvMount(''), 0); return; } if (['ctok', 'ctbalik', 'ctaju'].includes(a)) setTimeout(ctPvShow, 900); });
 
-const PAGES = {zoom: pZoom, surat: pSurat, ppc: pPpc, dlt: pDlt, kld: pKld, pegawai: pPegawai, dinasumum: pDinasUmum, dashboard: pDashboard, dashpji: () => pDashboard('pji'), akses: pAkses, beranda: pBeranda, pelanggan: pPelanggan, kampanye: pKampanye, penawaran: pPenawaran, medsos: pMedsos, kerjasama: pKerjasama, kegiatan: pKegiatan, ...Object.fromEntries(LAYS.map(([k]) => ['l_' + k, () => pLay(k)])), j_sert: () => pUnit('sert'), k_sert: pKlien, t_sert: pTerbit, s_sert: pSla, b_sert: pBapc, p_kons: pKons, r_opt: pRbpi, m_opt: pTpm, h_halal: pLph, u_pup: pPup, j_halal: () => pUnit('halal'), j_tkdn: () => pUnit('tkdn'), j_b2: () => pUnit('b2'), j_ikm: () => pUnit('ikm'), j_grk: () => pUnit('grk'), j_bimtek: () => pUnit('bimtek'), pendapatan: pPendapatan, kepuasan: pKepuasan, pengaturan: pPengaturan};
+const PAGES = {zoom: pZoom, surat: pSuratLay, ppc: pPpc, dlt: pDlt, kld: pKld, pegawai: pPegawai, dinasumum: pDinasUmum, dashboard: pDashboard, dashpji: () => pDashboard('pji'), akses: pAkses, beranda: pBeranda, pelanggan: pPelanggan, kampanye: pKampanye, penawaran: pPenawaran, medsos: pMedsos, kerjasama: pKerjasama, kegiatan: pKegiatan, ...Object.fromEntries(LAYS.map(([k]) => ['l_' + k, () => pLay(k)])), j_sert: () => pUnit('sert'), k_sert: pKlien, t_sert: pTerbit, s_sert: pSla, b_sert: pBapc, p_kons: pKons, r_opt: pRbpi, m_opt: pTpm, h_halal: pLph, u_pup: pPup, j_halal: () => pUnit('halal'), j_tkdn: () => pUnit('tkdn'), j_b2: () => pUnit('b2'), j_ikm: () => pUnit('ikm'), j_grk: () => pUnit('grk'), j_bimtek: () => pUnit('bimtek'), pendapatan: pPendapatan, kepuasan: pKepuasan, pengaturan: pPengaturan};
 let lastAlerts = [];
 function render() {
   if (!S.R) return;
