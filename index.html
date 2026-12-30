@@ -134,6 +134,15 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:v
 .seg3{display:inline-flex;gap:8px;flex-wrap:wrap}.seg3 label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;background:var(--card);font-size:13px}.seg3 label.on{border-color:#5a9a4a;background:light-dark(#e6f3e1,#223322)}.seg3 small{color:var(--mute);font-size:11.5px}.seg3 input{width:16px;height:16px;min-height:0;margin:0;accent-color:#5a9a4a}
 .gprev{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:#111}.gprev .note{color:#555}.gpt{width:100%;border-collapse:collapse;font:12.5px/1.4 Arial,sans-serif}.gpt td{border:1px solid #999;padding:4px 6px;vertical-align:top}.gpt td:last-child{text-align:right;white-space:nowrap;width:110px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .trhint{margin:6px 0 0;font-size:13px;color:var(--mute)}.trhint.on{color:#1d5e2a;background:light-dark(#e6f3e1,#223322);border-radius:8px;padding:6px 10px}.pvbox{flex:1 1 300px;min-width:0;background:#fff;color:#111;border:1px solid #ccc;border-radius:8px;padding:6px 10px;font:13px/1.45 Arial,sans-serif}.pvr{display:flex;gap:12px;justify-content:space-between}.pvr span{flex:1 1 auto;min-width:0}.pvr b{flex:none;white-space:nowrap;font-weight:600}[hidden]{display:none!important}.pvh{font-weight:700}details.gsec summary{list-style:none}details.gsec summary::-webkit-details-marker{display:none}
+.srsec{border-radius:12px;padding:10px 12px;margin-top:12px;border:2px solid #1f8a78;background:light-dark(#e9f6f2,#132d28)}
+.srsec1{border-color:#0b5a52;background:light-dark(#d3ebe5,#10302a)}
+.srsec .srg-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srsec-tag{font-weight:800;font-size:12.5px;color:#fff;background:#1f8a78;border-radius:999px;padding:3px 10px;flex:none}
+.srsec1 .srsec-tag{background:#0b5a52}
+.srsec-x{display:flex;align-items:center;gap:4px;flex:none;font-weight:800;margin:0}
+.srsec-x input{width:64px;text-align:right}
+.srsec-xs{width:100px!important;flex:none}
+.srsec-sum{font-size:12.5px;font-weight:600;color:#0b5a52;flex:none}
 details.gsec>summary{border-radius:8px;margin:-4px -6px 8px;padding:4px 6px;transition:background .15s}
 details.gsec>summary:hover{background:light-dark(#dcecf6,#1d3340)}
 details.gsec>summary::after{content:'Buka ▾';flex:none;margin-left:10px;font-size:12px;font-weight:700;color:#fff;background:#3b82b8;border-radius:999px;padding:3px 10px}
@@ -922,6 +931,7 @@ function pactModal() {
 function penLines(sr) {
   const L = [];
   (sr.items || []).forEach((it, i) => {
+    if (it.t === 's') { L.push({sec: 1, kel: (+it.lv === 1 ? '' : 'Bagian: ') + (it.d || '') + (+it.lv !== 1 && +it.x > 1 ? ` (× ${+it.x}${it.xs ? ' ' + it.xs : ''})` : '')}); return; }
     const q = +it.q || 0, net = itVal(it) - itDisk(it);
     if (it.t !== 'g') { L.push({no: i + 1, kel: it.d || '', rin: '', ref: '', q, sat: it.sat || '', h: +it.h || 0, sub: itVal(it), disk: itDisk(it), net, head: 1}); return; }
     const nm = it.nama || it.judul || (it.op ? 'Biaya operasional' : 'Paket ' + (i + 1));
@@ -935,7 +945,7 @@ function penSheet(p, sr, name) {
   const h = hitung(sr), cells = [[1, 0, 'RINCIAN NILAI PENAWARAN', 8]], add = (r, c, v, st) => cells.push([r, c, v, st]);
   [['Nomor surat', sr.no || p.noSurat || ''], ['Tanggal', tglPanjang(sr.tgl || p.tgl || TODAY)], ['Pelanggan', sr.nama || p.nama || ''], ['Layanan', p.layanan || sr.layanan || ''], ['Perihal', sr.hal || ''], ['Status', (PSTL[p.status] || p.status || 'draf')], ['ID', sr.pid || '']].forEach(([a, b], i) => { add(3 + i, 0, a, 9); add(3 + i, 2, b, 9); });
   let r = 11; ['No', 'Item / paket', 'Rincian (parameter / biaya)', 'Acuan / metode', 'Jumlah', 'Satuan', 'Harga satuan (Rp)', 'Subtotal (Rp)', 'Diskon item (Rp)', 'Nilai bersih (Rp)'].forEach((x, c) => add(r, c, x, 1)); r++;
-  penLines(sr).forEach((x) => { if (x.head) { add(r, 0, x.no, 3); add(r, 1, x.kel, 2); add(r, 2, x.discP ? 'diskon ' + x.discP + '%' : '', 2); add(r, 3, x.ref, 2); add(r, 4, x.q, 13); add(r, 5, x.sat, 3); add(r, 6, x.h, 13); add(r, 7, x.sub, 13); add(r, 8, x.disk || '', 13); add(r, 9, x.net, 14); } else { add(r, 0, '', 2); add(r, 1, '', 2); add(r, 2, x.rin, 2); add(r, 3, x.ref || '', 2); add(r, 4, '', 2); add(r, 5, '', 2); add(r, 6, x.h, 13); [7, 8, 9].forEach((c) => add(r, c, '', 2)); } r++; });
+  penLines(sr).forEach((x) => { if (x.sec) { add(r, 0, '', 4); add(r, 1, x.kel, 4); for (let c = 2; c < 10; c++) add(r, c, '', 4); } else if (x.head) { add(r, 0, x.no, 3); add(r, 1, x.kel, 2); add(r, 2, x.discP ? 'diskon ' + x.discP + '%' : '', 2); add(r, 3, x.ref, 2); add(r, 4, x.q, 13); add(r, 5, x.sat, 3); add(r, 6, x.h, 13); add(r, 7, x.sub, 13); add(r, 8, x.disk || '', 13); add(r, 9, x.net, 14); } else { add(r, 0, '', 2); add(r, 1, '', 2); add(r, 2, x.rin, 2); add(r, 3, x.ref || '', 2); add(r, 4, '', 2); add(r, 5, '', 2); add(r, 6, x.h, 13); [7, 8, 9].forEach((c) => add(r, c, '', 2)); } r++; });
   r++;
   [['Jumlah', h.sub], h.perc ? ['Penyesuaian (persentase)', h.perc] : null, h.dItem ? ['Diskon item', -h.dItem] : null, h.disk ? ['Diskon ' + sr.disk + '%', -h.disk] : null, ['TOTAL', h.total]].filter(Boolean).forEach(([a, v]) => { add(r, 7, a, 4); add(r, 8, '', 4); add(r, 9, v, 14); r++; });
   add(r + 1, 0, 'Terbilang: ' + terbilang(h.total), 9);
@@ -1107,7 +1117,7 @@ const KODE_ID = {'Pengujian': 'UJI', 'Kalibrasi': 'KAL', 'Sertifikasi': 'SRT', '
 const kodeId = (l) => KODE_ID[l] || 'PNW';
 function srNo(sr) { const d = new Date((sr.tgl || TODAY) + 'T00:00:00'); return sr.noUrut ? 'B/' + sr.noUrut + '/BBSPJPPI/MS/' + ROMAWI[d.getMonth()] + '/' + d.getFullYear() : ''; }
 function srMig(sr) {
-  sr.items = (sr.items || []).map((it) => it.t === 'g' ? it : {t: 'g', judul: '', nama: '', ref: '', q: +it.q || 1, sat: String(it.sat || '').replace(/^per\s+/i, '').toLowerCase(), mode: 'paket', p: [{d: it.d || '', h: +it.h || 0}], disk: it.disk, diskAlasan: it.diskAlasan});
+  sr.items = (sr.items || []).map((it) => it.t === 'g' || it.t === 's' ? it : {t: 'g', judul: '', nama: '', ref: '', q: +it.q || 1, sat: String(it.sat || '').replace(/^per\s+/i, '').toLowerCase(), mode: 'paket', p: [{d: it.d || '', h: +it.h || 0}], disk: it.disk, diskAlasan: it.diskAlasan});
   if (!Array.isArray(sr.kl)) { sr.kl = KET.map((_, i) => ({b: i})); const ov = sr.ov || {}; if (sr.sub) { Object.keys(ov).forEach((k) => { const m = /^k:(\d+)$/.exec(k); if (m) { if (+m[1] === 0) ov['k:s'] = ov[k]; else ov['k:' + (+m[1] - 1)] = ov[k]; if (+m[1] === 0 || !ov['k:' + m[1]]) delete ov[k]; } }); } String(ov['k:new'] || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).forEach((t) => sr.kl.push({t})); delete ov['k:new']; }
   return sr;
 }
@@ -1138,36 +1148,109 @@ const gSum = (g) => g.op ? (g.op || []).reduce((a, o) => a + opVal(o), 0) : (g.p
 const itVal = (it) => it.t === 'g' ? (+it.q || 0) * gSum(it) : (+it.q || 0) * (+it.h || 0);
 const pNm = (d) => String(d || '').replace(/^\s*(\d+|[a-z])[.)]\s+/i, '').replace(/\s*@.*$/, '').replace(/\s*[*]+\)?\s*$/, '').trim();
 const itDisk = (it) => +it.disk > 0 ? Math.round(itVal(it) * Math.min(100, +it.disk) / 100) : 0;
+/* ---------- bagian bertingkat penawaran: Judul tahun (lv1) › Bagian (lv2, dengan pengali) ---------- */
+const hasSec = (sr) => (sr.items || []).some((it) => it.t === 's');
+function secMul(sr) { let m = 1; return (sr.items || []).map((it) => { if (it.t === 's') { m = +it.lv === 1 ? 1 : Math.max(1, +it.x || 1); return 0; } return m; }); }
+const ROMN = (n) => { const R = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; R.forEach(([v, r]) => { while (n >= v) { s += r; n -= v; } }); return s; };
+function secTable(sr) {
+  if (!hasSec(sr)) return null;
+  const L = baris(sr), h = hitung(sr), has1 = sr.items.some((it) => it.t === 's' && +it.lv === 1), out = [], G = [], T1 = [], tails = [];
+  let s2 = null, s1 = null, n2 = 0;
+  const close2 = () => { if (!s2) return; const lb = has1 ? 'TOTAL' : 'TOTAL ' + s2.rom, eff = s2.sum * s2.x;
+    if (s2.x > 1) { out.push({k: 't', d: `${lb} (1 ${s2.xs || 'kali'})`, v: s2.sum}); out.push({k: 't', d: `${has1 ? 'SUB TOTAL' : 'SUB TOTAL ' + s2.rom} (x ${s2.x}${s2.xs ? ' ' + s2.xs : ''})`, v: eff, b: 1}); }
+    else out.push({k: 't', d: lb, v: s2.sum, b: 1});
+    G.push(s2.rom); if (s1) s1.sum += eff; s2 = null; };
+  const close1 = () => { close2(); if (!s1) return; out.push({k: 't1', d: `TOTAL BIAYA (${s1.d || 'BAGIAN'})`, v: s1.sum}); out.push({k: 'tb', d: 'Terbilang: ' + terbilang(s1.sum)}); T1.push({d: s1.d, v: s1.sum}); s1 = null; };
+  L.forEach((r) => {
+    if (r.sec === 1) { close1(); s1 = {d: r.d, sum: 0}; out.push({k: 's1', d: r.d, key: r.key}); return; }
+    if (r.sec === 2) { close2(); s2 = {d: r.d, x: r.x, xs: r.xs, sum: 0, rom: ROMN(++n2)}; if (r.d) out.push({k: 's2', d: r.d, key: r.key}); return; }
+    if (r.tail) { tails.push(r); return; }
+    if (!s2) s2 = {d: '', x: 1, xs: '', sum: 0, rom: ROMN(++n2)};
+    out.push(r.head ? {k: 'h', d: r.d, key: r.key} : {k: 'i', no: r.no, d: r.d, key: r.key, q: r.q, hs: r.hs, v: r.v});
+    s2.sum += r.head ? 0 : r.v;
+  });
+  close1();
+  if (T1.length > 1) { out.push({k: 's1', d: 'REKAPITULASI'}); T1.forEach((t, i) => out.push({k: 'r', no: i + 1, d: t.d, v: t.v})); }
+  tails.forEach((r) => out.push({k: 'adj', d: r.d, key: r.key, v: r.v}));
+  out.push({k: 'g', d: has1 || G.length < 2 || G.length > 8 ? 'GRAND TOTAL' : `GRAND TOTAL (${G.join(' + ')})`, v: h.total});
+  return out;
+}
+const secQ = (r) => r.q > 0 && r.hs != null ? fmt.format(r.q) : '', secH = (r) => r.q > 0 && r.hs != null ? fmt.format(r.hs) : '', secV = (v) => (v < 0 ? '-' : '') + fmt.format(Math.abs(v));
+function secHtml(T, td, tb) {
+  const ed = (r, b) => r.key ? `<${b ? 'b' : 'span'} data-ed="${esc(r.key)}" contenteditable="true" style="white-space:pre-line;display:inline-block">${b ? esc(r.d) : rowH(r.d)}</${b ? 'b' : 'span'}>` : (b ? `<b>${esc(r.d)}</b>` : esc(r.d));
+  const th = ['No', 'Item', 'Jumlah<br>contoh', 'Biaya satuan<br>(Rp)', 'Jumlah Biaya<br>(Rp)'], W = ['34px', '', '64px', '96px', '105px'];
+  return `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${th.map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${W[i] ? ';width:' + W[i] : ''}">${x}</th>`).join('')}</tr>
+${T.map((r) => r.k === 's1' ? `<tr><td colspan="5" style="${td};background:#d9d9d9">${ed(r, 1)}</td></tr>`
+    : r.k === 's2' ? `<tr><td colspan="5" style="${td};background:#ededed">${ed(r, 1)}</td></tr>`
+    : r.k === 'h' ? `<tr><td style="${tb}"></td><td colspan="4" style="${tb}">${ed(r, 1)}</td></tr>`
+    : r.k === 'i' ? `<tr><td style="${tb};text-align:center">${r.no}</td><td style="${tb}">${ed(r)}</td><td style="${tb};text-align:center">${secQ(r)}</td><td style="${tb};text-align:right;white-space:nowrap">${secH(r)}</td><td style="${tb};text-align:right;white-space:nowrap">${secV(r.v)}</td></tr>`
+    : r.k === 't' ? `<tr><td colspan="4" style="${td};text-align:center${r.b ? ';background:#ededed' : ''}"><b>${esc(r.d)}</b></td><td style="${td};text-align:right;white-space:nowrap${r.b ? ';background:#ededed' : ''}"><b>${secV(r.v)}</b></td></tr>`
+    : r.k === 't1' ? `<tr><td colspan="4" style="${td};text-align:center;background:#d9d9d9"><b>${esc(r.d)}</b></td><td style="${td};text-align:right;white-space:nowrap;background:#d9d9d9"><b>${secV(r.v)}</b></td></tr>`
+    : r.k === 'tb' ? `<tr><td colspan="5" style="border:0;text-align:right;padding:3px 6px 10px"><b><i>${esc(r.d)}</i></b></td></tr>`
+    : r.k === 'r' ? `<tr><td style="${tb};text-align:center">${r.no}</td><td colspan="3" style="${tb}">${esc(r.d)}</td><td style="${tb};text-align:right;white-space:nowrap">${secV(r.v)}</td></tr>`
+    : r.k === 'adj' ? `<tr><td style="${tb}"></td><td colspan="3" style="${tb}">${ed(r)}</td><td style="${tb};text-align:right;white-space:nowrap">${secV(r.v)}</td></tr>`
+    : `<tr><td colspan="4" style="${td};text-align:center;background:#d9d9d9"><b>${esc(r.d)}</b></td><td style="${td};text-align:right;white-space:nowrap;background:#d9d9d9"><b>${secV(r.v)}</b></td></tr>`).join('')}</table>`;
+}
+function secDocRows(T) {
+  const c = [560, 4500, 1000, 1550, 1750], W = 9360, w4 = W - c[4], w3 = c[1] + c[2] + c[3], o = {after: 0};
+  const lines = (d) => String(d).split('\n').map((l, i) => R_((i ? '\n' : '') + l, {i: ITL(l)})).join('');
+  const rows = [`<w:tr>${['No', 'Item', 'Jumlah\ncontoh', 'Biaya satuan\n(Rp)', 'Jumlah Biaya\n(Rp)'].map((t, i) => TC_(P_(R_(t, {b: true}), {jc: 'center', after: 0}), c[i], {fill: 'D9D9D9', va: 'center'})).join('')}</w:tr>`];
+  const lab = (d, v, fill) => `<w:tr>${TC_(P_(R_(d, {b: true}), {jc: 'center', after: 0}), w4, Object.assign({span: 4}, fill ? {fill} : {}))}${TC_(P_(R_(secV(v), {b: true}), {jc: 'right', after: 0}), c[4], fill ? {fill} : {})}</w:tr>`;
+  T.forEach((r) => {
+    if (r.k === 's1' || r.k === 's2') rows.push(`<w:tr>${TC_(P_(R_(r.d, {b: true}), o), W, {span: 5, fill: r.k === 's1' ? 'D9D9D9' : 'EDEDED'})}</w:tr>`);
+    else if (r.k === 'h') rows.push(`<w:tr>${TC_(P_(R_(''), o), c[0], {fill: 'F2F2F2'})}${TC_(P_(R_(r.d, {b: true}), o), W - c[0], {span: 4, fill: 'F2F2F2'})}</w:tr>`);
+    else if (r.k === 'i') rows.push(`<w:tr>${TC_(P_(R_(String(r.no)), {jc: 'center', after: 0}), c[0], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(lines(r.d), o), c[1], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_(secQ(r)), {jc: 'center', after: 0}), c[2], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_(secH(r)), {jc: 'right', after: 0}), c[3], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_(secV(r.v)), {jc: 'right', after: 0}), c[4], {fill: 'F2F2F2', va: 'center'})}</w:tr>`);
+    else if (r.k === 't') rows.push(lab(r.d, r.v, r.b ? 'EDEDED' : ''));
+    else if (r.k === 't1' || r.k === 'g') rows.push(lab(r.d, r.v, 'D9D9D9'));
+    else if (r.k === 'tb') rows.push(`<w:tr>${TC_(P_(R_(r.d, {b: true, i: true}), {jc: 'right', after: 60}), W, {span: 5})}</w:tr>`);
+    else rows.push(`<w:tr>${TC_(P_(R_(r.k === 'r' ? String(r.no) : ''), {jc: 'center', after: 0}), c[0], {fill: 'F2F2F2'})}${TC_(P_(lines(r.d), o), w3, {span: 3, fill: 'F2F2F2'})}${TC_(P_(R_(secV(r.v)), {jc: 'right', after: 0}), c[4], {fill: 'F2F2F2'})}</w:tr>`);
+  });
+  return {rows, cw: c};
+}
+function secPdfRows(T) {
+  const C = (t, st, al, sp) => Object.assign({runs: [[String(t), st || '']], align: al || 'left'}, sp ? {span: sp} : {});
+  const out = [{fill: true, cells: [C('No', 'b', 'center'), C('Item', 'b', 'center'), C('Jumlah\ncontoh', 'b', 'center'), C('Biaya satuan\n(Rp)', 'b', 'center'), C('Jumlah Biaya\n(Rp)', 'b', 'center')]}];
+  T.forEach((r) => {
+    if (r.k === 's1' || r.k === 's2') out.push({fill: r.k === 's1' ? 0.85 : 0.93, cells: [C(r.d, 'b', 'left', 5)]});
+    else if (r.k === 'h') out.push({fill: 0.95, cells: [C(''), C(r.d, 'b', 'left', 4)]});
+    else if (r.k === 'i') out.push({fill: 0.95, cells: [C(r.no, '', 'center'), {runs: rowP(r.d)}, C(secQ(r), '', 'center'), C(secH(r), '', 'right'), C(secV(r.v), '', 'right')]});
+    else if (r.k === 't') out.push(Object.assign(r.b ? {fill: 0.93} : {}, {cells: [C(r.d, 'b', 'center', 4), C(secV(r.v), 'b', 'right')]}));
+    else if (r.k === 't1' || r.k === 'g') out.push({fill: 0.85, cells: [C(r.d, 'b', 'center', 4), C(secV(r.v), 'b', 'right')]});
+    else if (r.k === 'tb') out.push({cells: [C(r.d, 'bi', 'right', 5)]});
+    else out.push({fill: 0.95, cells: [C(r.k === 'r' ? r.no : '', '', 'center'), Object.assign({runs: rowP(r.d)}, {span: 3}), C(secV(r.v), '', 'right')]});
+  });
+  return out;
+}
 function hitung(sr) {
-  const sub = sr.items.reduce((a, it) => a + itVal(it), 0), dItem = sr.items.reduce((a, it) => a + itDisk(it), 0);
+  const MU = secMul(sr), sub = sr.items.reduce((a, it, i) => a + itVal(it) * (MU[i] || 0), 0), dItem = sr.items.reduce((a, it, i) => a + itDisk(it) * (MU[i] || 0), 0);
   const perc = sr.perc > 1 ? Math.round(sub * (sr.perc - 1)) : 0;
   const disk = sr.disk > 0 ? Math.round((sub + perc - dItem) * sr.disk / 100) : 0;
   return {sub, perc, dItem, disk, total: sub + perc - dItem - disk};
 }
 const ITL = (l) => /^\s*(\(\*\)|\*\)|parameter yang bertanda)/i.test(l), rowH = (d) => String(d).split('\n').map((l) => ITL(l) ? '<i>' + esc(l) + '</i>' : esc(l)).join('\n'), rowP = (d) => String(d).split('\n').map((l, i) => [(i ? '\n' : '') + l, ITL(l) ? 'i' : '']);
 function baris(sr) {
-  const ov = sr.ov || {}, L = [], qx = (q, h, sat) => (+q || 0) > 1 ? ` (${fmt.format(+q)} × ${rp(h)}${sat ? ' ' + String(sat).toLowerCase() : ''})` : '';
+  const S5 = hasSec(sr), ov = sr.ov || {}, L = [], qx = (q, h, sat) => !S5 && (+q || 0) > 1 ? ` (${fmt.format(+q)} × ${rp(h)}${sat ? ' ' + String(sat).toLowerCase() : ''})` : '';
   const row = (d, v, o = {}) => { const k = 'r:' + d; L.push(Object.assign({d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k, v}, o)); };
   const fr = (it) => +it.disk > 0 ? 1 - Math.min(100, +it.disk) / 100 : 1;
   const pk = (it, d) => +it.disk > 0 && !/^paket\b/i.test(d) ? 'Paket ' + d.charAt(0).toLowerCase() + d.slice(1) : d;
-  sr.items.forEach((it) => { const L0 = L.length; rowIt(it); const dt = String(it.det || '').trim(), r = L[L.length - 1]; if (dt && L.length > L0 && !r.head) { const d = r.auto + '\n\n' + dt, k = 'r:' + d; Object.assign(r, {d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k}); } });
+  sr.items.forEach((it) => { if (it.t === 's') { const d = String(it.d || '').trim(), k = 's:' + d; L.push({sec: +it.lv === 1 ? 1 : 2, d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k, v: 0, x: +it.lv === 1 ? 1 : Math.max(1, +it.x || 1), xs: String(it.xs || '').trim()}); return; } const L0 = L.length; rowIt(it); const dt = String(it.det || '').trim(), r = L[L.length - 1]; if (dt && L.length > L0 && !r.head) { const d = r.auto + '\n\n' + dt, k = 'r:' + d; Object.assign(r, {d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k}); } });
   function rowIt(it) {
     const f = fr(it), net = itVal(it) - itDisk(it);
-    if (it.t !== 'g') { row(pk(it, it.d || '') + qx(it.q, Math.round((+it.h || 0) * f), it.sat), net); return; }
+    if (it.t !== 'g') { row(pk(it, it.d || '') + qx(it.q, Math.round((+it.h || 0) * f), it.sat), net, {q: +it.q || 0, hs: Math.round((+it.h || 0) * f)}); return; }
     if (it.op) { const nmo = (it.nama || '').trim() || 'Biaya Operasional'; if ((it.judul || '').trim()) row(it.judul.trim(), 0, {head: true}); const O = it.op.filter((o) => opVal(o) > 0 || (o.ket || '').trim());
       if (it.mode === 'rinci' && O.length) { row(pk(it, nmo), 0, {head: true}); let left = net; O.forEach((o, k) => { const v = k === O.length - 1 ? left : Math.round(opVal(o) * f); left -= v; row(opDesc(o) + (((+o.n || 0) * (+o.hr || 0)) > 1 ? ` (@ ${rp(Math.round((+o.h || 0) * f))})` : ''), v); }); }
       else row(pk(it, nmo), net); return; }
     const nm0 = (it.nama || '').trim(), nm = nm0 || sr.layanan || 'Pengujian', ref = (it.ref || '').trim(), base = nm + (ref ? ' ref. ' + ref : ''), P = (it.p || []).filter((x) => (x.d || '').trim());
     if ((it.judul || '').trim()) row(it.judul.trim(), 0, {head: true});
-    if (it.mode === 'rinci') { if (nm0 || ref || +it.disk > 0) row(pk(it, nm0 ? base : (ref ? 'Ref. ' + ref : 'Paket')) .replace(/^Paket paket/, 'Paket') + ((+it.q || 0) > 1 ? ` (${fmt.format(+it.q)} ${gSat(it)})` : ''), 0, {head: true}); let left = net; P.forEach((x, k) => { const v = k === P.length - 1 ? left : Math.round((+it.q || 0) * (+x.h || 0) * f); left -= v; row(pNm(x.d) + qx(it.q, Math.round((+x.h || 0) * f), 'per ' + gSat(it)), v); }); }
-    else if (isSert(it) && P.length) { const prod = nm.replace(/^sertifikasi\s+(produk\s+)?/i, '').trim(), ps = P.map((x) => pNm(x.d)).join(', '); row(pk(it, ps + (prod && !/^sertifikasi$/i.test(nm) ? ', produk ' + prod : '') + (ref ? ' ref. ' + ref : '')) + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net); }
-    else if (!nm0) row(pk(it, P.map((x) => pNm(x.d)).join(', ') + (ref ? ' ref. ' + ref : '')) + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net);
-    else row(pk(it, base) + (P.length ? ' (' + P.map((x) => pNm(x.d)).join(', ') + ')' : '') + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net);
+    if (it.mode === 'rinci') { if (nm0 || ref || +it.disk > 0) row(pk(it, nm0 ? base : (ref ? 'Ref. ' + ref : 'Paket')) .replace(/^Paket paket/, 'Paket') + ((+it.q || 0) > 1 ? ` (${fmt.format(+it.q)} ${gSat(it)})` : ''), 0, {head: true}); let left = net; P.forEach((x, k) => { const v = k === P.length - 1 ? left : Math.round((+it.q || 0) * (+x.h || 0) * f); left -= v; row(pNm(x.d) + qx(it.q, Math.round((+x.h || 0) * f), 'per ' + gSat(it)), v, {q: +it.q || 0, hs: Math.round((+x.h || 0) * f)}); }); }
+    else if (isSert(it) && P.length) { const prod = nm.replace(/^sertifikasi\s+(produk\s+)?/i, '').trim(), ps = P.map((x) => pNm(x.d)).join(', '); row(pk(it, ps + (prod && !/^sertifikasi$/i.test(nm) ? ', produk ' + prod : '') + (ref ? ' ref. ' + ref : '')) + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net, {q: +it.q || 0, hs: Math.round(gSum(it) * f)}); }
+    else if (!nm0) row(pk(it, P.map((x) => pNm(x.d)).join(', ') + (ref ? ' ref. ' + ref : '')) + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net, {q: +it.q || 0, hs: Math.round(gSum(it) * f)});
+    else row(pk(it, base) + (P.length ? ' (' + P.map((x) => pNm(x.d)).join(', ') + ')' : '') + qx(it.q, Math.round(gSum(it) * f), 'per ' + gSat(it)), net, {q: +it.q || 0, hs: Math.round(gSum(it) * f)});
   }
   const h = hitung(sr);
-  if (h.perc) row('Biaya layanan percepatan ' + (PERC.find((p) => p[0] === +sr.perc) || [0, ''])[1], h.perc);
-  if (h.disk) row(`Potongan tarif ${sr.disk}%${h.dItem ? ' dari seluruh penawaran' : ''} (${String(sr.diskAlasan || '').replace(/\s*\([^)]*%[^)]*\)/, '')})`, -h.disk);
-  let n = 0; L.forEach((r) => { if (!r.head) r.no = ++n; });
+  if (h.perc) row('Biaya layanan percepatan ' + (PERC.find((p) => p[0] === +sr.perc) || [0, ''])[1], h.perc, {tail: 1});
+  if (h.disk) row(`Potongan tarif ${sr.disk}%${h.dItem ? ' dari seluruh penawaran' : ''} (${String(sr.diskAlasan || '').replace(/\s*\([^)]*%[^)]*\)/, '')})`, -h.disk, {tail: 1});
+  let n = 0; L.forEach((r) => { if (r.sec) n = 0; else if (!r.head && !(S5 && r.tail)) r.no = ++n; });
   return L;
 }
 function model(sr) {
@@ -1195,7 +1278,7 @@ function pSurat() {
 <datalist id="dlref">${LSPRO.map((x) => `<option value="${esc(x[1])}">Sertifikasi ${esc(x[0])} · ${esc(x[2])}</option>`).join('')}${[...new Set([...REFS, ...(S.refs || [])])].map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
 <label>Cari tarif<input id="trq" placeholder="Mis. COD, TSS, air limbah, sertifikasi SNI, kalibrasi, TKDN" autocomplete="off"></label><div id="trdestw">${trDest(sr)}</div><div id="trres"></div><div id="trpk">${S.pk != null ? pkPanel() : ''}</div>
 <div id="sritems" style="margin-top:12px">${srItems(sr)}</div>
-<div class="row" style="margin-top:10px"><button class="btn sm" data-act="gadd2">+ Baris baru (isi manual)</button><button class="btn sm org" data-act="opnew">+ Biaya operasional (petugas, transport, penginapan)</button><button class="btn sm" data-act="sradd">+ Biaya lain (mis. meterai)</button></div>
+<div class="row" style="margin-top:10px"><button class="btn sm" data-act="gadd2">+ Baris baru (isi manual)</button><button class="btn sm org" data-act="opnew">+ Biaya operasional (petugas, transport, penginapan)</button><button class="btn sm" data-act="sradd">+ Biaya lain (mis. meterai)</button><button class="btn sm" data-act="secadd" data-lv="2" title="Judul bagian dengan TOTAL sendiri dan pengali (mis. × 12 bulan)">+ Bagian (judul + total)</button><button class="btn sm" data-act="secadd" data-lv="1" title="Judul besar, mis. TAHUN 2027, dengan TOTAL BIAYA dan terbilang">+ Judul tahun</button></div><p class="note" style="margin:6px 0 0">Untuk penawaran berisi banyak bagian (per bulan/semester/tahun): tambah <b>Bagian</b>, lalu cari tarif atau tambah baris. Tarif baru masuk di paling bawah, pindahkan dengan ▲▼ bila perlu. Bila ada bagian, tabel surat otomatis 5 kolom dengan TOTAL tiap bagian dan GRAND TOTAL.</p>
 <div class="row" style="margin-top:14px"><label>Layanan percepatan<select data-sr="perc">${PERC.map(([v, t]) => `<option value="${v}"${+sr.perc === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
 <label>Potongan untuk seluruh penawaran (%)<input type="number" min="0" max="100" data-sr="disk" value="${+sr.disk || ''}" placeholder="0"></label><label>Kriteria potongan (SK 33)<select data-sr="diskAlasan">${DISK.map((d) => `<option${d === sr.diskAlasan ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label></div>
 <label class="ck" style="margin-top:12px;color:var(--ink);font-weight:600"><input type="checkbox" data-sr="sub"${sr.sub ? ' checked' : ''}><span>Ada parameter yang diuji di laboratorium subkon (poin B)</span></label>
@@ -1224,9 +1307,20 @@ function ketEd(sr) {
 <div class="ketadd"><b style="flex:1 1 100%;font-size:14px">+ Tambah keterangan (manual)</b><label style="flex:3 1 280px">Isi keterangan<textarea id="knew" rows="2" placeholder="Mis. Hasil uji diterbitkan 14 hari kerja setelah contoh diterima."></textarea></label><label style="flex:1 1 170px">Letakkan sebagai<select id="kpos"><option value="${sr.kl.length}">No. ${n + 1} (paling akhir)</option>${sr.kl.map((_, i) => `<option value="${i}">No. ${sub + i + 1}</option>`).join('')}</select></label><button class="btn pri" data-act="kadd2">Tambah</button></div>
 <div class="row" style="margin-top:8px"><button class="linkb" data-act="kreset">Kembalikan semua keterangan bawaan</button></div>`;
 }
+function secSumTxt(sr, i) {
+  const it = sr.items[i]; if (!it || it.t !== 's') return ''; const lv1 = +it.lv === 1, MU = secMul(sr); let sum = 0;
+  for (let j = i + 1; j < sr.items.length; j++) { const x = sr.items[j]; if (x.t === 's' && (lv1 ? +x.lv === 1 : true)) break; if (x.t !== 's') sum += (itVal(x) - itDisk(x)) * (lv1 ? MU[j] : 1); }
+  if (lv1) return 'TOTAL BIAYA ' + rp(sum); const x = Math.max(1, +it.x || 1); return 'TOTAL ' + rp(sum) + (x > 1 ? ` × ${x} = <b>${rp(sum * x)}</b>` : '');
+}
+function secCard(sr, it, i) {
+  const lv1 = +it.lv === 1, rom = lv1 ? '' : ROMN(sr.items.slice(0, i + 1).filter((x) => x.t === 's' && +x.lv !== 1).length), x = Math.max(1, +it.x || 1);
+  return `<div class="srsec srsec${lv1 ? 1 : 2}"><div class="srg-h">${mvB(i, sr.items.length)}<span class="srsec-tag">${lv1 ? 'Judul tahun' : 'Bagian ' + rom}</span><input data-sec="${i}" data-k="d" value="${esc(it.d || '')}" placeholder="${lv1 ? 'Mis. TAHUN 2027' : 'Mis. Kualitas Air Limbah (Januari s.d. Desember 2027)'}" aria-label="Judul ${lv1 ? 'tahun' : 'bagian'}" style="flex:1 1 240px">${lv1 ? '' : `<label class="srsec-x" title="Pengali: berapa kali bagian ini berulang">×<input type="number" min="1" data-sec="${i}" data-k="x" value="${x}" aria-label="Pengali"></label><input data-sec="${i}" data-k="xs" value="${esc(it.xs || '')}" placeholder="bulan" class="srsec-xs" list="dlsecx" aria-label="Satuan pengali">`}<span class="srsec-sum" data-secsum="${i}">${secSumTxt(sr, i)}</span><button class="btn sm" data-act="secdup" data-i="${i}" title="Salin judul ini beserta semua barisnya">⧉ Salin</button><button class="btn sm" data-act="gdelk" data-i="${i}" title="Hapus judul saja, baris di bawahnya tetap">Hapus judul</button></div>
+<div class="note" style="margin:4px 0 0 34px">${lv1 ? 'Semua bagian di bawahnya sampai judul tahun berikutnya dijumlah menjadi TOTAL BIAYA + terbilang. Bila ada 2 judul tahun atau lebih, di akhir dibuat rekap dan GRAND TOTAL.' : 'Baris di bawah judul ini sampai judul berikutnya dijumlah menjadi TOTAL ' + rom + (x > 1 ? `, lalu dikali ${x}${it.xs ? ' ' + esc(it.xs) : ''} menjadi SUB TOTAL ${rom}.` : '. Isi pengali bila bagian ini berulang, mis. × 12 bulan.')}</div></div>`;
+}
 function srItems(sr) {
   const gs = sr.items.map((it, i) => it.t === 'g' ? i : -1).filter((i) => i >= 0);
   const out = sr.items.map((it, i) => {
+    if (it.t === 's') return secCard(sr, it, i);
     if (it.t !== 'g') return `<div class="srg srg-c srg-m"><div class="srg-h"><span class="srg-n">${i + 1}</span>${mvB(i, sr.items.length)}<div class="srrow" style="flex:1 1 300px;margin:0"><input data-it="${i}" data-k="d" value="${esc(it.d)}" aria-label="Uraian baris" placeholder="Uraian, mis. Biaya meterai"><input type="number" min="0" data-it="${i}" data-k="q" value="${esc(it.q)}" style="text-align:right" aria-label="Jumlah"><input type="number" min="0" data-it="${i}" data-k="h" value="${esc(it.h)}" style="text-align:right" aria-label="Harga satuan"><span class="n" data-sub="${i}">${fmt.format(itVal(it))}</span></div><button class="btn sm" data-act="srdel" data-i="${i}" aria-label="Hapus baris">Hapus</button></div>
 <div style="margin:4px 0 0 34px">${!(+it.disk) && !it.dOpen ? `<button class="linkb" data-act="dopen" data-i="${i}">+ Potongan untuk baris ini</button>` : ''}<div class="srdisk" style="margin:4px 0 0"${!(+it.disk) && !it.dOpen ? ' hidden' : ''}><label>Potongan %<input type="number" min="0" max="100" step="0.5" data-grp="${i}" data-gf="disk" value="${+it.disk || ''}" placeholder="0"></label><select data-grp="${i}" data-gf="diskAlasan" aria-label="Kriteria potongan"><option value="">Kriteria potongan…</option>${DISK.map((x) => `<option${x === it.diskAlasan ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><span class="note" data-dsub="${i}">${itDisk(it) ? '− ' + rp(itDisk(it)) : ''}</span></div></div></div>`;
     const P = it.p || [], no = i + 1, nm = (it.nama || '').trim();
@@ -1260,7 +1354,7 @@ function srItems(sr) {
 ${pupFillSel(it, i)}<label style="display:block;margin-top:8px">Rincian di bawah baris (opsional)<textarea rows="4" data-grp="${i}" data-gf="det" placeholder="Mis. daftar parameter. Boleh beberapa baris.">${esc(it.det || '')}</textarea></label></details>
 <p class="note" style="margin:8px 0 0">${sum}</p></div>`;
   }).join('');
-  return out || '<p class="note">Belum ada item. Cari tarif di atas, atau tambah kelompok/baris manual.</p>';
+  return (out ? out + '<datalist id="dlsecx"><option value="bulan"><option value="semester"><option value="triwulan"><option value="tahun"><option value="kali"></datalist>' : '') || '<p class="note">Belum ada item. Cari tarif di atas, atau tambah kelompok/baris manual.</p>';
 }
 function instInfo(iid) {
   const o = (S.identBy && S.identBy[iid]) || {}, last = S.penawaran.filter((p) => p.iid === iid && p.surat).sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)))[0], ls = last ? last.surat : {};
@@ -1290,7 +1384,7 @@ const openG = (sr) => sr.items.findIndex((it) => it.t === 'g' && it.open);
 function trDest(sr) { const o = openG(sr), n = o + 1; return o >= 0 ? `<p class="trhint on">➜ Tarif yang dipilih masuk ke <b>Baris ${n}${sr.items[o].nama ? ' (' + esc(sr.items[o].nama) + ')' : ''}</b> yang sedang dibuka. Tekan ✓ Selesai dulu kalau mau membuat baris baru.</p>` : '<p class="trhint">➜ Tarif yang dipilih akan menjadi <b>baris baru</b> di surat.</p>'; }
 function newGroup(sr, o = {}) { sr.items.push(Object.assign({t: 'g', judul: '', nama: '', ref: '', q: 1, mode: 'paket', p: []}, o)); return sr.items.length - 1; }
 function srPreview(sr) {
-  const M = model(sr), h = M.h, L = M.L;
+  const M = model(sr), h = M.h, L = M.L, T = secTable(sr);
   const runs = (k) => k.map(([t, st]) => st === 'b' ? `<b>${esc(t)}</b>` : st === 'bi' ? `<b><i>${esc(t)}</i></b>` : st === 'i' ? `<i>${esc(t)}</i>` : esc(t)).join('');
   const td = 'border:0;border-top:1px solid #404040;border-bottom:1px solid #404040;padding:4px 6px;vertical-align:middle', tb = td + ';background:#f2f2f2';
   return `${kopCur() ? `<img src="${kopCur().img}" alt="Kop surat BBSPJPPI" style="width:100%;display:block;margin-bottom:8px">` : `<div style="text-align:center;border-bottom:3px double #111;padding-bottom:6px;margin-bottom:10px">${KOP.map((k, i) => `<div style="font-weight:${i < 3 ? 700 : 400};font-size:${i === 2 ? 13 : i < 3 ? 12 : 11}px">${esc(k)}</div>`).join('')}</div><p style="font-size:11px;color:#a33;margin:0 0 6px">Kop resmi belum diunggah. Unggah di menu Pengaturan agar logo balai tampil.</p>`}
@@ -1299,9 +1393,9 @@ function srPreview(sr) {
 <p style="margin:12px 0">Yth. ${esc(sr.yth)} ${esc(sr.nama || '…')}<br>${esc(sr.alamat)}${sr.email ? `<br>Email : ${esc(sr.email)}` : ''}<br>Di ${esc(sr.kota || '…')}</p>
 <p class="note" style="font:12px Arial;color:#8a4b00;background:#fff4e0;border-radius:6px;padding:6px 8px;margin:6px 0">Teks bergaris putus-putus bisa diklik dan diubah langsung sebelum diunduh. ${sr.ov && Object.keys(sr.ov).some((k) => String(sr.ov[k]).length) ? '<button class="btn sm" data-act="ovreset" style="margin-left:6px">Kembalikan redaksi asli</button>' : ''}</p>
 <p data-ed="pembuka" contenteditable="true" data-ph="Kalimat pembuka">${esc(M.pembuka)}</p><p><b>${esc(sr.judulA)}</b></p>
-<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${['No', 'Item', 'Jumlah Biaya<br>(Rp)'].map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${i === 2 ? ';width:105px' : i === 0 ? ';width:34px' : ''}">${x}</th>`).join('')}</tr>
+${T ? secHtml(T, td, tb) : `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${['No', 'Item', 'Jumlah Biaya<br>(Rp)'].map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${i === 2 ? ';width:105px' : i === 0 ? ';width:34px' : ''}">${x}</th>`).join('')}</tr>
 ${L.map((r) => r.head ? `<tr><td colspan="3" style="${td};background:#ededed"><b data-ed="${esc(r.key)}" contenteditable="true">${esc(r.d)}</b></td></tr>` : `<tr><td style="${tb};text-align:center;width:34px">${r.no}</td><td style="${tb}"><span data-ed="${esc(r.key)}" contenteditable="true" style="white-space:pre-line;display:inline-block">${rowH(r.d)}</span></td><td style="${tb};text-align:right;white-space:nowrap">${r.v < 0 ? '-' : ''}${fmt.format(Math.abs(r.v))}</td></tr>`).join('')}
-<tr><td colspan="2" style="${td};text-align:center;background:#d9d9d9"><b>TOTAL</b></td><td style="${td};text-align:right;background:#d9d9d9"><b>${fmt.format(h.total)}</b></td></tr></table>
+<tr><td colspan="2" style="${td};text-align:center;background:#d9d9d9"><b>TOTAL</b></td><td style="${td};text-align:right;background:#d9d9d9"><b>${fmt.format(h.total)}</b></td></tr></table>`}
 <p style="margin:6px 0 0;text-align:right"><b><i>Terbilang: ${esc(terbilang(h.total))}</i></b></p><p style="margin:0;font-size:11px;text-align:right"><i>*(harga netto, BBSPJPPI instansi non-PKP)</i></p>
 <p data-ed="tambah" contenteditable="true" data-ph="+ Klik untuk menambah redaksi setelah tabel (opsional)" style="margin:8px 0">${esc(M.tambah)}</p>
 ${sr.sub ? `<p style="margin-top:10px"><b>B. ${esc(sr.subNama)}</b><br><i>(Pengiriman sample dan biaya penanganan sample ditanggung oleh perusahaan)</i></p><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><td style="${td};width:30px;text-align:center">1</td><td style="${td}">Biaya Pengujian ${esc(sr.subParam)} ${esc(sr.subProduk)} <b>(Dibayarkan setelah mendapatkan invoice dari lab. subkon)</b></td></tr></table>` : ''}
@@ -1310,7 +1404,7 @@ ${sr.sub ? `<p style="margin-top:10px"><b>B. ${esc(sr.subNama)}</b><br><i>(Pengi
 <table style="width:100%;margin-top:14px;font-size:13px"><tr><td style="border:0;padding:0;vertical-align:top;width:50%"><br><br>Dengan ini kami menyetujui surat penawaran ini:<br>Nama :<br>Jabatan :<br>No. Telepon :<br>TTD dan stempel</td><td style="border:0;padding:0;vertical-align:top;text-align:center">${esc(sr.an)}<br>${esc(sr.jab)}<br><br><br><br><span title="Penanda tempat tanda tangan elektronik (BSrE)">#</span><br><br><br>${esc(sr.ttd)}</td></tr></table>
 <p style="margin-top:14px">Tembusan :<br>Kepala BBSPJPPI (sebagai laporan)</p><div style="margin-top:24px;font-size:10.5px;color:#222"><div style="font-style:italic;text-align:left">${esc(sr.pid)}</div><div style="text-align:center;margin-top:6px">${esc(FOOT_S)}</div><div class="note" style="font-style:normal;margin-top:4px;text-align:left">Footer: kalimat BSrE rata tengah di setiap halaman; ID penawaran rata kiri di halaman pertama.</div></div>`;
 }
-function srRefresh() { const sr = S.sr; const fp = $('fnprev'); if (fp) fp.innerHTML = `Nama file setelah OK2: <b>${esc(fname(sr, 'docx', TODAY))}</b> dan <b>${esc(fname(sr, 'pdf'))}</b>`; const pv = $('srpv'); if (pv) pv.innerHTML = srPreview(sr); const kb = $('ketbox'); if (kb && !kb.contains(document.activeElement)) kb.innerHTML = ketEd(sr); const t = $('srtot'); if (t) t.textContent = rp(hitung(sr).total); sr.items.forEach((it, i) => { const c = document.querySelector(`[data-sub="${i}"]`); if (c) c.textContent = fmt.format(itVal(it)); const gp = document.querySelector(`[data-gpv="${i}"]`); if (gp && it.t === 'g') gp.innerHTML = gPrev(it); const g = document.querySelector(`[data-gsum="${i}"]`); if (g && it.t === 'g') g.innerHTML = it.op ? `Total biaya operasional <b>${rp(itVal(it))}</b>${itDisk(it) ? ' · potongan − ' + rp(itDisk(it)) : ''}` : `${(it.p || []).length} parameter · ${rp(gSum(it))} per ${gSat(it)} · subtotal <b>${rp(itVal(it))}</b>${itDisk(it) ? ' · potongan − ' + rp(itDisk(it)) : ''}`; const ds = document.querySelector(`[data-dsub="${i}"]`); if (ds) ds.textContent = itDisk(it) ? '− ' + rp(itDisk(it)) : ''; }); try { localStorage.setItem('rk-sr', JSON.stringify(sr)); } catch (e) {} }
+function srRefresh() { const sr = S.sr; const fp = $('fnprev'); if (fp) fp.innerHTML = `Nama file setelah OK2: <b>${esc(fname(sr, 'docx', TODAY))}</b> dan <b>${esc(fname(sr, 'pdf'))}</b>`; const pv = $('srpv'); if (pv) pv.innerHTML = srPreview(sr); const kb = $('ketbox'); if (kb && !kb.contains(document.activeElement)) kb.innerHTML = ketEd(sr); const t = $('srtot'); if (t) t.textContent = rp(hitung(sr).total); sr.items.forEach((it, i) => { const c = document.querySelector(`[data-sub="${i}"]`); if (c) c.textContent = fmt.format(itVal(it)); const gp = document.querySelector(`[data-gpv="${i}"]`); if (gp && it.t === 'g') gp.innerHTML = gPrev(it); const g = document.querySelector(`[data-gsum="${i}"]`); if (g && it.t === 'g') g.innerHTML = it.op ? `Total biaya operasional <b>${rp(itVal(it))}</b>${itDisk(it) ? ' · potongan − ' + rp(itDisk(it)) : ''}` : `${(it.p || []).length} parameter · ${rp(gSum(it))} per ${gSat(it)} · subtotal <b>${rp(itVal(it))}</b>${itDisk(it) ? ' · potongan − ' + rp(itDisk(it)) : ''}`; const ds = document.querySelector(`[data-dsub="${i}"]`); if (ds) ds.textContent = itDisk(it) ? '− ' + rp(itDisk(it)) : ''; }); document.querySelectorAll('[data-secsum]').forEach((e) => { e.innerHTML = secSumTxt(sr, +e.dataset.secsum); }); try { localStorage.setItem('rk-sr', JSON.stringify(sr)); } catch (e) {} }
 function pkPanel() {
   const p = S.PK[S.pk]; if (!p) return '';
   const sel = S.pkSel || [], tot = p.it.reduce((t, x, i) => t + (sel[i] ? x[1] : 0), 0), n = sel.filter(Boolean).length;
@@ -1348,6 +1442,7 @@ function docXml(sr) {
   const rows = [`<w:tr>${['No', 'Item', 'Jumlah Biaya\n(Rp)'].map((t, i) => TC_(P_(R_(t, {b: true}), {jc: 'center', after: 0}), cw[i], {fill: 'D9D9D9', va: 'center'})).join('')}</w:tr>`];
   L.forEach((r, i) => rows.push(r.head ? `<w:tr>${TC_(P_(R_(r.d, {b: true}), {after: 0}), W, {span: 3, fill: 'EDEDED'})}</w:tr>` : `<w:tr>${TC_(P_(R_(String(r.no)), {jc: 'center', after: 0}), cw[0], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(String(r.d).split('\n').map((l, i) => R_((i ? '\n' : '') + l, {i: ITL(l)})).join(''), {after: 0}), cw[1], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_((r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))), {jc: 'right', after: 0}), cw[2], {fill: 'F2F2F2', va: 'center'})}</w:tr>`));
   rows.push(`<w:tr>${TC_(P_(R_('TOTAL', {b: true}), {jc: 'center', after: 0}), cw[0] + cw[1], {span: 2, fill: 'D9D9D9'})}${TC_(P_(R_(fmt.format(h.total), {b: true}), {jc: 'right', after: 0}), cw[2], {fill: 'D9D9D9'})}</w:tr>`);
+  { const T = secTable(sr); if (T) { const X = secDocRows(T); rows.length = 0; rows.push(...X.rows); cw.splice(0, cw.length, ...X.cw); } }
   body.push(TBL_(rows, cw, true).replace(/w:val="21"/g, 'w:val="20"').replace(/<w:(left|right|insideV) w:val="single"[^>]*\/>/g, '<w:$1 w:val="nil"/>').replace(/w:color="8C8C8C"/g, 'w:color="404040"'));
   body.push(P_(R_('Terbilang: ' + terbilang(h.total), {b: true, i: true}), {jc: 'right', before: 80, after: 0}));
   body.push(P_(R_('*(harga netto, BBSPJPPI instansi non-PKP)', {i: true, sz: 18}), {jc: 'right', after: 160}));
@@ -3072,7 +3167,8 @@ function buildPdf(sr) {
   doc.para([[M.pembuka]], {align: 'justify', after: 8});
   doc.para([[sr.judulA, 'b']], {after: 4});
   const h = M.h, L = M.L;
-  doc.table([{fill: true, cells: [{runs: [['No', 'b']], align: 'center'}, {runs: [['Item', 'b']], align: 'center'}, {runs: [['Jumlah Biaya\n(Rp)', 'b']], align: 'center'}]},
+  const T = secTable(sr);
+  if (T) doc.table(secPdfRows(T), [6, 48, 10, 17, 19], {hOnly: true, vc: true}); else doc.table([{fill: true, cells: [{runs: [['No', 'b']], align: 'center'}, {runs: [['Item', 'b']], align: 'center'}, {runs: [['Jumlah Biaya\n(Rp)', 'b']], align: 'center'}]},
     ...L.map((r) => r.head ? {fill: 0.93, cells: [{runs: [[r.d, 'b']], span: 3}]} : ({fill: 0.95, cells: [{runs: [[String(r.no)]], align: 'center'}, {runs: rowP(r.d)}, {runs: [[(r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))]], align: 'right'}]})),
     {fill: 0.85, cells: [{runs: [['TOTAL', 'b']], align: 'center', span: 2}, {runs: [[fmt.format(h.total), 'b']], align: 'right'}]}], [6, 76, 18], {hOnly: true, vc: true});
   doc.para([['Terbilang: ' + terbilang(h.total), 'bi']], {align: 'right', after: 0});
@@ -7787,6 +7883,7 @@ document.addEventListener('input', (e) => {
   if (t.id === 'kq') { S.kq = t.value; clearTimeout(qT); qT = setTimeout(render, 250); }
   if (t.dataset.sr && t.type !== 'checkbox' && t.tagName !== 'SELECT' && t.type !== 'date') { S.sr[t.dataset.sr] = t.value; srFix(S.sr); const n = $('srno'); if (n) n.value = S.sr.no || 'Isi nomor urut dulu'; if (t.dataset.sr === 'noUrut') { t.style.borderColor = t.value ? '' : '#e07a00'; t.style.background = t.value ? '' : 'var(--org2)'; } srRefresh(); }
   if (t.dataset.kt !== undefined) { const e2 = S.sr.kl[+t.dataset.kt]; if (e2) { e2.t = t.value; srRefresh(); } return; }
+  if (t.dataset.sec != null && S.sr) { const it = S.sr.items[+t.dataset.sec]; if (it) { const k = t.dataset.k; it[k] = k === 'x' ? Math.max(1, +t.value || 1) : t.value; srRefresh(); } return; }
   if (t.dataset.it) { const it = S.sr.items[+t.dataset.it]; it[t.dataset.k] = t.dataset.k === 'd' ? t.value : +t.value; srRefresh(); }
   if (t.dataset.grp && t.type !== 'radio' && t.tagName !== 'SELECT') { const it = S.sr.items[+t.dataset.grp]; it[t.dataset.gf] = (t.dataset.gf === 'q' || t.dataset.gf === 'disk') ? +t.value : t.value; if (t.dataset.gf === 'ref' || t.dataset.gf === 'nama') { const tt = document.querySelector(`[data-gtt="${t.dataset.grp}"]`); if (tt && t.dataset.gf === 'nama') tt.textContent = t.value || 'Kelompok baru'; const h = document.querySelector(`[data-lsh="${t.dataset.grp}"]`); if (h) h.innerHTML = lsHint(it); } srRefresh(); }
   if (t.dataset.op) { const it = S.sr.items[+t.dataset.op], o = it.op[+t.dataset.oj]; o[t.dataset.k] = t.dataset.k === 'ket' ? t.value : +t.value; const e = document.querySelector(`[data-ops="${t.dataset.op}-${t.dataset.oj}"]`); if (e) e.textContent = fmt.format(opVal(o)); srRefresh(); return; }
@@ -7922,6 +8019,8 @@ document.addEventListener('click', async (e) => {
   if (a === 'gpdel') { S.sr.items[+b.dataset.i].p.splice(+b.dataset.j, 1); $('sritems').innerHTML = srItems(S.sr); srRefresh(); return; }
   if (a === 'ovreset') { S.sr.ov = {}; srRefresh(); toast('Redaksi dikembalikan ke teks asli'); return; }
   if (a === 'sradd') { S.sr.items.forEach((x) => { x.open = false; }); newGroup(S.sr, {open: true, p: [{d: '', h: 0}], sat: ''}); $('sritems').innerHTML = srItems(S.sr); srRefresh(); return; }
+  if (a === 'secadd') { const lv = +b.dataset.lv === 1 ? 1 : 2; S.sr.items.forEach((x) => { x.open = false; }); S.sr.items.push({t: 's', lv, d: '', x: 1, xs: lv === 2 ? 'bulan' : ''}); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); const e2 = document.querySelector(`[data-sec="${S.sr.items.length - 1}"][data-k=d]`); if (e2) { e2.scrollIntoView({block: 'center'}); e2.focus(); } return; }
+  if (a === 'secdup') { const it = S.sr.items, i = +b.dataset.i, lv1 = +it[i].lv === 1; let j = i + 1; while (j < it.length && !(it[j].t === 's' && (lv1 ? +it[j].lv === 1 : true))) j++; const cp = JSON.parse(JSON.stringify(it.slice(i, j))); cp.forEach((x) => { x.open = false; }); cp[0].d = (cp[0].d || '') + ' (salinan)'; it.splice(j, 0, ...cp); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); const e2 = document.querySelector(`[data-sec="${j}"][data-k=d]`); if (e2) { e2.scrollIntoView({block: 'center'}); e2.focus(); e2.select(); } toast('Disalin. Ubah judulnya, lalu sesuaikan baris yang berbeda.'); return; }
   if (a === 'srdel') { S.sr.items.splice(+b.dataset.i, 1); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); return; }
   if (a === 'srdocx') { srDownload(S.sr); return; }
   if (a === 'srpdf') { srPdf(S.sr); return; }
