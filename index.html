@@ -138,7 +138,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:v
 .srsec1{border-color:#0b5a52;background:light-dark(#d3ebe5,#10302a)}
 .srsec .srg-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .srsec-tag{font-weight:800;font-size:12.5px;color:#fff;background:#1f8a78;border-radius:999px;padding:3px 10px;flex:none}
-.srsec1 .srsec-tag{background:#0b5a52}
+.srsec1 .srsec-tag{background:#0b5a52}.srpoin{border-color:#7a3db8;background:light-dark(#f4edfb,#251a30)}.srpoin .srsec-tag{background:#7a3db8}
 .srsec-x{display:flex;align-items:center;gap:4px;flex:none;font-weight:800;margin:0}
 .srsec-x input{width:64px;text-align:right}
 .srsec-xs{width:100px!important;flex:none}
@@ -1047,6 +1047,7 @@ document.addEventListener('change', (e) => { const t = e.target; if (t && (t.id 
 function penLines(sr) {
   const L = [];
   (sr.items || []).forEach((it, i) => {
+    if (it.t === 'p') { L.push({sec: 1, kel: 'Poin: ' + (it.d || '') + (it.ex ? ' (tidak dijumlah)' : '')}); return; }
     if (it.t === 's') { L.push({sec: 1, kel: (+it.lv === 1 ? '' : 'Bagian: ') + (it.d || '') + (+it.lv !== 1 && +it.x > 1 ? ` (× ${+it.x}${it.xs ? ' ' + it.xs : ''})` : '')}); return; }
     const q = +it.q || 0, net = itVal(it) - itDisk(it);
     if (it.t !== 'g') { L.push({no: i + 1, kel: it.d || '', rin: '', ref: '', q, sat: it.sat || '', h: +it.h || 0, sub: itVal(it), disk: itDisk(it), net, head: 1}); return; }
@@ -1214,6 +1215,7 @@ const KET = [
   [['Surat penawaran ini berlaku hingga '], ['21 (dua puluh satu)', 'bi'], [' hari kalender dari sejak tanggal surat.']],
   'Untuk informasi lebih lanjut, segala bentuk koordinasi dan komunikasi perihal jasa layanan BBSPJPPI bersifat satu pintu melalui telepon/WhatsApp pada nomor 082134525006.'
 ];
+const srJudulA = (sr) => { if (hasPoin(sr)) return ''; const t = String(sr.judulA || '').trim(); if (sr.sub) return t || 'A. BBSPJPPI'; if (!t || /^A\.?\s*BBSPJPPI$/i.test(t)) return ''; return t.replace(/^A\.\s*/, ''); };
 const KET_RINGKAS = () => ({kl: [{b: 0}, {b: 1}, {b: 2}, {b: 4}, {b: 5}, {b: 6}, {b: 7}, {b: 8}, {t: 'Jika terjadi keadaan yang mengakibatkan adanya pengurangan/ penambahan jumlah contoh dan/ atau pengurangan/ penambahan jumlah hari sampling, maka jumlah tagihan biaya akan disesuaikan.'}, {b: 9}, {b: 10}], ov: {'k:2': 'Harga tersebut merupakan harga netto karena BBSPJPPI merupakan Instansi Pemerintah non PKP.', 'k:5': 'Pembayaran biaya kegiatan sebesar 100% dilakukan sebelum kegiatan dilaksanakan.'}});
 const KOP = ['KEMENTERIAN PERINDUSTRIAN REPUBLIK INDONESIA', 'BADAN STANDARDISASI DAN KEBIJAKAN JASA INDUSTRI', 'BALAI BESAR STANDARDISASI DAN PELAYANAN JASA PENCEGAHAN PENCEMARAN INDUSTRI', 'Jl. Ki Mangunsarkoro No. 6 Semarang 50136 · Telp. (024) 8316315, 8314312 · Fax. (024) 8414811', 'Email: bbspjppi.kemenperin@gmail.com · WhatsApp: 082134525006'];
 const PERC = [[1, 'Tanpa percepatan'], [1.5, 'Silver (150%)'], [2, 'Gold (200%)'], [3, 'Platinum (300%)']];
@@ -1236,7 +1238,7 @@ const KODE_ID = {'Pengujian': 'UJI', 'Kalibrasi': 'KAL', 'Sertifikasi': 'SRT', '
 const kodeId = (l) => KODE_ID[l] || 'PNW';
 function srNo(sr) { const d = new Date((sr.tgl || TODAY) + 'T00:00:00'); return sr.noUrut ? 'B/' + sr.noUrut + '/BBSPJPPI/MS/' + ROMAWI[d.getMonth()] + '/' + d.getFullYear() : ''; }
 function srMig(sr) {
-  sr.items = (sr.items || []).map((it) => it.t === 'g' || it.t === 's' ? it : {t: 'g', judul: '', nama: '', ref: '', q: +it.q || 1, sat: String(it.sat || '').replace(/^per\s+/i, '').toLowerCase(), mode: 'paket', p: [{d: it.d || '', h: +it.h || 0}], disk: it.disk, diskAlasan: it.diskAlasan});
+  sr.items = (sr.items || []).map((it) => it.t === 'g' || it.t === 's' || it.t === 'p' ? it : {t: 'g', judul: '', nama: '', ref: '', q: +it.q || 1, sat: String(it.sat || '').replace(/^per\s+/i, '').toLowerCase(), mode: 'paket', p: [{d: it.d || '', h: +it.h || 0}], disk: it.disk, diskAlasan: it.diskAlasan});
   if (!Array.isArray(sr.kl)) { sr.kl = KET.map((_, i) => ({b: i})); const ov = sr.ov || {}; if (sr.sub) { Object.keys(ov).forEach((k) => { const m = /^k:(\d+)$/.exec(k); if (m) { if (+m[1] === 0) ov['k:s'] = ov[k]; else ov['k:' + (+m[1] - 1)] = ov[k]; if (+m[1] === 0 || !ov['k:' + m[1]]) delete ov[k]; } }); } String(ov['k:new'] || '').split(/\n+/).map((x) => x.trim()).filter(Boolean).forEach((t) => sr.kl.push({t})); delete ov['k:new']; }
   return sr;
 }
@@ -1269,7 +1271,7 @@ const pNm = (d) => String(d || '').replace(/^\s*(\d+|[a-z])[.)]\s+/i, '').replac
 const itDisk = (it) => +it.disk > 0 ? Math.round(itVal(it) * Math.min(100, +it.disk) / 100) : 0;
 /* ---------- bagian bertingkat penawaran: Judul tahun (lv1) › Bagian (lv2, dengan pengali) ---------- */
 const hasSec = (sr) => (sr.items || []).some((it) => it.t === 's');
-function secMul(sr) { let m = 1; return (sr.items || []).map((it) => { if (it.t === 's') { m = +it.lv === 1 ? 1 : Math.max(1, +it.x || 1); return 0; } return m; }); }
+function secMul(sr) { let m = 1; return (sr.items || []).map((it) => { if (it.t === 'p') { m = 1; return 0; } if (it.t === 's') { m = +it.lv === 1 ? 1 : Math.max(1, +it.x || 1); return 0; } return m; }); }
 const ROMN = (n) => { const R = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; R.forEach(([v, r]) => { while (n >= v) { s += r; n -= v; } }); return s; };
 function secTable(sr) {
   if (!hasSec(sr)) return null;
@@ -1340,7 +1342,24 @@ function secPdfRows(T) {
   });
   return out;
 }
+const hasPoin = (sr) => (sr.items || []).some((it) => it.t === 'p'), LETT = (i) => String.fromCharCode(65 + i), poinNm = (d) => String(d || '').trim().replace(/^[A-Z]\.\s*/, '');
+function srPoin(sr) {
+  if (!hasPoin(sr)) return null;
+  const C = []; let cur = {d: poinNm(sr.judulA) || 'BBSPJPPI', ket: '', ex: false, items: [], lead: 1};
+  sr.items.forEach((it, i) => { if (it.t === 'p') { C.push(cur); cur = {d: poinNm(it.d) || '…', ket: String(it.ket || '').trim(), ex: !!it.ex, items: [], at: i}; } else cur.items.push(it); });
+  C.push(cur);
+  const out = C.filter((c) => !(c.lead && !c.items.length));
+  out.forEach((c, i) => { c.L = LETT(i); c.sr = Object.assign({}, sr, {items: c.items, perc: c.ex ? 1 : sr.perc, disk: c.ex ? 0 : sr.disk}); c.h = hitung0(c.sr); });
+  return out;
+}
+const poinLet = (sr, i) => { const P = srPoin(sr); const c = P && P.find((x) => x.at === i); return c ? c.L : '?'; };
+const subLet = (sr) => { const P = srPoin(sr); return P ? LETT(P.length) : 'B'; };
+const poinA = (sr) => { const P = srPoin(sr); if (!P) return 'Poin A'; const N = P.filter((c) => !c.ex).map((c) => c.L); return N.length > 1 ? 'Poin ' + N.slice(0, -1).join(', ') + ' dan ' + N[N.length - 1] : 'Poin ' + (N[0] || 'A'); };
 function hitung(sr) {
+  const P = srPoin(sr); if (!P) return hitung0(sr);
+  const o = {sub: 0, perc: 0, dItem: 0, disk: 0, total: 0}; P.forEach((c) => { if (!c.ex) Object.keys(o).forEach((k) => { o[k] += c.h[k]; }); }); return o;
+}
+function hitung0(sr) {
   const MU = secMul(sr), sub = sr.items.reduce((a, it, i) => a + itVal(it) * (MU[i] || 0), 0), dItem = sr.items.reduce((a, it, i) => a + itDisk(it) * (MU[i] || 0), 0);
   const perc = sr.perc > 1 ? Math.round(sub * (sr.perc - 1)) : 0;
   const disk = sr.disk > 0 ? Math.round((sub + perc - dItem) * sr.disk / 100) : 0;
@@ -1352,7 +1371,7 @@ function baris(sr) {
   const row = (d, v, o = {}) => { const k = 'r:' + d; L.push(Object.assign({d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k, v}, o)); };
   const fr = (it) => +it.disk > 0 ? 1 - Math.min(100, +it.disk) / 100 : 1;
   const pk = (it, d) => +it.disk > 0 && !/^paket\b/i.test(d) ? 'Paket ' + d.charAt(0).toLowerCase() + d.slice(1) : d;
-  sr.items.forEach((it) => { if (it.t === 's') { const d = String(it.d || '').trim(), k = 's:' + d; L.push({sec: +it.lv === 1 ? 1 : 2, d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k, v: 0, x: +it.lv === 1 ? 1 : Math.max(1, +it.x || 1), xs: String(it.xs || '').trim()}); return; } const L0 = L.length; rowIt(it); const dt = String(it.det || '').trim(), r = L[L.length - 1]; if (dt && L.length > L0 && !r.head) { const d = r.auto + '\n\n' + dt, k = 'r:' + d; Object.assign(r, {d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k}); } });
+  sr.items.forEach((it) => { if (it.t === 'p') return; if (it.t === 's') { const d = String(it.d || '').trim(), k = 's:' + d; L.push({sec: +it.lv === 1 ? 1 : 2, d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k, v: 0, x: +it.lv === 1 ? 1 : Math.max(1, +it.x || 1), xs: String(it.xs || '').trim()}); return; } const L0 = L.length; rowIt(it); const dt = String(it.det || '').trim(), r = L[L.length - 1]; if (dt && L.length > L0 && !r.head) { const d = r.auto + '\n\n' + dt, k = 'r:' + d; Object.assign(r, {d: ov[k] !== undefined ? ov[k] : d, auto: d, key: k}); } });
   function rowIt(it) {
     const f = fr(it), net = itVal(it) - itDisk(it);
     if (it.t !== 'g') { row(pk(it, it.d || '') + qx(it.q, Math.round((+it.h || 0) * f), it.sat), net, {q: +it.q || 0, hs: Math.round((+it.h || 0) * f)}); return; }
@@ -1375,7 +1394,7 @@ function baris(sr) {
 function model(sr) {
   const ov = sr.ov || {}, h = hitung(sr), L = baris(sr);
   srMig(sr);
-  const SUB = [['Untuk '], ['Poin A', 'b'], [' pembayaran ke rekening '], ['BBSPJPPI', 'b'], [' (poin 9), sedangkan untuk '], ['Poin B', 'b'], [' pembayaran ke rekening '], [sr.subArti || sr.subNama || '…', 'b'], [' setelah mendapatkan invoice dari '], [sr.subNama || '…', 'b'], ['.']];
+  const SUB = [['Untuk '], [poinA(sr), 'b'], [' pembayaran ke rekening '], ['BBSPJPPI', 'b'], [' (poin 9), sedangkan untuk '], ['Poin ' + subLet(sr), 'b'], [' pembayaran ke rekening '], [sr.subArti || sr.subNama || '…', 'b'], [' setelah mendapatkan invoice dari '], [sr.subNama || '…', 'b'], ['.']];
   const R = (key, def) => { const o = ov[key]; return {key, runs: o !== undefined ? [[o]] : (typeof def === 'string' ? [[def]] : def.map(([t, st]) => [t, st || '']))}; };
   const ket = [...(sr.sub ? [R('k:s', SUB)] : []), ...sr.kl.map((e, idx) => e.b !== undefined ? (KET[e.b] ? R('k:' + e.b, KET[e.b]) : null) : {key: 'kc:' + idx, runs: [[e.t || '']]})].filter((k) => k && k.runs.some((r) => String(r[0]).trim()));
   return {h, L, ket, pembuka: sr.pembuka, tambah: String(ov.tambah || '').trim(), penutup: ov.penutup !== undefined && String(ov.penutup).trim() ? ov.penutup : PENUTUP};
@@ -1408,14 +1427,14 @@ function pSurat() {
 <div class="row" style="margin-top:10px"><label style="flex:1 1 180px">Kode pembuat <b style="color:#c0392b">*</b><select data-sr="kode"${sr.kode ? '' : ' style="border-color:#e07a00;background:var(--org2)"'}><option value="">Pilih…</option>${KODE.map(([k, n]) => `<option value="${k}"${String(sr.kode || '').toUpperCase() === k ? ' selected' : ''}>${k} = ${n}</option>`).join('')}</select></label><label style="flex:2 1 240px">Keterangan nama file (opsional)<input data-sr="fket" value="${esc(sr.fket || '')}" placeholder="Mis. Kalibrasi, Air, Bimtek"></label><div class="note" style="flex:3 1 300px;margin:auto 0 0" id="fnprev">Nama file setelah OK2: <b>${esc(fname(sr, 'docx', TODAY))}</b> dan <b>${esc(fname(sr, 'pdf'))}</b></div></div>
 <div class="row" style="margin-top:10px">${f('alamat', 'Alamat', 'Jalan, desa/kelurahan, kecamatan', 'text', 'style="flex:2 1 260px"')}${f('kota', 'Kota/kabupaten', 'Kota Semarang')}${f('email', 'Email klien', 'nama@perusahaan.com')}</div><div id="srinfo" style="margin-top:6px">${srInfoHint(sr)}</div>
 <div class="row" style="margin-top:10px"><label style="flex:1 1 140px">Nomor urut surat <b style="color:#c0392b">*</b><input type="number" min="1" inputmode="numeric" data-sr="noUrut" value="${esc(sr.noUrut)}" placeholder="Mis. 2596" required${sr.noUrut ? '' : ' style="border-color:#e07a00;background:var(--org2)"'}></label><label style="flex:2 1 240px">Nomor surat (otomatis)<input id="srno" readonly value="${esc(srNo(sr) || 'Isi nomor urut dulu')}" style="font-weight:700"></label>${f('tgl', 'Tanggal surat', '', 'date')}<label>ID penawaran (sistem)<input id="srpid" readonly value="${esc(sr.pid)}"><span class="ck" style="font-weight:400;font-size:12.5px;margin-top:4px"><input type="checkbox" data-sr="idOn"${sr.idOn !== false ? ' checked' : ''}> cantumkan ID di surat</span></label><label>Layanan<select data-sr="layanan">${LAYANAN.map((l) => `<option${l === sr.layanan ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
-<div class="row" style="margin-top:10px">${f('hal', 'Hal', 'Penawaran Biaya …', 'text', 'style="flex:2 1 260px"')}${f('judulA', 'Judul rincian biaya', 'A. Biaya … di BBSPJPPI', 'text', 'style="flex:2 1 260px"')}</div>
+<div class="row" style="margin-top:10px">${f('hal', 'Hal', 'Penawaran Biaya …', 'text', 'style="flex:2 1 260px"')}${f('judulA', 'Judul rincian biaya (A. … hanya tampil bila ada poin B / subkon)', 'A. BBSPJPPI', 'text', 'style="flex:2 1 260px"')}</div>
 <label style="margin-top:10px">Kalimat pembuka<textarea data-sr="pembuka" style="min-height:70px">${esc(sr.pembuka)}</textarea></label></div>
 
 <div class="card"><h2>Rincian biaya</h2><p class="lead">Setiap kartu di bawah = <b>satu baris di tabel surat</b>. Cari tarif, pilih, lalu atur tulisannya lewat ✎ Ubah.</p>
 <datalist id="dlref">${LSPRO.map((x) => `<option value="${esc(x[1])}">Sertifikasi ${esc(x[0])} · ${esc(x[2])}</option>`).join('')}${[...new Set([...REFS, ...(S.refs || [])])].map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
 <label>Cari tarif<input id="trq" placeholder="Mis. COD, TSS, air limbah, sertifikasi SNI, kalibrasi, TKDN" autocomplete="off"></label><div id="trdestw">${trDest(sr)}</div><div id="trres"></div><div id="trpk">${S.pk != null ? pkPanel() : ''}</div>${rgBox()}
 <div id="sritems" style="margin-top:12px">${srItems(sr)}</div>
-<div class="row" style="margin-top:10px"><button class="btn sm" data-act="gadd2">+ Baris baru (isi manual)</button><button class="btn sm org" data-act="opnew">+ Biaya operasional (petugas, transport, penginapan)</button><button class="btn sm" data-act="sradd">+ Biaya lain (mis. meterai)</button><button class="btn sm" data-act="secadd" data-lv="2" title="Judul bagian dengan TOTAL sendiri dan pengali (mis. × 12 bulan)">+ Bagian (judul + total)</button><button class="btn sm" data-act="secadd" data-lv="1" title="Judul besar, mis. TAHUN 2027, dengan TOTAL BIAYA dan terbilang">+ Judul tahun</button></div><p class="note" style="margin:6px 0 0">Untuk penawaran berisi banyak bagian (per bulan/semester/tahun): tambah <b>Bagian</b>, lalu cari tarif atau tambah baris. Tarif baru masuk di paling bawah, pindahkan dengan ▲▼ bila perlu. Bila ada bagian, tabel surat otomatis 5 kolom dengan TOTAL tiap bagian dan GRAND TOTAL.</p>
+<div class="row" style="margin-top:10px"><button class="btn sm" data-act="gadd2">+ Baris baru (isi manual)</button><button class="btn sm org" data-act="opnew">+ Biaya operasional (petugas, transport, penginapan)</button><button class="btn sm" data-act="sradd">+ Biaya lain (mis. meterai)</button><button class="btn sm" data-act="secadd" data-lv="2" title="Judul bagian dengan TOTAL sendiri dan pengali (mis. × 12 bulan)">+ Bagian (judul + total)</button><button class="btn sm" data-act="secadd" data-lv="1" title="Judul besar, mis. TAHUN 2027, dengan TOTAL BIAYA dan terbilang">+ Judul tahun</button><button class="btn sm" data-act="poinadd" title="Pisahkan rincian menjadi poin A, B, C… masing-masing dengan judul, keterangan dan tabel sendiri">+ Poin (A, B, C…)</button></div><p class="note" style="margin:6px 0 0">Untuk penawaran berisi banyak bagian (per bulan/semester/tahun): tambah <b>Bagian</b>, lalu cari tarif atau tambah baris. Tarif baru masuk di paling bawah, pindahkan dengan ▲▼ bila perlu. Bila ada bagian, tabel surat otomatis 5 kolom dengan TOTAL tiap bagian dan GRAND TOTAL.</p>
 <div class="row" style="margin-top:14px"><label>Layanan percepatan<select data-sr="perc">${PERC.map(([v, t]) => `<option value="${v}"${+sr.perc === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
 <label>Potongan untuk seluruh penawaran (%)<input type="number" min="0" max="100" data-sr="disk" value="${+sr.disk || ''}" placeholder="0"></label><label>Kriteria potongan (SK 33)<select data-sr="diskAlasan">${DISK.map((d) => `<option${d === sr.diskAlasan ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label></div>
 <label class="ck" style="margin-top:12px;color:var(--ink);font-weight:600"><input type="checkbox" data-sr="sub"${sr.sub ? ' checked' : ''}><span>Ada parameter yang diuji di laboratorium subkon (poin B)</span></label>
@@ -1446,8 +1465,14 @@ function ketEd(sr) {
 }
 function secSumTxt(sr, i) {
   const it = sr.items[i]; if (!it || it.t !== 's') return ''; const lv1 = +it.lv === 1, MU = secMul(sr); let sum = 0;
-  for (let j = i + 1; j < sr.items.length; j++) { const x = sr.items[j]; if (x.t === 's' && (lv1 ? +x.lv === 1 : true)) break; if (x.t !== 's') sum += (itVal(x) - itDisk(x)) * (lv1 ? MU[j] : 1); }
+  for (let j = i + 1; j < sr.items.length; j++) { const x = sr.items[j]; if (x.t === 'p' || (x.t === 's' && (lv1 ? +x.lv === 1 : true))) break; if (x.t !== 's') sum += (itVal(x) - itDisk(x)) * (lv1 ? MU[j] : 1); }
   if (lv1) return 'TOTAL BIAYA ' + rp(sum); const x = Math.max(1, +it.x || 1); return 'TOTAL ' + rp(sum) + (x > 1 ? ` × ${x} = <b>${rp(sum * x)}</b>` : '');
+}
+function poinCard(sr, it, i) {
+  const L = poinLet(sr, i), c = (srPoin(sr) || []).find((x) => x.at === i);
+  return `<div class="srsec srpoin"><div class="srg-h">${mvB(i, sr.items.length)}<span class="srsec-tag">Poin ${L}</span><input data-poin="${i}" data-k="d" value="${esc(it.d || '')}" placeholder="Judul poin, mis. Biaya Kalibrasi / Lab Mitra / Biaya Akomodasi" aria-label="Judul poin" style="flex:1 1 240px"><span class="srsec-sum">${c ? 'TOTAL ' + L + ' ' + rp(c.h.total) : ''}</span><button class="btn sm" data-act="gdelk" data-i="${i}" title="Hapus judul poin saja, baris di bawahnya ikut poin sebelumnya">Hapus poin</button></div>
+<div class="row" style="margin:6px 0 0 34px;gap:8px;align-items:center"><input data-poin="${i}" data-k="ket" value="${esc(it.ket || '')}" placeholder="Keterangan miring di bawah judul (opsional), mis. (Dibayarkan langsung ke lab mitra)" aria-label="Keterangan poin" style="flex:1 1 300px"><label class="ck" style="margin:0"><input type="checkbox" data-poin="${i}" data-k="ex"${it.ex ? ' checked' : ''}><span>Tidak dijumlah ke total penawaran</span></label></div>
+<div class="note" style="margin:4px 0 0 34px">Baris di bawah ini sampai poin berikutnya menjadi tabel tersendiri dengan TOTAL ${L}. Baris di atas poin pertama otomatis menjadi poin A (${esc(poinNm(sr.judulA) || 'BBSPJPPI')}).</div></div>`;
 }
 function secCard(sr, it, i) {
   const lv1 = +it.lv === 1, rom = lv1 ? '' : ROMN(sr.items.slice(0, i + 1).filter((x) => x.t === 's' && +x.lv !== 1).length), x = Math.max(1, +it.x || 1);
@@ -1457,6 +1482,7 @@ function secCard(sr, it, i) {
 function srItems(sr) {
   const gs = sr.items.map((it, i) => it.t === 'g' ? i : -1).filter((i) => i >= 0);
   const out = sr.items.map((it, i) => {
+    if (it.t === 'p') return poinCard(sr, it, i);
     if (it.t === 's') return secCard(sr, it, i);
     if (it.t !== 'g') return `<div class="srg srg-c srg-m"><div class="srg-h"><span class="srg-n">${i + 1}</span>${mvB(i, sr.items.length)}<div class="srrow" style="flex:1 1 300px;margin:0"><input data-it="${i}" data-k="d" value="${esc(it.d)}" aria-label="Uraian baris" placeholder="Uraian, mis. Biaya meterai"><input type="number" min="0" data-it="${i}" data-k="q" value="${esc(it.q)}" style="text-align:right" aria-label="Jumlah"><input type="number" min="0" data-it="${i}" data-k="h" value="${esc(it.h)}" style="text-align:right" aria-label="Harga satuan"><span class="n" data-sub="${i}">${fmt.format(itVal(it))}</span></div><button class="btn sm" data-act="srdel" data-i="${i}" aria-label="Hapus baris">Hapus</button></div>
 <div style="margin:4px 0 0 34px">${!(+it.disk) && !it.dOpen ? `<button class="linkb" data-act="dopen" data-i="${i}">+ Potongan untuk baris ini</button>` : ''}<div class="srdisk" style="margin:4px 0 0"${!(+it.disk) && !it.dOpen ? ' hidden' : ''}><label>Potongan %<input type="number" min="0" max="100" step="0.5" data-grp="${i}" data-gf="disk" value="${+it.disk || ''}" placeholder="0"></label><select data-grp="${i}" data-gf="diskAlasan" aria-label="Kriteria potongan"><option value="">Kriteria potongan…</option>${DISK.map((x) => `<option${x === it.diskAlasan ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><span class="note" data-dsub="${i}">${itDisk(it) ? '− ' + rp(itDisk(it)) : ''}</span></div></div></div>`;
@@ -1521,7 +1547,10 @@ const openG = (sr) => sr.items.findIndex((it) => it.t === 'g' && it.open);
 function trDest(sr) { const o = openG(sr), n = o + 1; return o >= 0 ? `<p class="trhint on">➜ Tarif yang dipilih masuk ke <b>Baris ${n}${sr.items[o].nama ? ' (' + esc(sr.items[o].nama) + ')' : ''}</b> yang sedang dibuka. Tekan ✓ Selesai dulu kalau mau membuat baris baru.</p>` : '<p class="trhint">➜ Tarif yang dipilih akan menjadi <b>baris baru</b> di surat.</p>'; }
 function newGroup(sr, o = {}) { sr.items.push(Object.assign({t: 'g', judul: '', nama: '', ref: '', q: 1, mode: 'paket', p: []}, o)); return sr.items.length - 1; }
 function srPreview(sr) {
-  const M = model(sr), h = M.h, L = M.L, T = secTable(sr);
+  const M = model(sr), h = M.h, L = M.L, PC = srPoin(sr);
+  const tabH = (X, LX, hx, lab) => { const T = secTable(X); if (T) { if (lab) T[T.length - 1].d = lab; return secHtml(T, td, tb); } return `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${['No', 'Item', 'Jumlah Biaya<br>(Rp)'].map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${i === 2 ? ';width:105px' : i === 0 ? ';width:34px' : ''}">${x}</th>`).join('')}</tr>
+${LX.map((r) => r.head ? `<tr><td colspan="3" style="${td};background:#ededed"><b data-ed="${esc(r.key)}" contenteditable="true">${esc(r.d)}</b></td></tr>` : `<tr><td style="${tb};text-align:center;width:34px">${r.no}</td><td style="${tb}"><span data-ed="${esc(r.key)}" contenteditable="true" style="white-space:pre-line;display:inline-block">${rowH(r.d)}</span></td><td style="${tb};text-align:right;white-space:nowrap">${r.v < 0 ? '-' : ''}${fmt.format(Math.abs(r.v))}</td></tr>`).join('')}
+<tr><td colspan="2" style="${td};text-align:center;background:#d9d9d9"><b>${lab ? esc(lab.toUpperCase()) : 'TOTAL'}</b></td><td style="${td};text-align:right;background:#d9d9d9"><b>${fmt.format(hx.total)}</b></td></tr></table>`; };
   const runs = (k) => k.map(([t, st]) => st === 'b' ? `<b>${esc(t)}</b>` : st === 'bi' ? `<b><i>${esc(t)}</i></b>` : st === 'i' ? `<i>${esc(t)}</i>` : esc(t)).join('');
   const td = 'border:0;border-top:1px solid #404040;border-bottom:1px solid #404040;padding:4px 6px;vertical-align:middle', tb = td + ';background:#f2f2f2';
   return `${kopCur() ? `<img src="${kopCur().img}" alt="Kop surat BBSPJPPI" style="width:100%;display:block;margin-bottom:8px">` : `<div style="text-align:center;border-bottom:3px double #111;padding-bottom:6px;margin-bottom:10px">${KOP.map((k, i) => `<div style="font-weight:${i < 3 ? 700 : 400};font-size:${i === 2 ? 13 : i < 3 ? 12 : 11}px">${esc(k)}</div>`).join('')}</div><p style="font-size:11px;color:#a33;margin:0 0 6px">Kop resmi belum diunggah. Unggah di menu Pengaturan agar logo balai tampil.</p>`}
@@ -1529,13 +1558,14 @@ ${sr.idOn !== false ? `<div style="text-align:left;font-style:italic;font-size:9
 <table style="width:100%;font-size:13px"><tr><td style="border:0;padding:0">Nomor : ${esc(sr.no)}<br>Lampiran : -<br>Hal : ${esc(sr.hal)}</td><td style="border:0;padding:0;text-align:right;vertical-align:top">Semarang, ${esc(tglPanjang(sr.tgl))}</td></tr></table>
 <p style="margin:12px 0">Yth. ${esc(sr.yth)} ${esc(sr.nama || '…')}<br>${esc(sr.alamat)}${sr.email ? `<br>Email : ${esc(sr.email)}` : ''}<br>Di ${esc(sr.kota || '…')}</p>
 <p class="note" style="font:12px Arial;color:#8a4b00;background:#fff4e0;border-radius:6px;padding:6px 8px;margin:6px 0">Teks bergaris putus-putus bisa diklik dan diubah langsung sebelum diunduh. ${sr.ov && Object.keys(sr.ov).some((k) => String(sr.ov[k]).length) ? '<button class="btn sm" data-act="ovreset" style="margin-left:6px">Kembalikan redaksi asli</button>' : ''}</p>
-<p data-ed="pembuka" contenteditable="true" data-ph="Kalimat pembuka">${esc(M.pembuka)}</p><p><b>${esc(sr.judulA)}</b></p>
-${T ? secHtml(T, td, tb) : `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${['No', 'Item', 'Jumlah Biaya<br>(Rp)'].map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${i === 2 ? ';width:105px' : i === 0 ? ';width:34px' : ''}">${x}</th>`).join('')}</tr>
+<p data-ed="pembuka" contenteditable="true" data-ph="Kalimat pembuka">${esc(M.pembuka)}</p>${srJudulA(sr) ? `<p><b>${esc(srJudulA(sr))}</b></p>` : ''}
+${PC ? PC.map((c) => `<p style="margin:${c.L === 'A' ? 0 : 10}px 0 4px"><b>${c.L}. ${esc(c.d)}</b>${c.ket ? `<br><i>${esc(c.ket)}</i>` : ''}</p>${tabH(c.sr, baris(c.sr), c.h, 'Total ' + c.L)}`).join('') + (PC.filter((c) => !c.ex).length > 1 ? `<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr><td style="${td};text-align:center;background:#d9d9d9"><b>TOTAL PENAWARAN (${PC.filter((c) => !c.ex).map((c) => c.L).join(' + ')})</b></td><td style="${td};text-align:right;background:#d9d9d9;width:105px"><b>${fmt.format(h.total)}</b></td></tr></table>` : '') : tabH(sr, L, h, '')}
+${'' && `<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>${['No', 'Item', 'Jumlah Biaya<br>(Rp)'].map((x, i) => `<th style="${td};color:#111;background:#d9d9d9;text-align:center${i === 2 ? ';width:105px' : i === 0 ? ';width:34px' : ''}">${x}</th>`).join('')}</tr>
 ${L.map((r) => r.head ? `<tr><td colspan="3" style="${td};background:#ededed"><b data-ed="${esc(r.key)}" contenteditable="true">${esc(r.d)}</b></td></tr>` : `<tr><td style="${tb};text-align:center;width:34px">${r.no}</td><td style="${tb}"><span data-ed="${esc(r.key)}" contenteditable="true" style="white-space:pre-line;display:inline-block">${rowH(r.d)}</span></td><td style="${tb};text-align:right;white-space:nowrap">${r.v < 0 ? '-' : ''}${fmt.format(Math.abs(r.v))}</td></tr>`).join('')}
 <tr><td colspan="2" style="${td};text-align:center;background:#d9d9d9"><b>TOTAL</b></td><td style="${td};text-align:right;background:#d9d9d9"><b>${fmt.format(h.total)}</b></td></tr></table>`}
 <p style="margin:6px 0 0;text-align:right"><b><i>Terbilang: ${esc(terbilang(h.total))}</i></b></p><p style="margin:0;font-size:11px;text-align:right"><i>*(harga netto, BBSPJPPI instansi non-PKP)</i></p>
 <p data-ed="tambah" contenteditable="true" data-ph="+ Klik untuk menambah redaksi setelah tabel (opsional)" style="margin:8px 0">${esc(M.tambah)}</p>
-${sr.sub ? `<p style="margin-top:10px"><b>B. ${esc(sr.subNama)}</b><br><i>(Pengiriman sample dan biaya penanganan sample ditanggung oleh perusahaan)</i></p><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><td style="${td};width:30px;text-align:center">1</td><td style="${td}">Biaya Pengujian ${esc(sr.subParam)} ${esc(sr.subProduk)} <b>(Dibayarkan setelah mendapatkan invoice dari lab. subkon)</b></td></tr></table>` : ''}
+${sr.sub ? `<p style="margin-top:10px"><b>${subLet(sr)}. ${esc(sr.subNama)}</b><br><i>(Pengiriman sample dan biaya penanganan sample ditanggung oleh perusahaan)</i></p><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><td style="${td};width:30px;text-align:center">1</td><td style="${td}">Biaya Pengujian ${esc(sr.subParam)} ${esc(sr.subProduk)} <b>(Dibayarkan setelah mendapatkan invoice dari lab. subkon)</b></td></tr></table>` : ''}
 <p style="margin-top:12px"><b>Keterangan:</b></p><ol style="padding-left:20px;margin:0">${M.ket.map((k) => `<li style="margin:2px 0;text-align:justify"><span data-ed="${k.key}" contenteditable="true">${runs(k.runs)}</span></li>`).join('')}</ol><p class="note" style="font:11.5px Arial;color:#8a4b00;margin:4px 0 0">Tambah, hapus atau ubah urutan keterangan di kartu "Keterangan" di atas.</p>
 <p style="margin-top:12px" data-ed="penutup" contenteditable="true">${esc(M.penutup)}</p>
 <table style="width:100%;margin-top:14px;font-size:13px"><tr><td style="border:0;padding:0;vertical-align:top;width:50%"><br><br>Dengan ini kami menyetujui surat penawaran ini:<br>Nama :<br>Jabatan :<br>No. Telepon :<br>TTD dan stempel</td><td style="border:0;padding:0;vertical-align:top;text-align:center">${esc(sr.an)}<br>${esc(sr.jab)}<br><br><br><br><span title="Penanda tempat tanda tangan elektronik (BSrE)">#</span><br><br><br>${esc(sr.ttd)}</td></tr></table>
@@ -1629,22 +1659,28 @@ const TC_ = (content, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa
 const TBL_ = (rows, widths, border) => { const b = border ? 'single' : 'nil'; return `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, x) => a + x, 0)}" w:type="dxa"/><w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((s) => `<w:${s} w:val="${b}" w:sz="6" w:space="0" w:color="8C8C8C"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`; };
 function docXml(sr) {
   const M = model(sr), h = M.h, L = M.L, W = 9360, body = [];
-  if (sr.idOn !== false && sr.pid) body.push(P_(R_(sr.pid, {i: true, sz: 13}), {jc: 'left', before: 0, after: 60}).replace('<w:pPr>', '<w:pPr><w:ind w:left="-1300"/>'));
+  if (sr.idOn !== false && sr.pid) body.push(P_(R_(sr.pid, {i: true, sz: 13}), {jc: 'left', before: 0, after: 60}).replace('<w:pPr>', '<w:pPr><w:ind w:left="-1098"/>'));
   body.push(TBL_([`<w:tr>${TC_(P_(R_(`Nomor\t: ${sr.no}\nLampiran\t: -\nHal\t: ${sr.hal}`), {after: 0}).replace(/\t/g, ' '), 6000)}${TC_(P_(R_('Semarang, ' + tglPanjang(sr.tgl)), {jc: 'right', after: 0}), 3360)}</w:tr>`], [6000, 3360], false));
   body.push(P_(R_(`Yth. ${sr.yth} ${sr.nama}\n${sr.alamat}${sr.email ? '\nEmail : ' + sr.email : ''}\nDi ${sr.kota}`), {before: 200, after: 200}));
   body.push(P_(R_(M.pembuka), {jc: 'both', after: 120}));
-  body.push(P_(R_(sr.judulA, {b: true}), {after: 80}));
+  if (srJudulA(sr)) body.push(P_(R_(srJudulA(sr), {b: true}), {after: 80}));
   const cw = [620, 7140, 1600];
   const rows = [`<w:tr>${['No', 'Item', 'Jumlah Biaya\n(Rp)'].map((t, i) => TC_(P_(R_(t, {b: true}), {jc: 'center', after: 0}), cw[i], {fill: 'D9D9D9', va: 'center'})).join('')}</w:tr>`];
   L.forEach((r, i) => rows.push(r.head ? `<w:tr>${TC_(P_(R_(r.d, {b: true}), {after: 0}), W, {span: 3, fill: 'EDEDED'})}</w:tr>` : `<w:tr>${TC_(P_(R_(String(r.no)), {jc: 'center', after: 0}), cw[0], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(String(r.d).split('\n').map((l, i) => R_((i ? '\n' : '') + l, {i: ITL(l)})).join(''), {after: 0}), cw[1], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_((r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))), {jc: 'right', after: 0}), cw[2], {fill: 'F2F2F2', va: 'center'})}</w:tr>`));
   rows.push(`<w:tr>${TC_(P_(R_('TOTAL', {b: true}), {jc: 'center', after: 0}), cw[0] + cw[1], {span: 2, fill: 'D9D9D9'})}${TC_(P_(R_(fmt.format(h.total), {b: true}), {jc: 'right', after: 0}), cw[2], {fill: 'D9D9D9'})}</w:tr>`);
-  { const T = secTable(sr); if (T) { const X = secDocRows(T); rows.length = 0; rows.push(...X.rows); cw.splice(0, cw.length, ...X.cw); } }
-  body.push(TBL_(rows, cw, true).replace(/w:val="21"/g, 'w:val="20"').replace(/<w:(left|right|insideV) w:val="single"[^>]*\/>/g, '<w:$1 w:val="nil"/>').replace(/w:color="8C8C8C"/g, 'w:color="404040"'));
+  const tbx = (rw, c) => TBL_(rw, c, true).replace(/w:val="21"/g, 'w:val="20"').replace(/<w:(left|right|insideV) w:val="single"[^>]*\/>/g, '<w:$1 w:val="nil"/>').replace(/w:color="8C8C8C"/g, 'w:color="404040"');
+  const tabD = (X, LX, hx, lab) => { const T = secTable(X); if (T) { if (lab) T[T.length - 1].d = lab; const Y = secDocRows(T); return tbx(Y.rows, Y.cw); }
+    const rw = [rows[0]]; LX.forEach((r) => rw.push(r.head ? `<w:tr>${TC_(P_(R_(r.d, {b: true}), {after: 0}), W, {span: 3, fill: 'EDEDED'})}</w:tr>` : `<w:tr>${TC_(P_(R_(String(r.no)), {jc: 'center', after: 0}), cw[0], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(String(r.d).split('\n').map((l, i) => R_((i ? '\n' : '') + l, {i: ITL(l)})).join(''), {after: 0}), cw[1], {fill: 'F2F2F2', va: 'center'})}${TC_(P_(R_((r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))), {jc: 'right', after: 0}), cw[2], {fill: 'F2F2F2', va: 'center'})}</w:tr>`));
+    rw.push(`<w:tr>${TC_(P_(R_(lab ? lab.toUpperCase() : 'TOTAL', {b: true}), {jc: 'center', after: 0}), cw[0] + cw[1], {span: 2, fill: 'D9D9D9'})}${TC_(P_(R_(fmt.format(hx.total), {b: true}), {jc: 'right', after: 0}), cw[2], {fill: 'D9D9D9'})}</w:tr>`); return tbx(rw, cw); };
+  const PC = srPoin(sr);
+  if (PC) { PC.forEach((c, ci) => { body.push(P_(R_(c.L + '. ' + c.d, {b: true}), {before: ci ? 160 : 0, after: c.ket ? 0 : 80})); if (c.ket) body.push(P_(R_(c.ket, {i: true}), {after: 80})); body.push(tabD(c.sr, baris(c.sr), c.h, 'Total ' + c.L)); });
+    const CN = PC.filter((c) => !c.ex); if (CN.length > 1) { body.push(P_(R_(''), {after: 0, line: 120})); body.push(tbx([`<w:tr>${TC_(P_(R_(`TOTAL PENAWARAN (${CN.map((c) => c.L).join(' + ')})`, {b: true}), {jc: 'center', after: 0}), W - 1750, {fill: 'D9D9D9'})}${TC_(P_(R_(fmt.format(h.total), {b: true}), {jc: 'right', after: 0}), 1750, {fill: 'D9D9D9'})}</w:tr>`], [W - 1750, 1750])); } }
+  else { const T = secTable(sr); if (T) { const X = secDocRows(T); rows.length = 0; rows.push(...X.rows); cw.splice(0, cw.length, ...X.cw); } body.push(tbx(rows, cw)); }
   body.push(P_(R_('Terbilang: ' + terbilang(h.total), {b: true, i: true}), {jc: 'right', before: 80, after: 0}));
   body.push(P_(R_('*(harga netto, BBSPJPPI instansi non-PKP)', {i: true, sz: 18}), {jc: 'right', after: 160}));
   if (M.tambah) body.push(P_(R_(M.tambah), {jc: 'both', after: 160}));
   if (sr.sub) {
-    body.push(P_(R_('B. ' + sr.subNama, {b: true}), {after: 0}));
+    body.push(P_(R_(subLet(sr) + '. ' + sr.subNama, {b: true}), {after: 0}));
     body.push(P_(R_('(Pengiriman sample dan biaya penanganan sample ditanggung oleh perusahaan)', {i: true}), {after: 80}));
     body.push(TBL_([`<w:tr>${TC_(P_(R_('1'), {jc: 'center', after: 0}), 700)}${TC_(P_([R_(`Biaya Pengujian ${sr.subParam} ${sr.subProduk} `), R_('(Dibayarkan setelah mendapatkan invoice dari lab. subkon)', {b: true})], {after: 0}), 8660)}</w:tr>`], [700, 8660], true));
   }
@@ -1653,7 +1689,7 @@ function docXml(sr) {
   body.push(P_(R_(M.penutup), {jc: 'both', before: 160, after: 240}));
   body.push(TBL_([`<w:tr>${TC_(P_(R_('\n\nDengan ini kami menyetujui surat penawaran ini:\nNama :\nJabatan :\nNo. Telepon :\nTTD dan stempel'), {after: 0}), 4680)}${TC_(P_(R_(`${sr.an}\n${sr.jab}\n\n\n\n#\n\n\n${sr.ttd}`), {jc: 'center', after: 0}), 4680)}</w:tr>`], [4680, 4680], false));
   body.push(P_(R_('Tembusan :\nKepala BBSPJPPI (sebagai laporan)'), {before: 360}));
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join('')}<w:sectPr><w:headerReference w:type="first" r:id="rIdH1"/><w:headerReference w:type="default" r:id="rIdH2"/><w:footerReference w:type="first" r:id="rIdF1"/><w:footerReference w:type="default" r:id="rIdF2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1418" w:left="1418" w:header="425" w:footer="425" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body.join('')}<w:sectPr><w:headerReference w:type="first" r:id="rIdH1"/><w:headerReference w:type="default" r:id="rIdH2"/><w:footerReference w:type="first" r:id="rIdF1"/><w:footerReference w:type="default" r:id="rIdF2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1418" w:left="1418" w:header="320" w:footer="425" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`;
 }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
@@ -1674,8 +1710,8 @@ function buildDocx(sr, dx, o = {}) {
   const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
   const im = kopImg(), files = [];
   let h1;
-  if (o.hdr) { h1 = o.hdr.xml; files.push(...(o.hdr.files || [])); } else if (im) { const cx = o.cx || 6120000, cy = Math.round(cx * im.h / im.w);
-    h1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Kop"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="kop.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:hdr>`;
+  if (o.hdr) { h1 = o.hdr.xml; files.push(...(o.hdr.files || [])); } else if (im) { const cx = o.cx || 7150100, cy = Math.round(cx * im.h / im.w);
+    h1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:spacing w:after="0"/><w:ind w:left="-1098" w:right="-814"/><w:jc w:val="left"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Kop"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="kop.jpg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:hdr>`;
     files.push(['word/_rels/header1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/kop.jpg"/></Relationships>'], ['word/media/kop.jpg', im.data]);
   } else h1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>${KOP.map((k, i) => P_(R_(k, {b: i < 3, sz: i === 2 ? 24 : i < 3 ? 22 : 18}), {jc: 'center', after: 0, border: i === KOP.length - 1})).join('')}</w:hdr>`;
   const h2 = o.hdr ? o.hdr.xml : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${R_('-')}<w:fldSimple w:instr="PAGE">${R_('2')}</w:fldSimple>${R_('-')}</w:p></w:hdr>`;
@@ -3361,16 +3397,21 @@ function buildPdf(sr) {
   doc.para([[`Yth. ${sr.yth} ${sr.nama}\n${sr.alamat}${sr.email ? '\nEmail : ' + sr.email : ''}\nDi\n${sr.kota}`]], {before: 8, after: 10});
   const M = model(sr);
   doc.para([[M.pembuka]], {align: 'justify', after: 8});
-  doc.para([[sr.judulA, 'b']], {after: 4});
+  if (srJudulA(sr)) doc.para([[srJudulA(sr), 'b']], {after: 4});
   const h = M.h, L = M.L;
-  const T = secTable(sr);
-  if (T) doc.table(secPdfRows(T), [6, 54, 9, 15, 16], {hOnly: true, vc: true, sz: 9.5, pad: 2.2, lh: 1.17}); else doc.table([{fill: true, cells: [{runs: [['No', 'b']], align: 'center'}, {runs: [['Item', 'b']], align: 'center'}, {runs: [['Jumlah Biaya\n(Rp)', 'b']], align: 'center'}]},
+  const tabP = (X, LX, hx, lab) => { const T = secTable(X); if (T) { if (lab) T[T.length - 1].d = lab; doc.table(secPdfRows(T), [6, 54, 9, 15, 16], {hOnly: true, vc: true, sz: 9.5, pad: 2.2, lh: 1.17}); } else doc.table([{fill: true, cells: [{runs: [['No', 'b']], align: 'center'}, {runs: [['Item', 'b']], align: 'center'}, {runs: [['Jumlah Biaya\n(Rp)', 'b']], align: 'center'}]},
+    ...LX.map((r) => r.head ? {fill: 0.93, cells: [{runs: [[r.d, 'b']], span: 3}]} : ({fill: 0.95, cells: [{runs: [[String(r.no)]], align: 'center'}, {runs: rowP(r.d)}, {runs: [[(r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))]], align: 'right'}]})),
+    {fill: 0.85, cells: [{runs: [[lab ? lab.toUpperCase() : 'TOTAL', 'b']], align: 'center', span: 2}, {runs: [[fmt.format(hx.total), 'b']], align: 'right'}]}], [6, 76, 18], {hOnly: true, vc: true, sz: 9.5, pad: 2.2, lh: 1.17}); };
+  const PC = srPoin(sr);
+  if (PC) { PC.forEach((c, ci) => { if (ci) doc.y -= 4; doc.para([[c.L + '. ' + c.d, 'b']], {after: c.ket ? 0 : 4}); if (c.ket) doc.para([[c.ket, 'i']], {after: 4}); tabP(c.sr, baris(c.sr), c.h, 'Total ' + c.L); });
+    const CN = PC.filter((c) => !c.ex); if (CN.length > 1) { const w5 = hasSec(CN[CN.length - 1].sr) ? 16 : 18; doc.table([{fill: 0.85, cells: [{runs: [[`TOTAL PENAWARAN (${CN.map((c) => c.L).join(' + ')})`, 'b']], align: 'center'}, {runs: [[fmt.format(h.total), 'b']], align: 'right'}]}], [100 - w5, w5], {hOnly: true, vc: true, sz: 9.5, pad: 2.2, lh: 1.17}); } }
+  else if (secTable(sr)) tabP(sr, L, h, ''); else doc.table([{fill: true, cells: [{runs: [['No', 'b']], align: 'center'}, {runs: [['Item', 'b']], align: 'center'}, {runs: [['Jumlah Biaya\n(Rp)', 'b']], align: 'center'}]},
     ...L.map((r) => r.head ? {fill: 0.93, cells: [{runs: [[r.d, 'b']], span: 3}]} : ({fill: 0.95, cells: [{runs: [[String(r.no)]], align: 'center'}, {runs: rowP(r.d)}, {runs: [[(r.v < 0 ? '-' : '') + fmt.format(Math.abs(r.v))]], align: 'right'}]})),
     {fill: 0.85, cells: [{runs: [['TOTAL', 'b']], align: 'center', span: 2}, {runs: [[fmt.format(h.total), 'b']], align: 'right'}]}], [6, 76, 18], {hOnly: true, vc: true, sz: 9.5, pad: 2.2, lh: 1.17});
   doc.para([['Terbilang: ' + terbilang(h.total), 'bi']], {align: 'right', after: 0});
   doc.para([['*(harga netto, BBSPJPPI instansi non-PKP)', 'i']], {sz: 8.5, align: 'right', after: 10});
   if (M.tambah) doc.para([[M.tambah]], {align: 'justify', after: 8});
-  if (sr.sub) { doc.para([['B. ' + sr.subNama, 'b']], {after: 0}); doc.para([['(Pengiriman sample dan biaya penanganan sample ditanggung oleh perusahaan)', 'i']], {after: 4});
+  if (sr.sub) { doc.para([[subLet(sr) + '. ' + sr.subNama, 'b']], {after: 0}); doc.para([['(Pengiriman sample dan biaya penanganan sample ditanggung oleh perusahaan)', 'i']], {after: 4});
     doc.table([{cells: [{runs: [['1']], align: 'center'}, {runs: [[`Biaya Pengujian ${sr.subParam} ${sr.subProduk} `], ['(Dibayarkan setelah mendapatkan invoice dari lab. subkon)', 'b']]}]}], [7, 88], {after: 8}); }
   doc.para([['Keterangan:', 'b']], {before: 4, after: 2});
   M.ket.forEach((k, i) => doc.para(k.runs, {label: (i + 1) + '.', ind: 0, hang: 18, align: 'justify', after: 2, sz: 10}));
@@ -8306,6 +8347,7 @@ document.addEventListener('input', (e) => {
   if (t.id === 'kq') { S.kq = t.value; clearTimeout(qT); qT = setTimeout(render, 250); }
   if (t.dataset.sr && t.type !== 'checkbox' && t.tagName !== 'SELECT' && t.type !== 'date') { S.sr[t.dataset.sr] = t.value; srFix(S.sr); const n = $('srno'); if (n) n.value = S.sr.no || 'Isi nomor urut dulu'; if (t.dataset.sr === 'noUrut') { t.style.borderColor = t.value ? '' : '#e07a00'; t.style.background = t.value ? '' : 'var(--org2)'; } srRefresh(); }
   if (t.dataset.kt !== undefined) { const e2 = S.sr.kl[+t.dataset.kt]; if (e2) { e2.t = t.value; srRefresh(); } return; }
+  if (t.dataset.poin != null && S.sr) { const it = S.sr.items[+t.dataset.poin]; if (it) { const k = t.dataset.k; it[k] = k === 'ex' ? t.checked : t.value; srRefresh(); if (k === 'ex') { $('sritems').innerHTML = srItems(S.sr); } } return; }
   if (t.dataset.sec != null && S.sr) { const it = S.sr.items[+t.dataset.sec]; if (it) { const k = t.dataset.k; it[k] = k === 'x' ? Math.max(1, +t.value || 1) : t.value; srRefresh(); } return; }
   if (t.dataset.it) { const it = S.sr.items[+t.dataset.it]; it[t.dataset.k] = t.dataset.k === 'd' ? t.value : +t.value; srRefresh(); }
   if (t.dataset.grp && t.type !== 'radio' && t.tagName !== 'SELECT') { const it = S.sr.items[+t.dataset.grp]; it[t.dataset.gf] = (t.dataset.gf === 'q' || t.dataset.gf === 'disk') ? +t.value : t.value; if (t.dataset.gf === 'ref' || t.dataset.gf === 'nama') { const tt = document.querySelector(`[data-gtt="${t.dataset.grp}"]`); if (tt && t.dataset.gf === 'nama') tt.textContent = t.value || 'Kelompok baru'; const h = document.querySelector(`[data-lsh="${t.dataset.grp}"]`); if (h) h.innerHTML = lsHint(it); } srRefresh(); }
@@ -8444,8 +8486,9 @@ document.addEventListener('click', async (e) => {
   if (a === 'gpdel') { S.sr.items[+b.dataset.i].p.splice(+b.dataset.j, 1); $('sritems').innerHTML = srItems(S.sr); srRefresh(); return; }
   if (a === 'ovreset') { S.sr.ov = {}; srRefresh(); toast('Redaksi dikembalikan ke teks asli'); return; }
   if (a === 'sradd') { S.sr.items.forEach((x) => { x.open = false; }); newGroup(S.sr, {open: true, p: [{d: '', h: 0}], sat: ''}); $('sritems').innerHTML = srItems(S.sr); srRefresh(); return; }
+  if (a === 'poinadd') { S.sr.items.forEach((x) => { x.open = false; }); S.sr.items.push({t: 'p', d: '', ket: '', ex: false}); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); const e2 = document.querySelector(`[data-poin="${S.sr.items.length - 1}"][data-k=d]`); if (e2) { e2.scrollIntoView({block: 'center'}); e2.focus(); } toast('Poin baru ditambahkan. Tambahkan tarif/baris di bawahnya.'); return; }
   if (a === 'secadd') { const lv = +b.dataset.lv === 1 ? 1 : 2; S.sr.items.forEach((x) => { x.open = false; }); S.sr.items.push({t: 's', lv, d: '', x: 1, xs: lv === 2 ? 'bulan' : ''}); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); const e2 = document.querySelector(`[data-sec="${S.sr.items.length - 1}"][data-k=d]`); if (e2) { e2.scrollIntoView({block: 'center'}); e2.focus(); } return; }
-  if (a === 'secdup') { const it = S.sr.items, i = +b.dataset.i, lv1 = +it[i].lv === 1; let j = i + 1; while (j < it.length && !(it[j].t === 's' && (lv1 ? +it[j].lv === 1 : true))) j++; const cp = JSON.parse(JSON.stringify(it.slice(i, j))); cp.forEach((x) => { x.open = false; }); cp[0].d = (cp[0].d || '') + ' (salinan)'; it.splice(j, 0, ...cp); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); const e2 = document.querySelector(`[data-sec="${j}"][data-k=d]`); if (e2) { e2.scrollIntoView({block: 'center'}); e2.focus(); e2.select(); } toast('Disalin. Ubah judulnya, lalu sesuaikan baris yang berbeda.'); return; }
+  if (a === 'secdup') { const it = S.sr.items, i = +b.dataset.i, lv1 = +it[i].lv === 1; let j = i + 1; while (j < it.length && !(it[j].t === 'p' || (it[j].t === 's' && (lv1 ? +it[j].lv === 1 : true)))) j++; const cp = JSON.parse(JSON.stringify(it.slice(i, j))); cp.forEach((x) => { x.open = false; }); cp[0].d = (cp[0].d || '') + ' (salinan)'; it.splice(j, 0, ...cp); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); const e2 = document.querySelector(`[data-sec="${j}"][data-k=d]`); if (e2) { e2.scrollIntoView({block: 'center'}); e2.focus(); e2.select(); } toast('Disalin. Ubah judulnya, lalu sesuaikan baris yang berbeda.'); return; }
   if (a === 'srdel') { S.sr.items.splice(+b.dataset.i, 1); $('sritems').innerHTML = srItems(S.sr); $('trdestw').innerHTML = trDest(S.sr); srRefresh(); return; }
   if (a === 'srdocx') { srDownload(S.sr); return; }
   if (a === 'srpdf') { srPdf(S.sr); return; }
