@@ -4012,7 +4012,7 @@ async function trImport() {
   const nk = (x) => String(x || '').replace(/\s+/g, ''), have = new Set(S.terbit.map((t) => nrm(t.nama) + '|' + nk(t.no) + '|' + t.tgl)), JK = Object.fromEntries(TJEN.map(([v]) => [v.toLowerCase(), v]));
   const add = []; let skip = 0, noTgl = 0, bad = 0, fix = 0;
   A.slice(hi + 1).forEach((r) => { const nama = String(r[C.nama] || '').trim(); if (!nama) return; const sv = String(r[C.st] || '').trim().toLowerCase(), mm = /^(\d+)\s*(.+)$/.exec(sv), cnt = mm && JK[mm[2].trim()] ? Math.min(+mm[1], 20) : 1; let jen = JK[mm && JK[mm[2].trim()] ? mm[2].trim() : sv]; if (!jen) { bad++; return; }
-    const t = r[C.tgl], tgl = t instanceof Date ? ymd(new Date(t.getTime() + 432e5)) : impTgl(String(t || '').replace(/\s+/g, ' ')); if (!tgl) { noTgl++; return; }
+    const t = r[C.tgl], tgl = t instanceof Date ? ymd(new Date(t.getTime() + 432e5)) : typeof t === 'number' && t > 20000 && t < 80000 ? new Date(Math.round((t - 25569) * 864e5)).toISOString().slice(0, 10) : impTgl(String(t || '').replace(/\s+/g, ' ')); if (!tgl) { noTgl++; return; }
     const n0 = r[C.no], no = typeof n0 === 'number' ? String(Math.round(n0)) : String(n0 || '').trim(); if (jen === 'SNI' && /^19\d{4}$/.test(no)) { jen = 'BISQA'; fix++; } const skema = jen === 'surv' ? (/14001/.test(nama) ? '14001' : /lsih|hijau/i.test(nama) ? 'ih' : /iso|9001/i.test(nama) ? '9001' : 'sni') : TJSK[jen];
     for (let i = 0; i < cnt; i++) { const k = nrm(nama) + '|' + nk(no) + '|' + tgl + (i ? '|' + i : ''); if (have.has(k)) { skip++; continue; } have.add(k); add.push(Object.assign({nama, no, tgl, jenis: jen, skema, src: 'impor'}, i ? {ke: i + 1} : {})); } });
   if (add.length) await store.putMany('terbit', add.map((t) => ['tr-' + uid(), t]), (n) => toast('Mengimpor ' + n + '/' + add.length));
@@ -4135,8 +4135,8 @@ async function sertAct(a, b) {
   return false;
 }
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-  if (!/^(svtab|kl(add|edit|x|more|save|del|jad|seed|tpl|imp|xls)|tr(jad|new|edit|del|save|more|seed|xls))$/.test(a)) return;
-  if (/^(klsave|kldel|klseed|klimp|trsave|trdel|trseed)$/.test(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
+  if (!/^(svtab|kl(add|edit|x|more|save|del|jad|seed|tpl|imp|xls)|tr(jad|new|edit|del|save|more|seed|xls|imp))$/.test(a)) return;
+  if (/^(klsave|kldel|klseed|klimp|trsave|trdel|trseed|trimp)$/.test(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
   await sertAct(a, b); });
 
 /* ---------- SLA / SPM sertifikasi ---------- */
@@ -4193,12 +4193,38 @@ function slRekap() {
   const n = L.length, y = L.filter((s) => slSpm(s)).length, avg = n ? L.reduce((a, s) => a + slTot(s), 0) / n : 0, yrs = [...new Set([TODAY.slice(0, 4), ...S.sla.map((s) => (s.terbit || '').slice(0, 4)).filter(Boolean)])].sort().reverse();
   const byL = Object.keys(SLSTD).map((lb) => { const X = L.filter((s) => s.lembaga === lb); return [lb, X.length, X.filter((s) => slSpm(s)).length, X.length ? X.reduce((a, s) => a + slTot(s), 0) / X.length : 0]; }).filter((r) => r[1]);
   const T = L.filter((s) => slSpm(s) === false), all = L.slice().sort((a, b) => a.terbit.localeCompare(b.terbit));
-  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end;gap:8px"><h2 style="margin:0">Rekap SPM ${yr}</h2><div class="row" style="gap:8px;align-items:flex-end"><label>Tahun<select id="slyr">${yrs.map((x) => `<option${x === yr ? ' selected' : ''}>${x}</option>`).join('')}</select></label><button class="btn" data-act="slxls"${n ? '' : ' disabled'}>⬇ Excel</button></div></div>${S.sla.length ? '' : '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="slseed">⬇ Muat data SPM 2026 (dari sheet Perhitungan & Rekapan SPM 2026)</button></div>'}</div>
+  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end;gap:8px"><h2 style="margin:0">Rekap SPM ${yr}</h2><div class="row" style="gap:8px;align-items:flex-end"><label>Tahun<select id="slyr">${yrs.map((x) => `<option${x === yr ? ' selected' : ''}>${x}</option>`).join('')}</select></label><button class="btn" data-act="slxls"${n ? '' : ' disabled'}>⬇ Excel</button></div></div>${S.sla.length ? '' : '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="slseed">⬇ Muat data SPM 2026 (dari sheet Perhitungan & Rekapan SPM 2026)</button></div>'}${canWrite() ? slImpUI() : ''}</div>
 <section class="kpis"><div class="kpi"><span class="l">Total klien terbit</span><span class="v">${n}</span></div><div class="kpi"><span class="l">Masuk SPM</span><span class="v">${y}</span></div><div class="kpi"><span class="l">Tidak SPM</span><span class="v" style="color:${n - y ? 'var(--bad)' : 'inherit'}">${n - y}</span></div><div class="kpi"><span class="l">Persen SPM</span><span class="v">${n ? (y / n * 100).toFixed(1).replace('.', ',') + '%' : '–'}</span></div><div class="kpi"><span class="l">Rata-rata SLA</span><span class="v">${n ? avg.toFixed(1).replace('.', ',') : '–'} <small style="font-size:13px">hari</small></span></div></section>
 <div class="card scroll"><h2 style="font-size:16px">Per bulan (tanggal terbit)</h2><table><thead><tr><th>Bulan</th><th class="n">Total klien</th><th class="n">SPM</th><th class="n">Tidak SPM</th><th class="n">% SPM</th><th class="n">Rata-rata hari</th></tr></thead><tbody>${M.map((o, i) => o.n ? `<tr><td>${BULAN[i]}</td><td class="n">${o.n}</td><td class="n">${o.y}</td><td class="n">${o.n - o.y}</td><td class="n">${(o.y / o.n * 100).toFixed(1).replace('.', ',')}</td><td class="n">${(o.t / o.n).toFixed(1).replace('.', ',')}</td></tr>` : '').join('')}</tbody></table>
 ${byL.length ? `<h2 style="font-size:16px;margin-top:14px">Per lembaga</h2><table><thead><tr><th>Lembaga</th><th class="n">Standar</th><th class="n">Klien</th><th class="n">SPM</th><th class="n">% SPM</th><th class="n">Rata-rata hari</th></tr></thead><tbody>${byL.map(([lb, a, b, c]) => `<tr><td>${lb}</td><td class="n">${SLSTD[lb]}</td><td class="n">${a}</td><td class="n">${b}</td><td class="n">${(b / a * 100).toFixed(1).replace('.', ',')}</td><td class="n">${c.toFixed(1).replace('.', ',')}</td></tr>`).join('')}</tbody></table>` : ''}</div>
 ${T.length ? `<div class="card scroll"><h2 style="font-size:16px;color:var(--bad)">Tidak masuk SPM (${T.length})</h2><table><tbody>${T.map((s) => slRow(s, true)).join('')}</tbody></table></div>` : ''}
 ${all.length ? `<details class="card"><summary><b>Semua catatan ${yr} (${all.length})</b></summary><div class="scroll"><table><thead><tr><th>Perusahaan</th><th>Tahap</th><th>Hari / standar</th><th>SPM</th><th></th></tr></thead><tbody>${all.map((s) => slRow(s, true)).join('')}</tbody></table></div></details>` : ''}`;
+}
+function slImpUI() {
+  const W = S.slwb, Y = W ? [...new Set(W.SheetNames.map((n) => (/^perhitungan spm (\d{4})$/i.exec(n.trim()) || [])[1]).filter(Boolean))].sort().reverse() : [];
+  return `<details class="trimp" style="margin-top:10px"${W ? ' open' : ''}><summary class="sumlink">⬆ Impor dari file Excel Perhitungan & Rekapan SPM</summary><p class="note" style="margin:8px 0">Di Google Sheets buka file <b>perhitungan SPM Sertifikasi</b>, pilih <b>File › Download › Microsoft Excel (.xlsx)</b>, lalu pilih file itu di sini. Dibaca dari sheet <b>Perhitungan SPM tahun</b> (tanggal tiap tahap, hari kerja, total hari) dan <b>Rekapan SPM tahun</b> (lembaga, masuk/tidak SPM). Catatan yang sudah ada diperbarui bila angkanya berubah, tidak digandakan.</p>
+<div class="row" style="align-items:flex-end;gap:8px"><label style="flex:1 1 260px">File .xlsx<input type="file" id="slfile" accept=".xlsx,.xls"></label>${W ? (Y.length ? `<label style="flex:0 1 160px">Tahun<select id="slimy">${Y.map((y) => `<option>${y}</option>`).join('')}</select></label><button class="btn pri" data-act="slimp">⬆ Impor</button>` : '<span class="note">Sheet "Perhitungan SPM tahun" tidak ditemukan di file ini.</span>') : ''}</div></details>`;
+}
+function slXD(v) { if (v instanceof Date) return ymd(new Date(v.getTime() + 432e5)); if (typeof v === 'number') return v > 20000 && v < 80000 ? new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10) : ''; return jsRange(String(v || '').trim()).a || ''; }
+async function slImport() {
+  const W = S.slwb; if (!W) { toast('Pilih file Excel dulu'); return; } const y = val('slimy'), fs = (re) => W.SheetNames.find((n) => re.test(n.trim()));
+  const sP = fs(new RegExp('^perhitungan spm ' + y + '$', 'i')), sR = fs(new RegExp('^rekapan spm ' + y + '$', 'i')); if (!sP) { toast('Sheet Perhitungan SPM ' + y + ' tidak ada'); return; }
+  const rows = (sh) => XLSX.utils.sheet_to_json(W.Sheets[sh], {header: 1, defval: '', raw: true}), P = rows(sP), hi = P.findIndex((r) => r.some((c) => /nama perusahaan/i.test(String(c))) && r.some((c) => /mengkaji/i.test(String(c))));
+  if (hi < 0) { toast('Kolom "Nama Perusahaan" / "Mengkaji Permohonan" tidak ditemukan'); return; }
+  const H = P[hi].map((c) => String(c).toLowerCase()), ix = (re, from) => H.findIndex((h, i) => i >= (from || 0) && re.test(h)), C = {nama: ix(/nama perusahaan/), kaji: ix(/mengkaji/), spk: ix(/spk/), a1: ix(/tahap i\b|tahap i\/|dokumen/), pem: ix(/pemberitahuan/), a2: ix(/pelaksanaan audit tahap ii/), lhu: ix(/^lhu/), lk: ix(/^lk/), terbit: ix(/rkks|penerbitan/), tot: ix(/total hari/), ket: ix(/keterangan/)};
+  const RK = {}; if (sR) { const R = rows(sR), rh = R.findIndex((r) => r.some((c) => /nama perusahaan/i.test(String(c)))), RH = rh >= 0 ? R[rh].map((c) => String(c).toLowerCase()) : [], ri = (re) => RH.findIndex((h) => re.test(h)), rc = {nama: ri(/nama perusahaan/), lay: ri(/^layanan/), tot: ri(/total hari/), ya: ri(/^masuk spm/), no: ri(/^tidak spm/)};
+    if (rh >= 0) R.slice(rh + 1).forEach((r) => { const nm = String(r[rc.nama] || '').trim(); if (nm) RK[nrm(nm)] = {lay: String(r[rc.lay] || '').trim(), ya: +r[rc.ya] || 0, no: +r[rc.no] || 0, tot: +r[rc.tot] || 0}; }); }
+  const num = (v) => v === '' || v == null ? 0 : +v || 0, lbOf = (nm, lay) => { const l = String(lay || '').toUpperCase(); if (/LSPRO|BISQA|BRISEMA|LSIH/.test(l)) return l.match(/LSPRO|BISQA|BRISEMA|LSIH/)[0].replace('LSPRO', 'LSPro'); return /14001|brisema/i.test(nm) ? 'BRISEMA' : /lsih|hijau/i.test(nm) ? 'LSIH' : /iso|bisqa|9001/i.test(nm) ? 'BISQA' : 'LSPro'; };
+  const ops = [], used = new Set(); let nNew = 0, nUpd = 0, nSame = 0;
+  P.slice(hi + 1).forEach((r) => { const nama = String(r[C.nama] || '').trim(); if (!nama || /^total|^jumlah/i.test(nama)) return; const g = (k) => C[k] >= 0 ? r[C[k]] : '', nx = (k) => C[k] >= 0 ? r[C[k] + 1] : '';
+    const rk = RK[nrm(nama)] || {}, o = {nama, lembaga: lbOf(nama, rk.lay), kajiN: num(g('kaji')), spkN: num(g('spk')), a1: slXD(g('a1')), a1n: num(nx('a1')), pemN: num(g('pem')), a2: slXD(g('a2')), a2n: num(nx('a2')), lhu: slXD(g('lhu')), lk: slXD(g('lk')), terbit: slXD(g('terbit')), ket: String(g('ket') || '').trim(), src: 'impor'};
+    const pn = nx('terbit'); if (pn !== '' && pn != null && !isNaN(+pn)) o.pnMan = +pn; const tot = num(g('tot')) || rk.tot; if (tot) o.totMan = tot; if (rk.ya || rk.no) o.spmMan = rk.ya ? 1 : 0;
+    o.jenis = /surv/i.test(nama) || (!o.kajiN && !o.spkN && !o.a1) ? 'surv' : 'awal'; if (!o.a2 && !o.terbit) return;
+    const ex = S.sla.find((x) => !used.has(x.id) && nrm(x.nama) === nrm(nama) && (o.terbit ? x.terbit === o.terbit : !x.terbit && x.a2 === o.a2)) || (o.terbit ? S.sla.find((x) => !used.has(x.id) && nrm(x.nama) === nrm(nama) && !x.terbit && x.a2 === o.a2) : null); if (ex) used.add(ex.id);
+    if (ex) { const keep = Object.assign({}, ex); delete keep.id; const nw = Object.assign({}, keep, o); if (JSON.stringify(nw) === JSON.stringify(Object.assign({}, keep, nw))) { if (['kajiN', 'spkN', 'a1', 'a1n', 'pemN', 'a2', 'a2n', 'lhu', 'lk', 'terbit', 'pnMan', 'totMan', 'spmMan', 'lembaga'].every((k) => String(keep[k] ?? '') === String(nw[k] ?? ''))) { nSame++; return; } } ops.push([ex.id, nw]); nUpd++; return; }
+    ops.push(['sl-' + uid(), o]); nNew++; });
+  if (ops.length) await store.putMany('sla', ops, (n) => toast('Mengimpor ' + n + '/' + ops.length));
+  S.slwb = null; S.slyr = y; render(); toast(`${nNew} catatan SLA baru${nUpd ? ', ' + nUpd + ' diperbarui' : ''}${nSame ? ', ' + nSame + ' sama (dilewati)' : ''}${sR ? '' : '. Sheet Rekapan SPM ' + y + ' tidak ada, lembaga ditebak dari nama'}`, 7000);
 }
 function slLibur() {
   return `<div class="card"><h2>Hari libur nasional & cuti bersama</h2><p class="lead">Dipakai untuk menghitung hari kerja penerbitan (Sabtu dan Minggu otomatis tidak dihitung). Satu baris satu tanggal, format <code>yyyy-mm-dd keterangan</code>. Isian awal sesuai SKB 3 Menteri 2026, ditambah Natal 2025. Tambahkan libur 2027 bila sudah terbit.</p>
@@ -4235,12 +4261,13 @@ async function slAct(a, b) {
   if (a === 'sldel') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tekan lagi untuk hapus'; return true; } await store.del('sla', id); S.sled = null; toast('Catatan SLA dihapus'); render(); return true; }
   if (a === 'slseed') { let L; try { L = await (await fetch('sla_seed.json')).json(); } catch (er) { toast('File data awal tidak bisa dimuat'); return true; } const have = new Set(S.sla.map((s) => nrm(s.nama) + '|' + s.terbit)), add = L.filter((s) => !have.has(nrm(s.nama) + '|' + s.terbit)); if (!add.length) { toast('Semua data sudah ada'); return true; } toast('Memuat ' + add.length + ' catatan…'); await store.putMany('sla', add.map((s) => ['sl-' + uid(), s])); toast(add.length + ' catatan SPM dimuat'); render(); return true; }
   if (a === 'slxls') { slXls(); return true; }
+  if (a === 'slimp') { await slImport(); return true; }
   if (a === 'sllibsave') { const L = val('sllib').split('\n').map((x) => x.trim()).filter((x) => /^\d{4}-\d{2}-\d{2}/.test(x)).sort(); await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {libur: L})); toast(L.length + ' hari libur disimpan'); render(); return true; }
   return false;
 }
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
-  if (!/^sl(add|edit|x|mk|save|del|seed|xls|libsave)$/.test(a)) return;
-  if (/^sl(mk|save|del|seed|libsave)$/.test(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
+  if (!/^sl(add|edit|x|mk|save|del|seed|xls|libsave|imp)$/.test(a)) return;
+  if (/^sl(mk|save|del|seed|libsave|imp)$/.test(a) && !canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
   await slAct(a, b); });
 
 /* ================= KONSULTANSI: PELACAK PROYEK ================= */
@@ -4484,6 +4511,7 @@ function jbTplXls() {
   return saveFile(xlsxGrid([{name: 'Bimtek', widths: [8, 44, 13, 13, 18, 36, 18, 9, 14, 18, 26, 16, 6, 24, 10, 14, 24], cells, merges: [], freeze: [4, 2]}]), 'Contoh impor jadwal bimtek.xlsx', 'Contoh file diunduh');
 }
 document.addEventListener('change', async (e) => { const t = e.target; if (!t) return; if (t.id === 'kmfile' || t.id === 'jbfile' || t.id === 'jsfile') { const f = t.files && t.files[0]; t.value = ''; if (!f || !canWrite()) return; toast('Membaca file…'); if (t.id === 'kmfile') await kmImport(f); else if (t.id === 'jsfile') await jsImport(f); else await jbImport(f); }
+  if (t.id === 'slfile') { const f = t.files && t.files[0]; if (!f || !canWrite()) return; const W = await impRead(f); if (W) { S.slwb = W; render(); } }
   if (t.id === 'trfile') { const f = t.files && t.files[0]; if (!f || !canWrite()) return; const W = await impRead(f); if (W) { S.trwb = W; render(); } } });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-act="kmtpl"],[data-act="jbtpl"]'); if (!b) return; if (b.dataset.act === 'kmtpl') kmTplXls(); else jbTplXls(); });
 /* ================= PEMERIKSA HALAL: DAFTAR STATUS KLIEN LPH ================= */
