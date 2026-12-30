@@ -786,6 +786,7 @@ async function penPoUp(id, f, j) {
 document.addEventListener('change', async (e) => { const t = e.target; if (!t || !t.dataset || t.dataset.ppoup == null) return; const f = t.files && t.files[0]; const id = t.dataset.ppoup, j = t.dataset.j; t.value = ''; if (f && canWrite()) await penPoUp(id, f, j); });
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act="ppodel"]'); if (!b || !canWrite()) return; const p = S.penawaran.find((x) => x.id === b.dataset.id); if (!p) return; const i = +b.dataset.i, x = (p.poF || [])[i]; if (!x || !confirm('Hapus "' + x.n + '" dari daftar?\nFile di Google Drive tetap ada.')) return; const F = (p.poF || []).filter((_, k) => k !== i); await store.put('penawaran', p.id, clean(Object.assign({}, p, {poF: F}))); render(); });
 /* surat penawaran manual (dibuat di luar aplikasi): unggah PDF → PENAWARAN <tahun> › <bulan> › "<bulan> - signed" */
+const penSuratQuick = (p) => !p.surat && !p.suratF && canWrite() ? (S.ppoBusy === 'srt:' + p.id ? '<span class="note" style="margin:0">⏳ Mengunggah…</span>' : `<label class="btn sm" style="cursor:pointer;margin:0;width:auto;display:inline-flex;align-items:center" title="Unggah PDF surat penawaran yang dibuat di luar aplikasi">⬆ Unggah surat PDF<input type="file" accept=".pdf,application/pdf,.jpg,.jpeg,.png" data-psrtup="${p.id}" hidden></label>`) : '';
 function penSuratUI(p) {
   if (p.surat) return ''; const F = p.suratF, w = canWrite(), busy = S.ppoBusy === 'srt:' + p.id;
   return `<div style="margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px"><div style="font-weight:600;font-size:13px;margin-bottom:4px">Surat penawaran (dibuat manual)</div>
@@ -858,6 +859,7 @@ function tkQuick(p, s) {
   const b = [];
   if (s === 'draf') b.push(`<button class="btn sm pri" data-act="kajukan" data-id="${p.id}">Ajukan L1 →</button>`);
   if ((s === 'kor1' && canKor(1)) || (s === 'kor2' && canKor(2))) b.push(`<button class="btn sm pri" data-act="kpv" data-id="${p.id}">👁 Periksa</button>`);
+  if (penSuratQuick(p)) b.push(penSuratQuick(p));
   return b.length ? `<div class="row" style="gap:6px;margin-top:6px">${b.join('')}</div>` : '';
 }
 function korUI(p, s) {
@@ -884,11 +886,12 @@ ${komList(p)}${lv && canKor(lv) ? `<div class="korbox"><label>Catatan / komentar
 <div style="background:#fff;color:#111;border-radius:8px;padding:clamp(14px,4vw,40px);font:13px/1.5 Arial,sans-serif;border:1px solid var(--line);margin-top:12px;overflow-x:auto">${body}</div></div></div>`;
 }
 function tkBody(p, s) {
-  const age = p.tgl ? diff(TODAY, p.tgl) : 0, tgt = p.tglSpk && SLA[p.layanan] ? addWork(p.tglSpk, SLA[p.layanan]) : '', m = S.byId[p.iid];
+  const age = (p.tglKirim || p.tgl) ? diff(TODAY, p.tglKirim || p.tgl) : 0, tgt = p.tglSpk && SLA[p.layanan] ? addWork(p.tglSpk, SLA[p.layanan]) : '', m = S.byId[p.iid];
   return `<div class="tkbody">
 ${s === 'kirim' && age > 14 ? `<span class="tag t-bad">${age} hari tanpa jawaban</span>` : s === 'kirim' ? `<span class="tag">${age} hari</span>` : ''}
 ${s === 'spk' ? (tgt ? `<span class="tag ${tgt < TODAY ? 't-bad' : 't-ok'}">Target selesai ${dd(tgt)} (${SLA[p.layanan]} hari kerja)</span>` : SLA[p.layanan] ? '' : '<span class="tag">Waktu sesuai PKS</span>') : ''}
 ${m && m[3] && (s === 'spk' || s === 'kirim') ? `<span class="tag t-ok">Ada bayar SINDI ${rpS(m[3])}</span>` : ''}
+${['kirim', 'spk', 'lunas', 'tolak'].includes(s) && canWrite() ? `<label style="margin-top:6px;max-width:280px">Tanggal kirim ke klien<input type="date" data-pf="${p.id}" data-k="tglKirim" value="${esc(p.tglKirim || p.tgl || '')}"></label>` : ''}
 ${s === 'spk' || s === 'lunas' ? `<div class="spkbox"><label>Tanggal approved penawaran <span class="note" style="margin:0;font-weight:400">(opsional)</span><input type="date" data-pf="${p.id}" data-k="tglApv" value="${esc(p.tglApv || '')}"></label><label style="margin-top:6px">Tanggal PO / SPK <b style="color:#c0392b">*</b><input type="date" data-pf="${p.id}" data-k="tglSpk" value="${esc(p.tglSpk || '')}"${p.tglSpk ? '' : ' style="border-color:#c0392b;background:#fdecea"'} required></label><label style="margin-top:6px">Nomor PO / SPK<input data-pf="${p.id}" data-k="noSpk" value="${esc(p.noSpk || '')}" placeholder="Mis. PO-2026/1123"></label>${penPoUI(p)}</div>` : ''}
 ${s === 'lunas' ? bayarUI(p) : ''}
 ${s === 'tolak' ? `${p.tglSpk ? `<div class="meta" style="margin-top:4px;color:#c0392b">Batal setelah PO/SPK ${dd(p.tglSpk)} · tidak dihitung sebagai approved</div>` : ''}<label style="margin-top:6px">Alasan ditolak / batal<input data-pf="${p.id}" data-k="alasan" value="${esc(p.alasan || '')}" placeholder="Mis. harga, jadwal, pindah ke lab lain"></label>` : ''}
@@ -944,7 +947,7 @@ function pRow(p) {
   const s = p.status, nx = pNextStep(p), open = (S.pexp || {})[p.id], nk = (p.kom || []).length;
   return `<div class="pcard${nx.warn ? ' warn' : ''}" style="--pc:${PCOLR[s]}"><div class="pcard-h"><div style="flex:1 1 220px;min-width:0"><b class="pnm">${esc(p.nama)}</b><div class="meta">${esc(p.layanan)} · <b style="display:inline">${rp(p.nilai)}</b>${p.noSurat ? ' · ' + esc(p.noSurat) : ''}</div></div>
 <div class="pst-r"><span class="pst" style="background:${PCOLR[s]}">${esc(PSHORT[s])}</span>${pDots(s)}</div></div>
-<div class="pnext${nx.done ? ' done' : ''}"><span class="pn-t">${nx.mine ? '<b class="pn-me">Tugas Anda</b> ' : ''}${nx.txt}${nk ? ` <button class="linkb" data-act="kpv" data-id="${p.id}">💬 ${nk}</button>` : ''}</span><span class="pn-b">${nx.btn}<button class="btn ghost" data-act="pexp" data-id="${p.id}" aria-expanded="${open ? 'true' : 'false'}">${open ? 'Tutup ▴' : 'Detail ▾'}</button></span></div>
+<div class="pnext${nx.done ? ' done' : ''}"><span class="pn-t">${nx.mine ? '<b class="pn-me">Tugas Anda</b> ' : ''}${nx.txt}${nk ? ` <button class="linkb" data-act="kpv" data-id="${p.id}">💬 ${nk}</button>` : ''}</span><span class="pn-b">${penSuratQuick(p)}${nx.btn}<button class="btn ghost" data-act="pexp" data-id="${p.id}" aria-expanded="${open ? 'true' : 'false'}">${open ? 'Tutup ▴' : 'Detail ▾'}</button></span></div>
 ${open ? tkBody(p, s) : ''}</div>`;
 }
 function pactModal() {
@@ -6671,7 +6674,7 @@ function kTugasUI(k) {
 function kCard(k) {
   const s = kst(k), nx = kNext(k), open = (S.kexp || {})[k.id];
   return `<div class="pcard${nx.warn ? ' warn' : ''}" style="--pc:${KSC[s]}"><div class="pcard-h"><div style="flex:1 1 220px;min-width:0"><b class="pnm">${esc(k.judul)}</b><div class="meta">${kanTag(k.platform)} ${k.format ? `<span class="tag">${esc(k.format)}</span>` : ''}<span class="tag">${esc(k.layanan || KUMUM)}</span> · ${esc(k.pic || 'tanpa PIC')} · tayang ${k.tgl ? dd(k.tgl) : '–'}${kLate(k) ? ` <span class="tag t-bad">lewat ${diff(TODAY, k.tgl)} hari</span>` : ''}</div></div><div class="pst-r"><span class="pst" style="background:${KSC[s]}">${KSN[s]}</span>${kDots(s)}</div></div>
-<div class="pnext${nx.done ? ' done' : ''}"><span class="pn-t">${nx.mine ? '<b class="pn-me">Tugas Anda</b> ' : ''}${nx.txt}</span><span class="pn-b">${nx.btn}<button class="btn ghost" data-act="kexp" data-id="${k.id}">${open ? 'Tutup ▴' : 'Detail ▾'}</button></span></div>${open ? kBody(k) : ''}</div>`;
+<div class="pnext${nx.done ? ' done' : ''}"><span class="pn-t">${nx.mine ? '<b class="pn-me">Tugas Anda</b> ' : ''}${nx.txt}</span><span class="pn-b">${penSuratQuick(p)}${nx.btn}<button class="btn ghost" data-act="kexp" data-id="${k.id}">${open ? 'Tutup ▴' : 'Detail ▾'}</button></span></div>${open ? kBody(k) : ''}</div>`;
 }
 function kWeek() { const w = weekStart(TODAY), e = addD(w, 6), T = (S.umum || {}).ktarget || {Reels: 2, Carousel: 1}, L = S.konten.filter((k) => k.tgl >= w && k.tgl <= e && ['tayang', 'selesai'].includes(kst(k)));
   const ks = Object.keys(T).filter((x) => +T[x] > 0); if (!ks.length) return '';
