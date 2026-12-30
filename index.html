@@ -746,6 +746,36 @@ async function gdFolder(m, parent, title) {
 }
 const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 function gdRootFor(y) { const R = (S.umum || {}).gdRoot || {}; return R[y] || (String(y) === '2026' && !(S.umum || {}).gdBase ? '1dTSL06iFkdDQrRtsIdKoGVR3jySsRi0R' : ''); }
+/* berkas PO/SPK & bukti approval penawaran → Google Drive: PENAWARAN <tahun> › APPROVAL PENAWARAN › <bulan> */
+function penPoUI(p) {
+  const F = p.poF || [], w = canWrite(), busy = S.ppoBusy === p.id;
+  const ac = '.pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.eml,.msg';
+  return `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)"><div style="font-weight:600;font-size:13px;margin-bottom:4px">Berkas PO / SPK & approval</div>
+${F.length ? `<div style="display:grid;gap:4px;margin-bottom:6px">${F.map((x, i) => `<div class="row" style="gap:6px;align-items:center;font-size:13px"><span class="tag" style="flex:none">${esc(x.j || 'Berkas')}</span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(x.n)}</a>` : `<span style="flex:1">📄 ${esc(x.n)}</span>`}<span class="note" style="margin:0;flex:none">${x.at ? dd(x.at) : ''}</span>${w ? `<button class="btn sm" data-act="ppodel" data-id="${p.id}" data-i="${i}" title="Hapus dari daftar (file di Drive tetap ada)" style="flex:none">✕</button>` : ''}</div>`).join('')}</div>` : '<p class="note" style="margin:0 0 6px">Belum ada berkas. Unggah PO/SPK dari klien atau bukti approval (email/WA yang di-screenshot, dsb.).</p>'}
+${w ? `<div class="row" style="gap:6px">${busy ? '<span class="note" style="margin:0">⏳ Mengunggah ke Drive…</span>' : `<label class="btn sm" style="cursor:pointer;margin:0;width:auto">⬆ Unggah PO / SPK<input type="file" accept="${ac}" data-ppoup="${p.id}" data-j="PO-SPK" hidden></label><label class="btn sm" style="cursor:pointer;margin:0;width:auto">⬆ Unggah bukti approval<input type="file" accept="${ac}" data-ppoup="${p.id}" data-j="Approval" hidden></label>`}</div>` : ''}</div>`;
+}
+async function penPoUp(id, f, j) {
+  const p = S.penawaran.find((x) => x.id === id); if (!p || !f) return;
+  if (f.size > 20 * 1024 * 1024) { toast('Berkas terlalu besar (maks. 20 MB)'); return; }
+  let m = null; try { m = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch (e) { m = null; }
+  if (!m) { toast('Google Drive tidak tersedia di tampilan ini'); return; }
+  const dt = p.tglSpk || TODAY, d = new Date(dt + 'T00:00:00'), y = d.getFullYear(), mo = d.getMonth();
+  let root = gdRootFor(y); const gb = (S.umum || {}).gdBase; if (!root && gb) { try { root = await gdFolder(m, gb, 'PENAWARAN ' + y); } catch (e) { root = ''; } }
+  if (!root) { toast('Atur folder Drive tahun ' + y + ' di Pengaturan penawaran'); return; }
+  S.ppoBusy = id; render();
+  try {
+    const mon = `${mo + 1}. ${BLNU[mo]}`, fP = await gdFolder(m, await gdFolder(m, root, 'APPROVAL PENAWARAN'), mon);
+    const ext = (f.name.match(/\.[\w]+$/) || [''])[0], base = f.name.replace(/\.[\w]+$/, '');
+    const nm = fsafe(`${j} - ${(p.noSurat || '').replace(/\//g, '-')}${p.noSurat ? ' - ' : ''}${p.nama || ''} - ${base}`).slice(0, 150) + ext;
+    const r = await gdCall(m, 'create_file', {title: nm, parentId: fP, base64Content: await b64(f), contentMimeType: f.type || 'application/octet-stream', disableConversionToGoogleType: true});
+    const cur = S.penawaran.find((x) => x.id === id) || p, F = (cur.poF || []).concat([{j: j === 'PO-SPK' ? 'PO/SPK' : 'Approval', n: nm, url: r.viewUrl || '', id: r.id || '', at: TODAY, by: myName() || ''}]);
+    await store.put('penawaran', id, clean(Object.assign({}, cur, {poF: F})));
+    toast('Berkas tersimpan di Drive');
+  } catch (e) { toast('Gagal mengunggah: ' + (e.message || e)); }
+  S.ppoBusy = null; render();
+}
+document.addEventListener('change', async (e) => { const t = e.target; if (!t || !t.dataset || t.dataset.ppoup == null) return; const f = t.files && t.files[0]; const id = t.dataset.ppoup, j = t.dataset.j; t.value = ''; if (f && canWrite()) await penPoUp(id, f, j); });
+document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act="ppodel"]'); if (!b || !canWrite()) return; const p = S.penawaran.find((x) => x.id === b.dataset.id); if (!p) return; const i = +b.dataset.i, x = (p.poF || [])[i]; if (!x || !confirm('Hapus "' + x.n + '" dari daftar?\nFile di Google Drive tetap ada.')) return; const F = (p.poF || []).filter((_, k) => k !== i); await store.put('penawaran', p.id, clean(Object.assign({}, p, {poF: F}))); render(); });
 async function driveSave(p) {
   const sr = p.surat; if (!sr) { toast('Penawaran ini tidak punya surat dari aplikasi'); return; }
   let m = null; try { m = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch (e) { m = null; }
@@ -821,7 +851,7 @@ function tkBody(p, s) {
 ${s === 'kirim' && age > 14 ? `<span class="tag t-bad">${age} hari tanpa jawaban</span>` : s === 'kirim' ? `<span class="tag">${age} hari</span>` : ''}
 ${s === 'spk' ? (tgt ? `<span class="tag ${tgt < TODAY ? 't-bad' : 't-ok'}">Target selesai ${dd(tgt)} (${SLA[p.layanan]} hari kerja)</span>` : SLA[p.layanan] ? '' : '<span class="tag">Waktu sesuai PKS</span>') : ''}
 ${m && m[3] && (s === 'spk' || s === 'kirim') ? `<span class="tag t-ok">Ada bayar SINDI ${rpS(m[3])}</span>` : ''}
-${s === 'spk' || s === 'lunas' ? `<div class="spkbox"><label>Tanggal approved penawaran <span class="note" style="margin:0;font-weight:400">(opsional)</span><input type="date" data-pf="${p.id}" data-k="tglApv" value="${esc(p.tglApv || '')}"></label><label style="margin-top:6px">Tanggal PO / SPK <b style="color:#c0392b">*</b><input type="date" data-pf="${p.id}" data-k="tglSpk" value="${esc(p.tglSpk || '')}"${p.tglSpk ? '' : ' style="border-color:#c0392b;background:#fdecea"'} required></label><label style="margin-top:6px">Nomor PO / SPK<input data-pf="${p.id}" data-k="noSpk" value="${esc(p.noSpk || '')}" placeholder="Mis. PO-2026/1123"></label></div>` : ''}
+${s === 'spk' || s === 'lunas' ? `<div class="spkbox"><label>Tanggal approved penawaran <span class="note" style="margin:0;font-weight:400">(opsional)</span><input type="date" data-pf="${p.id}" data-k="tglApv" value="${esc(p.tglApv || '')}"></label><label style="margin-top:6px">Tanggal PO / SPK <b style="color:#c0392b">*</b><input type="date" data-pf="${p.id}" data-k="tglSpk" value="${esc(p.tglSpk || '')}"${p.tglSpk ? '' : ' style="border-color:#c0392b;background:#fdecea"'} required></label><label style="margin-top:6px">Nomor PO / SPK<input data-pf="${p.id}" data-k="noSpk" value="${esc(p.noSpk || '')}" placeholder="Mis. PO-2026/1123"></label>${penPoUI(p)}</div>` : ''}
 ${s === 'lunas' ? bayarUI(p) : ''}
 ${s === 'tolak' ? `${p.tglSpk ? `<div class="meta" style="margin-top:4px;color:#c0392b">Batal setelah PO/SPK ${dd(p.tglSpk)} · tidak dihitung sebagai approved</div>` : ''}<label style="margin-top:6px">Alasan ditolak / batal<input data-pf="${p.id}" data-k="alasan" value="${esc(p.alasan || '')}" placeholder="Mis. harga, jadwal, pindah ke lab lain"></label>` : ''}
 ${p.surat ? `<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-act="ppdf" data-id="${p.id}">PDF</button><button class="btn sm" data-act="pdocx" data-id="${p.id}">Word</button><button class="btn sm" data-act="pxls" data-id="${p.id}">Excel rincian</button><button class="btn sm" data-act="pedit" data-id="${p.id}">Ubah surat</button></div>` : ''}${isSuper() ? `<div style="margin-top:6px"><button class="btn sm" data-act="pdel" data-id="${p.id}" style="color:var(--bad)" title="Hanya super admin">🗑 Hapus penawaran</button></div>` : ''}
