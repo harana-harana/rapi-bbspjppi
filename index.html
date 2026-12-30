@@ -3772,6 +3772,46 @@ function pDlt() {
   const tab = S.dltTab || 'rekap', rg = dbRange(), tb = (k, l) => `<button class="btn${tab === k ? ' pri' : ''}" data-act="dlttab" data-v="${k}">${l}</button>`;
   return `<div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap">${tb('rekap', '📊 Data layanan teknis')}${tb('isi', '✏️ Isian angka manual')}${tb('ind', '🎯 Target & indikator')}</div>` + (tab === 'rekap' ? dbBar(rg) : '') + `<div class="row" style="margin:-4px 0 10px;justify-content:flex-end"><button class="btn sm btn-exp${S.dltExp ? ' on' : ''}" data-act="dltexp">📤 Ekspor Excel / PDF</button></div>` + (S.dltExp ? dltExpPanel(rg) : '') + (tab === 'rekap' ? dtCard(rg) : tab === 'ind' ? dltInd() : dltIsi());
 }
+const DLTMON = {jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, jun: 6, jul: 7, agu: 8, agt: 8, sep: 9, okt: 10, nov: 11, des: 12}, DLTIK_K = ['pgPi', 'pgPn', 'pgLi', 'pgLn', 'klPi', 'klPn', 'klAi', 'klAn', 'insp', 'kons', 'tpm', 'rbpi', 'pupI', 'pupN', 'pupL', 'ba', 'lain'];
+function dltDateOf(s) { const m = String(s || '').toLowerCase().match(/(?:(\d{1,2})\s*)?\b(jan|feb|mar|apr|mei|jun|jul|agu|agt|sep|okt|nov|des)[a-z]*\.?\s*'?(\d{4}|\d{2})\b/); if (!m) return ''; let y = +m[3]; if (y < 100) y += 2000; const mo = DLTMON[m[2]], last = new Date(y, mo, 0).getDate(), d = m[1] ? Math.min(+m[1], last) : last; return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); }
+function dltParseSheet(A, title) {
+  const n = (x) => { if (x === '' || x == null) return null; if (typeof x === 'number') return Math.round(x); const m = String(x).match(/^\s*(\d+)\s*$/) || String(x).match(/^\s*(\d+)\s*\(/); return m ? +m[1] : null; };
+  let sec = '', hd = ''; const o = {};
+  A.forEach((r, ri) => { r = r || []; if (ri < 9 && !hd) r.forEach((c) => { if (!hd && typeof c === 'string' && /^\s*s\.?\s*d\.?\s/i.test(c) && dltDateOf(c)) hd = c; });
+    const c2 = r[2], c3 = String(r[3] == null ? '' : r[3]).trim(), lab = c3.toLowerCase(), v = [n(r[4]), n(r[5]), n(r[6])], set = (k, x) => { if (x != null) o[k] = x; };
+    if ((typeof c2 === 'number' || /^\s*\d+\s*$/.test(String(c2 == null ? '' : c2))) && c3) { sec = lab; return; }
+    if (!sec) return;
+    if (/pengujian/.test(sec) && !/profisiensi/.test(sec)) { if (/pelanggan/.test(lab)) { set('pgPi', v[0]); set('pgPn', v[1]); } else if (/sampel|lhu/.test(lab)) { set('pgLi', v[0]); set('pgLn', v[1]); } }
+    else if (/kalibrasi/.test(sec)) { if (/pelanggan/.test(lab)) { set('klPi', v[0]); set('klPn', v[1]); } else if (/alat/.test(lab)) { set('klAi', v[0]); set('klAn', v[1]); } }
+    else if (/inspeksi/.test(sec)) { if (!/laporan/.test(lab)) set('insp', v[0]); }
+    else if (/konsultansi/.test(sec)) { if (lab && !/laporan/.test(lab)) set('kons', v[0]); }
+    else if (/teknologi proses/.test(sec)) { if (lab && !/laporan/.test(lab)) set('tpm', v[0]); }
+    else if (/rancang/.test(sec)) { if (lab && !/laporan/.test(lab)) set('rbpi', v[0]); }
+    else if (/profisiensi/.test(sec)) { if (lab && !/industri/.test(lab)) { set('pupI', v[0]); set('pupN', v[1]); set('pupL', v[2]); } }
+    else if (/bahan acuan/.test(sec)) { if (lab && !/sampel/.test(lab)) set('ba', v[0]); }
+    else if (/lainnya/.test(sec)) { if (lab && !/laporan/.test(lab)) set('lain', v[0]); }
+  });
+  const dt = dltDateOf(title), dh = dltDateOf(hd), d = dh && (!dt || dh.slice(0, 7) === dt.slice(0, 7)) ? dh : dt || dh;
+  return {d, o, hd};
+}
+async function dltReadFile(f) {
+  if (!(await xlReady())) { toast('Pembaca Excel belum termuat, muat ulang halaman'); return; }
+  let wb; try { wb = XLSX.read(await f.arrayBuffer(), {type: 'array'}); } catch (e) { toast('File tidak bisa dibaca'); return; }
+  const D = dltAll(), R = [];
+  wb.SheetNames.forEach((sh) => { const A = XLSX.utils.sheet_to_json(wb.Sheets[sh], {header: 1, defval: '', raw: true}), p = dltParseSheet(A, sh); if (!p.d || Object.keys(p.o).length < 4) return;
+    const old = D[p.d], st = !old ? 'baru' : DLTIK_K.some((k) => p.o[k] != null && (+old[k] || 0) !== (+p.o[k] || 0)) ? 'ubah' : 'sama'; R.push({sh, d: p.d, o: p.o, st, on: st !== 'sama'}); });
+  if (!R.length) { toast('Tidak ada sheet yang cocok dengan format Data Layanan Teknis'); return; }
+  R.sort((a, b) => a.d < b.d ? -1 : 1); S.dltImp = {nm: f.name, R}; render();
+}
+function dltImpUI() {
+  if (!canWrite()) return '';
+  const I = S.dltImp, f = (v) => v == null ? '–' : fmt.format(v), D = dltAll();
+  const pv = I ? `<div class="scroll" style="margin-top:10px"><table class="iktab"><thead><tr><th></th><th>Sheet</th><th>S.d. tanggal</th><th>Status</th><th class="n">Uji: pelanggan</th><th class="n">Uji: LHU</th><th class="n">Kalibrasi: pelanggan</th><th class="n">Kalibrasi: alat</th><th class="n">Konsultansi</th><th class="n">PUP: peserta</th><th class="n">PUP: laporan</th></tr></thead><tbody>${I.R.map((r, i) => { const o = r.o, old = D[r.d] || {}, c = (a, b) => { const v = (o[a] || 0) + (b ? o[b] || 0 : 0), w = (old[a] || 0) + (b ? old[b] || 0 : 0), ch = r.st === 'ubah' && v !== w; return `<td class="n"${ch ? ' style="background:light-dark(#fff3cd,#3a3015)" title="sebelumnya ' + f(w) + '"' : ''}>${f(v)}</td>`; };
+    return `<tr><td><input type="checkbox" data-dlti="${i}"${r.on ? ' checked' : ''}></td><td>${esc(r.sh)}</td><td style="white-space:nowrap"><b>${dd(r.d)} ${r.d.slice(0, 4)}</b></td><td>${r.st === 'baru' ? '<span class="tag t-ok">baru</span>' : r.st === 'ubah' ? '<span class="tag t-calon">berubah</span>' : '<span class="tag t-internal">sama</span>'}</td>${c('pgPi', 'pgPn')}${c('pgLi', 'pgLn')}${c('klPi', 'klPn')}${c('klAi', 'klAn')}${c('kons')}${c('pupI', 'pupN')}${c('pupL')}</tr>`; }).join('')}</tbody></table></div>
+<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="dltimp">Impor ${I.R.filter((r) => r.on).length} data yang dicentang</button><button class="btn" data-act="dltimpx">Batal</button></div><p class="note">Kotak kuning = angka berbeda dengan yang tersimpan di RAPI. Data SLA yang sudah ada tidak diubah. Sertifikasi, verifikasi, halal dan bimtek tetap dihitung otomatis dari penjadwalan.</p>` : '';
+  return `<div class="card"><h2>⬆ Ambil dari file Data Layanan Teknis</h2><p class="lead">Di Google Sheets buka file <b>Data Layanan Teknis BBSPJPPI</b>, pilih <b>File › Download › Microsoft Excel (.xlsx)</b>, lalu pilih file itu di sini. Setiap sheet (Jan26, sd Feb 2026, … sd 30 Des 2026) menjadi satu data s.d. tanggal. Angka dicek dulu sebelum disimpan.</p>
+<label style="max-width:420px">File .xlsx<input type="file" id="dltfile" accept=".xlsx,.xls"></label>${I ? `<div class="note">${esc(I.nm)}: ${I.R.length} sheet terbaca (${I.R.filter((r) => r.st === 'baru').length} baru, ${I.R.filter((r) => r.st === 'ubah').length} berubah, ${I.R.filter((r) => r.st === 'sama').length} sama).</div>` : ''}${pv}</div>`;
+}
 function dltIsi() {
   const D = dltAll(), yA = [...new Set([String(+TODAY.slice(0, 4) + 1), TODAY.slice(0, 4), ...Object.keys(D).map((d) => d.slice(0, 4))])].sort().reverse(), dy = S.dltY || TODAY.slice(0, 4), ds = Object.keys(D).filter((d) => d.slice(0, 4) === dy).sort().reverse(), cur = S.dltEd && D[S.dltEd] ? S.dltEd : '', base = cur ? D[cur] : (ds[0] ? D[ds[0]] : {}), d0 = cur || (dy === TODAY.slice(0, 4) ? TODAY : dy + '-01-31'), ro = canWrite() ? '' : ' disabled';
   const inp = (f) => `<input type="number" min="0" data-dltf="${f}" value="${base[f] != null ? base[f] : ''}"${ro} style="max-width:140px">`;
@@ -3779,7 +3819,7 @@ function dltIsi() {
     : s.pup ? `<tr><td rowspan="2" style="vertical-align:top"><b>${s.no}. ${esc(s.nm)}</b></td><td>Jumlah peserta</td><td>${inp('pupI')}</td><td>${inp('pupN')}</td></tr><tr><td>Laporan hasil uji PUP</td><td>${inp('pupL')}</td><td>${inp('pupLN')}</td></tr>`
     : `<tr><td><b>${s.no}. ${esc(s.nm)}</b></td><td>${s.one[0]}</td><td>${inp(s.one[1])}</td><td>${inp(s.one[1] + 'N')}</td></tr>`).join('');
   const f = (o, ...k) => { const v = dltS(o, ...k); return v == null ? '–' : fmt.format(v); }, sp = (o, a, b) => o[a] != null || o[b] != null ? `<div class="note" style="margin:0;font-size:11px">${fmt.format(o[a] || 0)} / ${fmt.format(o[b] || 0)}</div>` : '';
-  return `<div class="card"><h2>${cur ? 'Ubah data s.d. ' + dd(cur) + ' ' + cur.slice(0, 4) : 'Isi data baru'}</h2><p class="lead">Isi angka <b>akumulatif sejak 1 Januari</b> sampai tanggal yang dipilih, sama seperti satu sheet di file Data Layanan Teknis (mis. "sd 17 Des 2026"). Sertifikasi, Verifikasi, Pemeriksaan Halal dan Bimtek dihitung otomatis dari penjadwalan, jadi tidak perlu diisi.${cur ? '' : ' Kolom sudah terisi angka data terakhir sebagai titik awal, tinggal ganti angka yang bertambah.'}</p>
+  return dltImpUI() + `<div class="card"><h2>${cur ? 'Ubah data s.d. ' + dd(cur) + ' ' + cur.slice(0, 4) : 'Isi data baru'}</h2><p class="lead">Isi angka <b>akumulatif sejak 1 Januari</b> sampai tanggal yang dipilih, sama seperti satu sheet di file Data Layanan Teknis (mis. "sd 17 Des 2026"). Sertifikasi, Verifikasi, Pemeriksaan Halal dan Bimtek dihitung otomatis dari penjadwalan, jadi tidak perlu diisi.${cur ? '' : ' Kolom sudah terisi angka data terakhir sebagai titik awal, tinggal ganti angka yang bertambah.'}</p>
 <div class="row" style="align-items:flex-end"><label style="flex:0 1 220px">Data s.d. tanggal<input type="date" id="dlt_d" value="${d0}"${ro}></label>${cur ? '<button class="btn sm" data-act="dltbaru">+ Isi data baru</button>' : ''}</div>
 <div class="scroll"><table class="iktab"><thead><tr><th>Layanan</th><th>Uraian</th><th>Industri</th><th>Non industri</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h3 style="margin:16px 0 4px;font-size:14px">Ketepatan waktu layanan (SLA)</h3><p class="note" style="margin-top:0">Akumulatif sejak 1 Januari. Jumlah pengujian, kalibrasi dan PUP boleh dikosongkan, otomatis memakai jumlah LHU/laporan di atas.</p><div class="scroll"><table class="iktab"><thead><tr><th>Jenis layanan</th><th>Jumlah sampel/transaksi/order</th><th>Sesuai SPM</th></tr></thead><tbody>${SLAK.map(([k, nm]) => { const au = SLAAUTO[k] ? dltS(base, ...SLAAUTO[k]) : null; return `<tr><td>${esc(nm)}</td><td><input type="number" min="0" data-dltf="sJ${k}" value="${base['sJ' + k] != null ? base['sJ' + k] : ''}" placeholder="${au != null ? 'otomatis ' + fmt.format(au) : ''}"${ro} style="max-width:170px"></td><td>${inp('sS' + k)}</td></tr>`; }).join('')}</tbody></table></div>
@@ -3788,12 +3828,14 @@ ${canWrite() ? `<button class="btn pri" data-act="dltsave" style="margin-top:10p
 ${ds.length ? '' : `<tr><td colspan="14" class="note">Belum ada data tahun ${dy}. Isi lewat formulir di atas (tanggal di tahun ${dy}); angka akumulatif mulai lagi dari 1 Januari.</td></tr>`}${ds.map((d) => { const o = D[d]; return `<tr${d === cur ? ' style="background:var(--mint)"' : ''}><td style="white-space:nowrap"><b>${dd(d)} ${d.slice(0, 4)}</b></td><td class="n">${f(o, 'pgPi', 'pgPn')}${sp(o, 'pgPi', 'pgPn')}</td><td class="n">${f(o, 'pgLi', 'pgLn')}${sp(o, 'pgLi', 'pgLn')}</td><td class="n">${f(o, 'klPi', 'klPn')}${sp(o, 'klPi', 'klPn')}</td><td class="n">${f(o, 'klAi', 'klAn')}${sp(o, 'klAi', 'klAn')}</td>${['insp', 'kons', 'tpm', 'rbpi'].map((k) => `<td class="n">${f(o, k, k + 'N')}${o[k + 'N'] != null ? sp(o, k, k + 'N') : ''}</td>`).join('')}<td class="n">${f(o, 'pupI', 'pupN')}${sp(o, 'pupI', 'pupN')}</td>${['pupL', 'ba', 'lain'].map((k) => `<td class="n">${f(o, k, k + 'N')}${o[k + 'N'] != null ? sp(o, k, k + 'N') : ''}</td>`).join('')}<td class="n">${(() => { const q = slaAt(o); return q && q.p != null ? pct1(q.p) : '–'; })()}</td><td style="white-space:nowrap">${canWrite() ? `<button class="btn sm" data-act="dlted" data-d="${d}">Ubah</button> <button class="btn sm" data-act="dltdel" data-d="${d}" style="color:var(--bad)">Hapus</button>` : ''}</td></tr>`; }).join('')}
 </tbody></table></div><p class="note">Angka kecil = industri / non industri. Data awal diambil dari file Data Layanan Teknis BBSPJPPI TA 2026 (sheet Jan s.d. 17 Des 2026).</p></div>`;
 }
-document.addEventListener('change', (e) => { const t = e.target; if (t && t.id === 'dlt_y') { S.dltY = t.value; S.dltEd = ''; render(); } });
+document.addEventListener('change', (e) => { const t = e.target; if (t && t.id === 'dlt_y') { S.dltY = t.value; S.dltEd = ''; render(); } if (t && t.id === 'dltfile' && t.files[0]) dltReadFile(t.files[0]); if (t && t.dataset && t.dataset.dlti != null && S.dltImp) { S.dltImp.R[+t.dataset.dlti].on = t.checked; const b = document.querySelector('[data-act="dltimp"]'); if (b) b.textContent = 'Impor ' + S.dltImp.R.filter((r) => r.on).length + ' data yang dicentang'; } });
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-act="dashal"]'); if (!b) return; e.preventDefault(); const c = $('dashal'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act^="dlt"]'); if (!b) return; const a = b.dataset.act;
   if (a === 'dlttab') { S.dltTab = b.dataset.v; render(); return; }
   if (a === 'dlted') { S.dltY = b.dataset.d.slice(0, 4); }
   if (a === 'dltbaru') { S.dltEd = ''; render(); return; }
+  if (a === 'dltimpx') { S.dltImp = null; render(); return; }
+  if (a === 'dltimp') { if (!canWrite()) { toast('Akun Anda hanya untuk memantau'); return; } const R = (S.dltImp ? S.dltImp.R : []).filter((r) => r.on); if (!R.length) { toast('Centang minimal satu data'); return; } const D = Object.assign({}, dltAll()); R.forEach((r) => { D[r.d] = Object.assign({}, D[r.d] || {}, r.o); }); await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {dlt: D})); const last = R[R.length - 1].d; S.dltImp = null; S.dltY = last.slice(0, 4); S.dltEd = ''; toast(R.length + ' data diimpor, terakhir s.d. ' + dd(last) + ' ' + last.slice(0, 4)); render(); return; }
   if (a === 'dlted') { S.dltEd = b.dataset.d; S.dltTab = 'isi'; render(); window.scrollTo(0, 0); return; }
   if (!canWrite()) { toast('Akun Anda hanya untuk memantau'); return; }
   if (a === 'dltdel') { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yakin hapus?'; return; } const D = Object.assign({}, dltAll()); delete D[b.dataset.d]; if (S.dltEd === b.dataset.d) S.dltEd = ''; await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {dlt: D})); toast('Data dihapus'); render(); return; }
