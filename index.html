@@ -785,6 +785,33 @@ async function penPoUp(id, f, j) {
 }
 document.addEventListener('change', async (e) => { const t = e.target; if (!t || !t.dataset || t.dataset.ppoup == null) return; const f = t.files && t.files[0]; const id = t.dataset.ppoup, j = t.dataset.j; t.value = ''; if (f && canWrite()) await penPoUp(id, f, j); });
 document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act="ppodel"]'); if (!b || !canWrite()) return; const p = S.penawaran.find((x) => x.id === b.dataset.id); if (!p) return; const i = +b.dataset.i, x = (p.poF || [])[i]; if (!x || !confirm('Hapus "' + x.n + '" dari daftar?\nFile di Google Drive tetap ada.')) return; const F = (p.poF || []).filter((_, k) => k !== i); await store.put('penawaran', p.id, clean(Object.assign({}, p, {poF: F}))); render(); });
+/* surat penawaran manual (dibuat di luar aplikasi): unggah PDF → PENAWARAN <tahun> › <bulan> › "<bulan> - signed" */
+function penSuratUI(p) {
+  if (p.surat) return ''; const F = p.suratF, w = canWrite(), busy = S.ppoBusy === 'srt:' + p.id;
+  return `<div style="margin-top:8px;padding:8px 10px;border:1px dashed var(--line);border-radius:10px"><div style="font-weight:600;font-size:13px;margin-bottom:4px">Surat penawaran (dibuat manual)</div>
+${F ? `<div class="row" style="gap:6px;align-items:center;font-size:13px"><a href="${esc(F.url || '#')}" target="_blank" rel="noopener" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(F.n)}</a><span class="note" style="margin:0;flex:none">${F.at ? dd(F.at) : ''}</span></div>` : '<p class="note" style="margin:0 0 4px">Belum ada file. Unggah PDF surat yang sudah ditandatangani agar tersimpan di Drive dan bisa dibuka dari sini.</p>'}
+${w ? (busy ? '<span class="note" style="margin:0">⏳ Mengunggah ke Drive…</span>' : `<label class="btn sm" style="cursor:pointer;margin:4px 0 0;width:auto;display:inline-flex">⬆ ${F ? 'Ganti file surat' : 'Unggah surat penawaran (PDF)'}<input type="file" accept=".pdf,application/pdf,.jpg,.jpeg,.png" data-psrtup="${p.id}" hidden></label>`) : ''}</div>`;
+}
+async function penSuratUp(id, f) {
+  const p = S.penawaran.find((x) => x.id === id); if (!p || !f) return;
+  if (f.size > 20 * 1024 * 1024) { toast('Berkas terlalu besar (maks. 20 MB)'); return; }
+  let m = null; try { m = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch (e) { m = null; }
+  if (!m) { toast('Google Drive tidak tersedia di tampilan ini'); return; }
+  const dt = p.tgl || TODAY, d = new Date(dt + 'T00:00:00'), y = d.getFullYear(), mo = d.getMonth();
+  let root = gdRootFor(y); const gb = (S.umum || {}).gdBase; if (!root && gb) { try { root = await gdFolder(m, gb, 'PENAWARAN ' + y); } catch (e) { root = ''; } }
+  if (!root) { toast('Atur folder Drive tahun ' + y + ' di Pengaturan penawaran'); return; }
+  S.ppoBusy = 'srt:' + id; render();
+  try {
+    const mon = `${mo + 1}. ${BLNU[mo]}`, fS = await gdFolder(m, await gdFolder(m, root, mon), `${mon} - signed`);
+    const ext = (f.name.match(/\.[\w]+$/) || ['.pdf'])[0], nm = fsafe(`${(p.noSurat || '').replace(/\//g, '-')}${p.noSurat ? ' - ' : ''}${p.nama || ''}${p.layanan ? ' - ' + p.layanan : ''}`).slice(0, 150) + ext;
+    const r = await gdCall(m, 'create_file', {title: nm, parentId: fS, base64Content: await b64(f), contentMimeType: f.type || 'application/pdf', disableConversionToGoogleType: true});
+    const cur = S.penawaran.find((x) => x.id === id) || p;
+    await store.put('penawaran', id, clean(Object.assign({}, cur, {suratF: {n: nm, url: r.viewUrl || '', id: r.id || '', at: TODAY, by: myName() || ''}})));
+    toast('Surat penawaran tersimpan di Drive');
+  } catch (e) { toast('Gagal mengunggah: ' + (e.message || e)); }
+  S.ppoBusy = null; render();
+}
+document.addEventListener('change', async (e) => { const t = e.target; if (!t || !t.dataset || t.dataset.psrtup == null) return; const f = t.files && t.files[0], id = t.dataset.psrtup; t.value = ''; if (f && canWrite()) await penSuratUp(id, f); });
 async function driveSave(p) {
   const sr = p.surat; if (!sr) { toast('Penawaran ini tidak punya surat dari aplikasi'); return; }
   let m = null; try { m = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch (e) { m = null; }
@@ -849,7 +876,7 @@ function komList(p) {
 function korModal() {
   const p = S.penawaran.find((x) => x.id === S.kpv); if (!p) return '';
   const s = p.status, lv = s === 'kor1' ? 1 : s === 'kor2' ? 2 : 0;
-  const body = p.surat ? srPreview(srFix(JSON.parse(JSON.stringify(p.surat)))).replace(/contenteditable="true"/g, '').replace(/data-ed="[^"]*"/g, '').replace(/<p class="note"[^>]*>Teks bergaris[\s\S]*?<\/p>/, '').replace(/<p data-ph="[^"]*"[^>]*><\/p>/g, '').replace(/<p class="note"[^>]*>Tambah, hapus[\s\S]*?<\/p>/, '') : '<div class="empty"><b>Belum ada surat</b>Penawaran ini dicatat manual tanpa surat dari aplikasi.</div>';
+  const body = p.surat ? srPreview(srFix(JSON.parse(JSON.stringify(p.surat)))).replace(/contenteditable="true"/g, '').replace(/data-ed="[^"]*"/g, '').replace(/<p class="note"[^>]*>Teks bergaris[\s\S]*?<\/p>/, '').replace(/<p data-ph="[^"]*"[^>]*><\/p>/g, '').replace(/<p class="note"[^>]*>Tambah, hapus[\s\S]*?<\/p>/, '') : (p.suratF && p.suratF.url ? `<div class="empty"><b>Surat dibuat manual</b><a class="btn pri" href="${esc(p.suratF.url)}" target="_blank" rel="noopener" style="margin-top:8px">📄 Buka ${esc(p.suratF.n)}</a></div>` : '<div class="empty"><b>Belum ada surat</b>Penawaran ini dicatat manual tanpa surat dari aplikasi. Unggah PDF suratnya dari kartu (Detail ▾).</div>');
   return `<div class="pvmodal" role="dialog" aria-modal="true" aria-label="Pratinjau penawaran"><div><div class="row" style="align-items:center"><div style="flex:1 1 240px"><span class="pst" style="background:${PCOLR[s]}">${esc(PSTL[s])}</span><h2 style="margin:4px 0 0">${esc(p.nama)}</h2><div class="meta">${esc(p.layanan)} · ${rp(p.nilai)}${p.noSurat ? ' · ' + esc(p.noSurat) : ''}</div></div><button class="btn" data-act="kpvx">Tutup</button></div>
 ${komList(p)}${lv && canKor(lv) ? `<div class="korbox"><label>Catatan / komentar koreksi (wajib bila dikembalikan)<textarea id="knote" rows="2" placeholder="Mis. Harga TSS belum sesuai SK 34, nama PIC salah ketik"></textarea></label><div class="row" style="margin-top:8px;gap:6px"><button class="btn pri" data-act="ksetuju" data-id="${p.id}">✓ Setujui level ${lv}</button><button class="btn" data-act="kbalik" data-id="${p.id}">↩ Kembalikan ke Draf</button><button class="btn" data-act="kkom" data-id="${p.id}">💬 Simpan komentar saja</button></div></div>` : `<div class="korbox"><label>Komentar<textarea id="knote" rows="2" placeholder="Tulis komentar untuk penawaran ini"></textarea></label><div class="row" style="margin-top:8px;gap:6px"><button class="btn" data-act="kkom" data-id="${p.id}">💬 Simpan komentar</button>${s === 'draf' ? `<button class="btn pri" data-act="kajukan" data-id="${p.id}">Ajukan koreksi L1 →</button>` : ''}</div></div>`}
 <div style="background:#fff;color:#111;border-radius:8px;padding:clamp(14px,4vw,40px);font:13px/1.5 Arial,sans-serif;border:1px solid var(--line);margin-top:12px;overflow-x:auto">${body}</div></div></div>`;
@@ -863,7 +890,7 @@ ${m && m[3] && (s === 'spk' || s === 'kirim') ? `<span class="tag t-ok">Ada baya
 ${s === 'spk' || s === 'lunas' ? `<div class="spkbox"><label>Tanggal approved penawaran <span class="note" style="margin:0;font-weight:400">(opsional)</span><input type="date" data-pf="${p.id}" data-k="tglApv" value="${esc(p.tglApv || '')}"></label><label style="margin-top:6px">Tanggal PO / SPK <b style="color:#c0392b">*</b><input type="date" data-pf="${p.id}" data-k="tglSpk" value="${esc(p.tglSpk || '')}"${p.tglSpk ? '' : ' style="border-color:#c0392b;background:#fdecea"'} required></label><label style="margin-top:6px">Nomor PO / SPK<input data-pf="${p.id}" data-k="noSpk" value="${esc(p.noSpk || '')}" placeholder="Mis. PO-2026/1123"></label>${penPoUI(p)}</div>` : ''}
 ${s === 'lunas' ? bayarUI(p) : ''}
 ${s === 'tolak' ? `${p.tglSpk ? `<div class="meta" style="margin-top:4px;color:#c0392b">Batal setelah PO/SPK ${dd(p.tglSpk)} · tidak dihitung sebagai approved</div>` : ''}<label style="margin-top:6px">Alasan ditolak / batal<input data-pf="${p.id}" data-k="alasan" value="${esc(p.alasan || '')}" placeholder="Mis. harga, jadwal, pindah ke lab lain"></label>` : ''}
-${p.surat ? `<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-act="ppdf" data-id="${p.id}">PDF</button><button class="btn sm" data-act="pdocx" data-id="${p.id}">Word</button><button class="btn sm" data-act="pxls" data-id="${p.id}">Excel rincian</button><button class="btn sm" data-act="pedit" data-id="${p.id}">Ubah surat</button></div>` : ''}${isSuper() ? `<div style="margin-top:6px"><button class="btn sm" data-act="pdel" data-id="${p.id}" style="color:var(--bad)" title="Hanya super admin">🗑 Hapus penawaran</button></div>` : ''}
+${penSuratUI(p)}${p.surat ? `<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-act="ppdf" data-id="${p.id}">PDF</button><button class="btn sm" data-act="pdocx" data-id="${p.id}">Word</button><button class="btn sm" data-act="pxls" data-id="${p.id}">Excel rincian</button><button class="btn sm" data-act="pedit" data-id="${p.id}">Ubah surat</button></div>` : ''}${isSuper() ? `<div style="margin-top:6px"><button class="btn sm" data-act="pdel" data-id="${p.id}" style="color:var(--bad)" title="Hanya super admin">🗑 Hapus penawaran</button></div>` : ''}
 ${korUI(p, s)}
 ${(pnext(s)).length > 1 ? `<label style="margin-top:6px">Pindahkan ke<select data-pf="${p.id}" data-k="status">${pnext(s).map((k) => `<option value="${k}"${k === s ? ' selected' : ''}>${k === 'draf' && s !== 'draf' ? '↩ Kembali ke Draf' : PSTL[k]}</option>`).join('')}</select></label>` : ''}</div>`;
 }
@@ -873,7 +900,7 @@ function penForm() {
 <div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Pelanggan / calon pelanggan<input id="pn" list="dlinst" value="${esc(S.newpen ? S.byId[S.newpen][1] : '')}" placeholder="Ketik nama pelanggan"><datalist id="dlinst">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></label>
 <label>Layanan<select id="pl">${LAYANAN.map((l) => `<option>${esc(l)}</option>`).join('')}</select></label><label>Nilai (Rp)<input id="pv" type="number" min="0" inputmode="numeric" placeholder="15000000"></label></div>
 <div class="row" style="margin-top:10px"><label>Tanggal kirim<input id="pt" type="date" value="${TODAY}"></label><label>Nomor surat<input id="ps" placeholder="B/0000/BBSPJPPI/MS/XI/2026"></label><label>Status<select id="pst"><option value="draf">Draf (lanjut koreksi)</option><option value="kirim">Sudah terkirim (di luar aplikasi)</option></select></label><button class="btn pri" data-act="pensave">Simpan</button></div>
-<p class="note">Nomor dan dokumen resmi tetap dibuat lewat prosedur yang berlaku (PK 8.1). Di sini dicatat untuk dipantau sampai lunas.</p></details>`;
+<p class="note">Nomor dan dokumen resmi tetap dibuat lewat prosedur yang berlaku (PK 8.1). Di sini dicatat untuk dipantau sampai lunas. Setelah disimpan, buka kartunya (Detail ▾) untuk <b>mengunggah PDF surat</b> yang sudah dibuat manual.</p></details>`;
 }
 function pBoard(P) {
   return `<div class="board">${PST.map(([s, t]) => { const q = (S.pq || '').toLowerCase().trim(), all = P.filter((p) => p.status === s && (!q || [p.nama, p.noSurat, p.layanan, p.surat && p.surat.pid].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.tgl || '').localeCompare(a.tgl || '')), lim = (S.plim || {})[s] || 6, cs = all.slice(0, lim); return `<div class="col" style="--pc:${PCOLR[s]}"><h3>${t}<span>${all.length}</span></h3><div class="sum">${rpS(all.reduce((a, p) => a + (+p.nilai || 0), 0))}</div>
