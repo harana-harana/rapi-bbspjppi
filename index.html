@@ -4275,12 +4275,25 @@ function pupTs(s) { const loc = (d) => d.getFullYear() + '-' + pad(d.getMonth() 
   m = t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/); if (m && !/(Z|[+-]\d{2}:?\d{2})$/.test(t)) return m[1] + '-' + m[2] + '-' + m[3] + ' ' + (m[4] || '00') + ':' + (m[5] || '00');
   if (/^\d{5}(\.\d+)?$/.test(t)) { const d = new Date(Math.round((+t - 25569) * 864e5)); return d.toISOString().slice(0, 10) + ' ' + d.toISOString().slice(11, 16); }
   const d = new Date(t); return isNaN(d) ? '' : loc(d); }
+/* kunci peserta PUP bisa kembar (timestamp kosong/sama + nama lab berawalan sama, mis. "UPT Laboratorium Lingkungan DLH ..."):
+   yang kembar dibedakan; kunci lama tetap dipakai baris yang memang tertaut ke penawaran/dokumen lama */
+function pupKeyFix(L) {
+  const hs = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const G = {}; L.forEach((o, i) => { (G[o.key] = G[o.key] || []).push(i); });
+  Object.entries(G).forEach(([k, ix]) => { if (ix.length < 2) return;
+    const p = (S.penawaran || []).find((q) => (q.surat || {}).pupKey === k), pn = p ? nrm(p.nama || (p.surat || {}).nama || '') : '';
+    let keep = p ? ix.find((i) => nrm(L[i].lab) === pn) : undefined; if (keep == null && p) keep = ix.find((i) => pn && (pn.includes(nrm(L[i].lab)) || nrm(L[i].lab).includes(pn)));
+    if (keep == null) keep = ix[0];
+    const used = new Set(L.map((o) => o.key));
+    ix.forEach((i) => { if (i === keep) return; const o = L[i]; let nk = k + '-' + hs(nrm(o.lab) + '|' + (o.email || '') + '|' + (o.wa || '')); let n = 2; while (used.has(nk)) nk = k + '-' + hs(nrm(o.lab) + '|' + (o.email || '') + '|' + (o.wa || '')) + '-' + n++; used.add(nk); o.keyOld = k; o.key = nk; }); });
+  return L;
+}
 function pupRows(yr, R) {
   if (!R || R.length < 2) return []; const H = R[0].map((h) => String(h).toLowerCase()), col = (re) => H.findIndex((h) => re.test(h));
   const ix = {ts: col(/timestamp|stempel/), nama: H.findIndex((h) => /^nama$/.test(h.trim())), lab: col(/nama laboratorium/), alamat: col(/alamat/), pos: col(/kode pos/), akr: col(/status akreditasi/), noAkr: col(/nomor akreditasi/), wa: col(/hape|whatsapp/), email: col(/e-?mail/), paket: col(/konfirmasi persetujuan/), stj: col(/pernyataan/)};
-  return R.slice(1).map((r) => { const g = (k) => ix[k] >= 0 ? String(r[ix[k]] || '').trim() : ''; const pk = g('paket'), hp = (pk.match(/Rp\.?\s*([\d.]+)/i) || [])[1];
+  return pupKeyFix(R.slice(1).map((r) => { const g = (k) => ix[k] >= 0 ? String(r[ix[k]] || '').trim() : ''; const pk = g('paket'), hp = (pk.match(/Rp\.?\s*([\d.]+)/i) || [])[1];
     const o = {yr, ts: pupTs(g('ts')), tsRaw: g('ts'), pic: g('nama'), lab: g('lab'), alamat: g('alamat'), pos: g('pos'), akr: g('akr'), noAkr: g('noAkr'), wa: g('wa'), email: g('email'), paketTxt: pk, paket: /kombo/i.test(pk) ? 'kombo' : /paket\s*2/i.test(pk) ? 'p2' : /paket\s*1/i.test(pk) ? 'p1' : '', harga: hp ? +hp.replace(/\./g, '') : 0, setuju: g('stj')};
-    o.key = 'pu-' + yr + '-' + (o.ts || g('ts')).replace(/\D/g, '') + '-' + nrm(o.lab).replace(/\s+/g, '').slice(0, 24); return o; }).filter((o) => o.lab);
+    o.key = 'pu-' + yr + '-' + (o.ts || g('ts')).replace(/\D/g, '') + '-' + nrm(o.lab).replace(/\s+/g, '').slice(0, 24); return o; }).filter((o) => o.lab));
 }
 async function pupPull(yr, quiet) {
   const u = pupCfg().forms[yr], id = sheetId(u); if (!id) { if (!quiet) toast('Tautan gsheet ' + yr + ' belum diisi'); return; }
