@@ -812,6 +812,8 @@ async function penSuratUp(id, f) {
   S.ppoBusy = null; render();
 }
 document.addEventListener('change', async (e) => { const t = e.target; if (!t || !t.dataset || t.dataset.psrtup == null) return; const f = t.files && t.files[0], id = t.dataset.psrtup; t.value = ''; if (f && canWrite()) await penSuratUp(id, f); });
+document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'penform') S.penformO = e.target.open; }, true);
+['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => { const t = e.target; if (t && ['pn', 'pl', 'pv', 'pt', 'ps', 'pst'].includes(t.id) && t.closest && t.closest('#penform')) { S.pfd = S.pfd || {}; S.pfd[t.id] = t.value; } }));
 async function driveSave(p) {
   const sr = p.surat; if (!sr) { toast('Penawaran ini tidak punya surat dari aplikasi'); return; }
   let m = null; try { m = window.claude && window.claude.use ? await window.claude.use('mcp') : null; } catch (e) { m = null; }
@@ -896,10 +898,10 @@ ${(pnext(s)).length > 1 ? `<label style="margin-top:6px">Pindahkan ke<select dat
 }
 function penForm() {
   const P = S.penawaran, names = S.master.filter((m) => m[8] !== 'internal').map((m) => m[1]);
-  return `<details class="card" id="penform" ${S.newpen || !P.length ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">+ Catat penawaran baru</summary>
-<div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Pelanggan / calon pelanggan<input id="pn" list="dlinst" value="${esc(S.newpen ? S.byId[S.newpen][1] : '')}" placeholder="Ketik nama pelanggan"><datalist id="dlinst">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></label>
-<label>Layanan<select id="pl">${LAYANAN.map((l) => `<option>${esc(l)}</option>`).join('')}</select></label><label>Nilai (Rp)<input id="pv" type="number" min="0" inputmode="numeric" placeholder="15000000"></label></div>
-<div class="row" style="margin-top:10px"><label>Tanggal kirim<input id="pt" type="date" value="${TODAY}"></label><label>Nomor surat<input id="ps" placeholder="B/0000/BBSPJPPI/MS/XI/2026"></label><label>Status<select id="pst"><option value="draf">Draf (lanjut koreksi)</option><option value="kirim">Sudah terkirim (di luar aplikasi)</option></select></label><button class="btn pri" data-act="pensave">Simpan</button></div>
+  return `<details class="card" id="penform" ${S.penformO || (S.penformO == null && (S.newpen || !P.length)) ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">+ Catat penawaran baru</summary>
+<div class="row" style="margin-top:8px"><label style="flex:2 1 260px">Pelanggan / calon pelanggan<input id="pn" list="dlinst" value="${esc((S.pfd || {}).pn != null ? S.pfd.pn : S.newpen ? S.byId[S.newpen][1] : '')}" placeholder="Ketik nama pelanggan"><datalist id="dlinst">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></label>
+<label>Layanan<select id="pl">${LAYANAN.map((l) => `<option${(S.pfd || {}).pl === l ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label><label>Nilai (Rp)<input id="pv" type="number" min="0" inputmode="numeric" placeholder="15000000" value="${esc((S.pfd || {}).pv || '')}"></label></div>
+<div class="row" style="margin-top:10px"><label>Tanggal kirim<input id="pt" type="date" value="${esc((S.pfd || {}).pt || TODAY)}"></label><label>Nomor surat<input id="ps" placeholder="B/0000/BBSPJPPI/MS/XI/2026" value="${esc((S.pfd || {}).ps || '')}"></label><label>Status<select id="pst"><option value="draf"${(S.pfd || {}).pst === 'draf' ? ' selected' : ''}>Draf (lanjut koreksi)</option><option value="kirim"${(S.pfd || {}).pst === 'kirim' ? ' selected' : ''}>Sudah terkirim (di luar aplikasi)</option></select></label><button class="btn pri" data-act="pensave">Simpan</button></div>
 <p class="note">Nomor dan dokumen resmi tetap dibuat lewat prosedur yang berlaku (PK 8.1). Di sini dicatat untuk dipantau sampai lunas. Setelah disimpan, buka kartunya (Detail ▾) untuk <b>mengunggah PDF surat</b> yang sudah dibuat manual.</p></details>`;
 }
 function pBoard(P) {
@@ -8260,7 +8262,7 @@ document.addEventListener('click', async (e) => {
     const nm = val('pn'), v = +val('pv'); if (!nm || !v) { toast('Isi nama pelanggan dan nilai penawaran'); return; }
     const m = S.master.find((x) => x[1].toLowerCase() === nm.toLowerCase());
     await store.put('penawaran', uid(), {iid: m ? m[0] : '', nama: m ? m[1] : nm, layanan: val('pl'), nilai: v, tgl: val('pt') || TODAY, noSurat: val('ps'), status: val('pst') || 'kirim', tglSpk: '', by: S.me || 'tim', uid: S.uid || ''});
-    S.newpen = null; toast('Penawaran dicatat'); return;
+    S.newpen = null; S.pfd = {}; S.penformO = false; toast('Penawaran dicatat. Buka kartunya (Detail ▾) untuk mengunggah PDF surat.'); render(); return;
   }
   if (a === 'campsave') {
     const rec = {}; [...S.sel].slice(0, 400).forEach((i) => rec[i] = {s: 'rencana', n: ''});
