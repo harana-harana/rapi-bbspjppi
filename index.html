@@ -3984,9 +3984,94 @@ ${KLAY.map(([g, L]) => `<div class="card"><h2 style="font-size:16px">${esc(g)}</
     if (l === 'Konsultansi') return `<div class="lsvc on"><b>${esc(l)}</b><span class="note" style="margin:2px 0 6px">${S.kons.filter((p) => !kmDone(p) && !kmOpt(p)).length} proyek berjalan</span>${canMenu('p_kons') ? '<a class="btn sm pri" href="#p_kons">📁 Proyek konsultansi</a>' : ''}</div>`;
     return `<div class="lsvc${u ? ' on' : ''}"><b>${esc(l)}</b>${u ? `<span class="note" style="margin:2px 0 6px">${u === 'sert' ? 'Penjadwalan di menu Sertifikasi · ' : ''}${st(u)}</span>${ok ? `<a class="btn sm pri" href="#j_${u}">📅 Penjadwalan</a>` : '<span class="note" style="margin:0">Tidak ada akses penjadwalan</span>'}` : '<span class="note" style="margin:2px 0 0">Submenu menyusul</span>'}</div>`; }).join('')}</div></div>`).join('')}`;
 }
+/* ===== Kinerja pengujian & kalibrasi dari SINDI (lembar Google "SPM" & "Pelanggan") ===== */
+const KIN0 = 'https://docs.google.com/spreadsheets/d/1LY_aesuK06c56JHUCtCivpKVJQ1JyffNI5Wx4hXttUM/edit';
+const kinUrl = () => (S.umum || {}).kinUrl || KIN0, kinUrlP = () => (S.umum || {}).kinUrlP || '';
+const KIN_T = ['RINGKASAN SPM PER LAYANAN', 'SPM PER BULAN PERMOHONAN', 'SPM PER KODE CONTOH'];
+const kinN = (v) => typeof v === 'number' ? Math.round(v) : +String(v ?? '').replace(/[^\d-]/g, '') || 0;
+async function kinRows(url, name) {
+  const id = sheetId(url), gid = (String(url).match(/[#&?]gid=(\d+)/) || [])[1]; if (!id) throw new Error('tautan sheet tidak valid');
+  try { const r = await fetch('https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:csv&headers=0' + (gid ? '&gid=' + gid : '&sheet=' + encodeURIComponent(name))); if (r.ok) { const t = await r.text(); if (!/^\s*</.test(t)) return csvParse(t); } } catch (e) { /* lanjut lewat Apps Script */ }
+  if (window.RAPI) return RAPI.sheet(id, gid || (name === 'SPM' ? '' : 'x'));
+  throw new Error('sheet tidak bisa dibuka');
+}
+function kinParseSpm(A) {
+  const L = (A || []).map((r) => (r || []).map((c) => c == null ? '' : c)), t0 = (r) => String((r || [])[0] || '').trim(), meta = {};
+  L.slice(0, 6).forEach((r) => r.forEach((c) => { const s = String(c); let m; if ((m = /TAHUN (\d{4})/.exec(s))) meta.tahun = m[1]; else if (/SEMUA TAHUN/.test(s)) meta.tahun = 'Semua'; if ((m = /Data SINDI per (.+?) WIB/.exec(s))) meta.diambil = m[1]; if (/GAGAL DIPERBARUI/.test(s)) meta.gagal = s; }));
+  const sec = (ti) => { const i = L.findIndex((r) => t0(r).toUpperCase() === ti); if (i < 0) return []; const o = []; for (let j = i + 2; j < L.length; j++) { const t = t0(L[j]); if (!t || KIN_T.includes(t.toUpperCase())) break; o.push([t, kinN(L[j][1]), kinN(L[j][2]), kinN(L[j][3]), kinN(L[j][4]), kinN(L[j][7]), kinN(L[j][8])]); } return o; };
+  const nt = (L) => L.filter((r) => !/^(total|jumlah)$/i.test(r[0])); return {meta, lay: nt(sec(KIN_T[0])), bulan: nt(sec(KIN_T[1])), kode: nt(sec(KIN_T[2]))};
+}
+function kinParsePel(A) {
+  const L = (A || []).map((r) => (r || []).map((c) => c == null ? '' : c)), t0 = (r) => String((r || [])[0] || '').trim(), P = {};
+  L.forEach((r, i) => { if (!L[i + 1] || !/^kategori pelanggan$/i.test(t0(L[i + 1]))) return; const ti = t0(r), o = []; for (let j = i + 2; j < L.length; j++) { const t = t0(L[j]); if (!t || (L[j + 1] && /^kategori pelanggan$/i.test(t0(L[j + 1]))) || /^satu pelanggan/i.test(t)) break; o.push([t, kinN(L[j][1]), kinN(L[j][2]), kinN(L[j][3])]); } P[ti] = o; });
+  return P;
+}
+async function kinPull(quiet) {
+  S.kinBusy = true; if (!quiet) render(); let err = '';
+  try {
+    const sp = kinParseSpm(await kinRows(kinUrl(), 'SPM')); if (!sp.lay.length) throw new Error(sp.meta.gagal || 'lembar SPM masih kosong (skrip SINDI belum dipasang atau belum pernah berhasil)');
+    let pel = {}; try { pel = kinParsePel(await kinRows(kinUrlP() || kinUrl().replace(/[#?].*$/, ''), 'Pelanggan')); } catch (e) { pel = {}; }
+    if (!Object.keys(pel).length && window.RAPI && !kinUrlP()) err = 'Tab Pelanggan belum terbaca: tempel tautan tab Pelanggan di ⚙ Tautan.';
+    const o = {at: new Date().toISOString(), meta: sp.meta, lay: sp.lay, bulan: sp.bulan, kode: sp.kode, pel};
+    if (canWrite() && store.mode !== 'memuat') await store.put('sindi', 'kinerja', o); else { S.sindi = (S.sindi || []).filter((x) => x.id !== 'kinerja').concat([Object.assign({id: 'kinerja'}, o)]); }
+    if (!quiet) toast('Kinerja diperbarui · data SINDI per ' + (sp.meta.diambil || '-'));
+  } catch (e) { err = 'Gagal membaca lembar kinerja SINDI: ' + (e.message || e); if (!quiet) toast('Gagal menarik data kinerja'); }
+  S.kinErr = err; S.kinBusy = false; S.kinLast = Date.now(); render();
+}
+const kinD = () => (S.sindi || []).find((x) => x.id === 'kinerja');
+const kinPct = (a, b) => b > 0 ? (Math.round(a / b * 1000) / 10).toString().replace('.', ',') + '%' : '–';
+const kinRow = (r) => [r[0], r[1], r[2], r[3], r[4], kinPct(r[2], r[2] + r[3]), kinPct(r[2] + r[3], r[1]), r[5], r[6]];
+const KIN_H = ['Total sampel', 'Selesai (SPM)', 'Tidak SPM', 'Dalam proses', '% SPM dari selesai', '% selesai', 'Belum selesai, mendekati SPM', 'Belum selesai, melebihi SPM'];
+const KIN_HS = ['Total sampel', 'Selesai SPM', 'Tidak SPM', 'Dalam proses', '% SPM', '% selesai', 'Mendekati SPM', 'Melebihi SPM'];
+const kinSum = (L) => L.reduce((t, r) => t.map((v, i) => i ? v + r[i] : 'TOTAL'), ['TOTAL', 0, 0, 0, 0, 0, 0]);
+function kinIsMine(k, nm) { return k === 'kal' ? /kalibrasi/i.test(nm) : /uji|pengujian/i.test(nm) && !/kalibrasi/i.test(nm); }
+function kinTab(h0, rows, tot, opt) { opt = opt || {}; const f = (v) => typeof v === 'number' ? fmt.format(v) : esc(v);
+  return `<div class="scroll"><table class="iktab"><thead><tr><th style="min-width:${opt.w || 160}px">${esc(h0)}</th>${(opt.H || KIN_HS).map((h) => `<th class="n">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr${opt.hi && opt.hi(r) ? ' style="background:var(--mint)"' : ''}><td>${esc(r[0])}</td>${r.slice(1).map((v, i) => `<td class="n"${(opt.warn || []).includes(i + 1) && +v ? ' style="color:var(--bad);font-weight:700"' : ''}>${f(v)}</td>`).join('')}</tr>`).join('')}${tot ? `<tr><td><b>${esc(tot[0])}</b></td>${tot.slice(1).map((v) => `<td class="n"><b>${f(v)}</b></td>`).join('')}</tr>` : ''}</tbody></table></div>`; }
+function kinForm() {
+  if (!S.kinForm) return '';
+  return `<div class="card" style="border:2px solid var(--teal2)"><h2 style="font-size:16px">⚙ Tautan lembar kinerja SINDI</h2><p class="note" style="margin-top:0">Lembar Google yang diisi skrip SINDI (menu SINDI › Pasang). Tab <b>SPM</b> dibaca otomatis. Untuk e-rapi, bila tab <b>Pelanggan</b> belum terbaca, buka tab Pelanggan di lembar itu lalu salin tautannya dari kolom alamat (berisi <code>gid=…</code>).</p>
+<label>Tautan lembar (tab SPM)<input id="kinurl" value="${esc(kinUrl())}"></label><label style="margin-top:8px">Tautan tab Pelanggan <small style="font-weight:400">(opsional)</small><input id="kinurlp" value="${esc(kinUrlP())}" placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…"></label>
+<div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" data-act="kinsave">Simpan & tarik</button><button class="btn" data-act="kinform">Batal</button></div></div>`;
+}
+function pKin(k, n, grp) {
+  const D = kinD(); if (!S.kinBusy && (!S.kinLast || Date.now() - S.kinLast > 600000)) { S.kinLast = Date.now(); setTimeout(() => kinPull(true), 50); }
+  const head = `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>${esc(n)}</h2><p class="lead" style="margin:0">Kinerja SPM dari SINDI (sampel, selesai sesuai SPM, dalam proses) dan pelanggan per kategori</p></div><div class="row" style="gap:6px;flex:none"><button class="btn sm pri" data-act="kinpull"${S.kinBusy ? ' disabled' : ''}>${S.kinBusy ? 'Menarik…' : '🔄 Perbarui'}</button>${canWrite() ? `<button class="btn sm" data-act="kinform">⚙ Tautan</button>` : ''}${D ? `<button class="btn sm" data-act="kinx" data-k="${k}" data-f="xlsx">⬇ Excel</button><button class="btn sm org" data-act="kinx" data-k="${k}" data-f="pdf">⬇ PDF</button>` : ''}</div></div>
+${D ? `<p class="note" style="margin:8px 0 0">Data SINDI per <b>${esc(D.meta.diambil || '-')}</b> WIB · tahun <b>${esc(D.meta.tahun || '-')}</b> (tahun dipilih di sel B2 lembar SPM) · ditarik ${new Date(D.at).toLocaleString('id-ID', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</p><p class="note" style="margin:4px 0 0">% SPM = selesai sesuai SPM dibanding semua yang selesai · Mendekati/Melebihi SPM = sampel yang belum selesai.</p>` : ''}${D && D.meta.gagal ? `<div class="retnote" style="margin-top:8px">${esc(D.meta.gagal)}</div>` : ''}${S.kinErr ? `<div class="retnote" style="margin-top:8px">${esc(S.kinErr)}</div>` : ''}</div>${kinForm()}`;
+  if (!D) return head + `<div class="card"><div class="empty"><b>Belum ada data kinerja dari SINDI</b>Lembar <a href="${esc(kinUrl())}" target="_blank" rel="noopener">Layanan Pengujian dan Kalibrasi</a> akan terisi setelah skrip SINDI dipasang (SINDI › Dashboard Kinerja › GOOGLE SHEET › Buat Kunci, tempel skrip di Ekstensi › Apps Script, lalu menu SINDI › Pasang). Setelah itu halaman ini terisi otomatis.</div></div>`;
+  const me = D.lay.filter((r) => kinIsMine(k, r[0])), R = me.length ? kinSum(me) : null, x = R ? kinRow(R) : null;
+  const kp = x ? `<section class="kpis">${[[KIN_H[0], fmt.format(x[1]), 'sampel masuk'], [KIN_H[1], fmt.format(x[2]), x[5] + ' dari yang selesai'], [KIN_H[2], fmt.format(x[3]), 'selesai melewati SPM'], [KIN_H[3], fmt.format(x[4]), x[6] + ' sudah selesai'], ['Mendekati SPM', fmt.format(x[7]), 'belum selesai, segera ditindaklanjuti'], ['Melebihi SPM', fmt.format(x[8]), 'belum selesai, sudah lewat SPM']].map(([l, v, s2], i) => `<div class="kpi"${i >= 4 && +String(v).replace(/\D/g, '') ? ' style="border-color:var(--bad)"' : ''}><span class="l">${esc(l)}</span><span class="v">${v}</span><span class="s">${esc(s2)}</span></div>`).join('')}</section>` : `<div class="card"><div class="note">Baris layanan ${esc(n)} tidak ditemukan di lembar SPM.</div></div>`;
+  const pk = Object.keys(D.pel || {}), pm = pk.find((t) => kinIsMine(k, t) && !/dan/i.test(t)), pg = pk.find((t) => /dan/i.test(t));
+  const pelT = (t) => { const L = D.pel[t] || []; return kinTab('Kategori pelanggan', L, L.length ? L.reduce((a, r) => [a[0], a[1] + r[1], a[2] + r[2], a[3] + r[3]], ['Jumlah', 0, 0, 0]) : null, {H: ['Pelanggan', 'Sampel', 'Selesai'], w: 220}); };
+  return head + kp + `<div class="card"><h2 style="font-size:16px">Ringkasan SPM per layanan</h2>${kinTab('Layanan', D.lay.map(kinRow), kinRow(kinSum(D.lay)), {hi: (r) => kinIsMine(k, r[0]), warn: [8]})}</div>
+<div class="card"><h2 style="font-size:16px">SPM per bulan permohonan</h2><p class="note" style="margin-top:0">Gabungan pengujian dan kalibrasi, sesuai lembar SINDI.</p>${kinTab('Bulan', D.bulan.map(kinRow), D.bulan.length ? kinRow(kinSum(D.bulan)) : null, {warn: [8]})}</div>
+<div class="card"><h2 style="font-size:16px">SPM per kode contoh</h2><p class="note" style="margin-top:0">${D.kode.length} kode contoh, diurutkan dari sampel terbanyak. Angka merah = belum selesai dan sudah melebihi SPM.</p>${kinTab('Kode contoh', D.kode.slice().sort((a, b) => b[1] - a[1]).map(kinRow), null, {w: 260, warn: [8]})}</div>
+<div class="card"><h2 style="font-size:16px">Pelanggan per kategori${pm ? ' · ' + esc(n) : ''}</h2>${pm ? pelT(pm) : pk.length ? '' : `<div class="note">Tab Pelanggan belum terbaca${window.RAPI ? '. Tempel tautan tab Pelanggan di ⚙ Tautan.' : '.'}</div>`}${pg ? `<h3 style="font-size:14px;margin:14px 0 6px">${esc(pg.charAt(0) + pg.slice(1).toLowerCase())} (gabungan)</h3>${pelT(pg)}<p class="note">Satu pelanggan bisa memakai dua layanan, jadi jumlah per layanan bisa melebihi angka gabungan.</p>` : ''}</div>`;
+}
+function kinExport(k, f) {
+  const D = kinD(); if (!D) return; const nm = k === 'kal' ? 'Kalibrasi' : 'Pengujian', th = D.meta.tahun || '', sub = 'Data SINDI per ' + (D.meta.diambil || '-') + ' WIB · tahun ' + th;
+  const T = (L) => L.map(kinRow), kode = D.kode.slice().sort((a, b) => b[1] - a[1]), pk = Object.keys(D.pel || {}), H = ['Uraian', ...KIN_H];
+  if (f === 'xlsx') { const B = (h, rr, t) => [{k: 'h', c: h}].concat(rr.map((c) => ({k: 'b', c})), t ? [{k: 'tot', c: t}] : []);
+    return saveFile(xBook([
+      {name: 'Ringkasan', title: 'KINERJA LAYANAN ' + nm.toUpperCase() + ' BBSPJPPI', sub, n: 9, widths: [30, 13, 13, 12, 13, 14, 12, 16, 16], rows: [{k: 'sub', c: ['SPM per layanan']}].concat(B(['Layanan', ...KIN_H], T(D.lay), kinRow(kinSum(D.lay))), [{k: 'blank'}, {k: 'sub', c: ['SPM per bulan permohonan (gabungan)']}], B(['Bulan', ...KIN_H], T(D.bulan), D.bulan.length ? kinRow(kinSum(D.bulan)) : null))},
+      {name: 'Per kode contoh', title: 'SPM PER KODE CONTOH', sub, n: 9, widths: [44, 13, 13, 12, 13, 14, 12, 16, 16], rows: B(['Kode contoh', ...KIN_H], T(kode))},
+      {name: 'Pelanggan', title: 'PELANGGAN PER KATEGORI', sub, n: 4, widths: [40, 14, 14, 14], rows: pk.reduce((a, t) => a.concat([{k: 'sub', c: [t]}], B(['Kategori pelanggan', 'Pelanggan', 'Sampel', 'Selesai'], D.pel[t]), [{k: 'blank'}]), [])}
+    ]), 'Kinerja ' + nm + ' ' + th + '.xlsx', 'Kinerja ' + nm + ' diunduh (Excel)'); }
+  const fx = (v) => typeof v === 'number' ? fmt.format(v) : String(v ?? ''), blk = (h, rr, t) => [{h: 1, c: h}].concat(rr.map((r) => ({c: r.map(fx)})), t ? [{c: t.map(fx)}] : []), w = [190, 70, 70, 65, 70, 75, 60, 85, 85];
+  return dbxPdf({rg: {l: 'Tahun ' + th + ' · SINDI ' + String(D.meta.diambil || '').replace(/:/g, '.')}, res: [
+    {l: 'SPM per layanan', rows: blk(['Layanan', ...KIN_H], T(D.lay), kinRow(kinSum(D.lay))), w},
+    {l: 'SPM per bulan permohonan (gabungan)', rows: blk(['Bulan', ...KIN_H], T(D.bulan), D.bulan.length ? kinRow(kinSum(D.bulan)) : null), w},
+    {l: 'SPM per kode contoh', rows: blk(['Kode contoh', ...KIN_H], T(kode)), w},
+    ...pk.map((t) => ({l: 'Pelanggan per kategori · ' + t, rows: blk(['Kategori pelanggan', 'Pelanggan', 'Sampel', 'Selesai'], D.pel[t]), w: [300, 120, 120, 120]}))]}, 'Kinerja Layanan ' + nm + ' BBSPJPPI', 'Kinerja ' + nm);
+}
+document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-act="kinpull"],[data-act="kinform"],[data-act="kinsave"],[data-act="kinx"]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'kinpull') return kinPull(false);
+  if (a === 'kinform') { S.kinForm = !S.kinForm; render(); return; }
+  if (a === 'kinx') return kinExport(b.dataset.k, b.dataset.f);
+  if (a === 'kinsave') { if (!canWrite()) return; const u = val('kinurl').trim(), up = val('kinurlp').trim(); if (u && !sheetId(u)) { toast('Tautan lembar tidak valid'); return; } await store.setDoc('pengaturan/umum', Object.assign({}, S.umum, {kinUrl: u === KIN0 ? '' : u, kinUrlP: up})); S.kinForm = false; kinPull(false); } });
 function pLay(k) {
   const [, n, u] = LAYK[k], grp = ({uji: 0, kal: 0, pantau: 0, pup: 0, kons: 1, bimtek: 1, opt: 1, aims: 3, jasa: 4, lsp: 4, lpk: 4})[k] != null ? KLAY[({uji: 0, kal: 0, pantau: 0, pup: 0, kons: 1, bimtek: 1, opt: 1, aims: 3, jasa: 4, lsp: 4, lpk: 4})[k]][0] : KLAY[2][0], ym = TODAY.slice(0, 7);
   if (k === 'opt') { const sv = (fn, h, ic, t) => { const P = (S.kons || []).filter((p) => fn(p) && !kmDone(p)), nu = P.filter((p) => !(p.prog || {})[ym]).length; return canMenu(h) ? `<a class="lsvc on" href="#${h}" style="text-decoration:none;color:inherit"><b>${ic} ${t}</b><span class="note" style="margin:2px 0 0">${P.length} proyek berjalan${nu ? ` · <b style="color:#8a6100">${nu} belum update bulan ini</b>` : ''}</span></a>` : ''; }; return `<div class="card"><h2>${esc(n)}</h2><p class="lead">${esc(grp)}</p></div><div class="card"><h2 style="font-size:16px">Submenu</h2><div class="lhub">${sv(kmTpOf, 'm_opt', '⚙️', 'Teknologi proses & mesin')}${sv(kmRbOf, 'r_opt', '📐', 'Rancang bangun & perekayasaan')}</div></div>`; }
+  if (k === 'uji' || k === 'kal') return pKin(k, n, grp);
   if (!u) return `<div class="card"><h2>${esc(n)}</h2><p class="lead">${esc(grp)}</p><div class="empty" style="margin-top:8px"><b>Submenu layanan ini menyusul</b>Belum ada submenu. Nanti di sini muncul menu-menu khusus ${esc(n)}.</div></div>`;
   if (u === 'pup') return `<div class="card"><h2>${esc(n)}</h2><p class="lead">${esc(grp)}</p></div><div class="card"><h2 style="font-size:16px">Submenu</h2><div class="lhub"><a class="lsvc on" href="#u_pup" style="text-decoration:none;color:inherit"><b>🧪 Uji profisiensi</b><span class="note" style="margin:2px 0 0">${SUBT.u.map((x) => x[1]).join(' · ')}${pupNew() ? ` · <b style="color:var(--bad)">${pupNew()} pendaftar baru</b>` : ''}</span></a></div></div>`;
   if (u === 'kons') { const P = S.kons.filter((p) => !kmDone(p) && !kmOpt(p)), nu = P.filter((p) => !(p.prog || {})[ym]).length; return `<div class="card"><h2>${esc(n)}</h2><p class="lead">${esc(grp)}</p></div><div class="card"><h2 style="font-size:16px">Submenu</h2><div class="lhub"><a class="lsvc on" href="#p_kons" style="text-decoration:none;color:inherit"><b>📁 Proyek konsultansi</b><span class="note" style="margin:2px 0 0">${P.length} proyek berjalan${nu ? ` · <b style="color:#8a6100">${nu} belum update bulan ini</b>` : ''}</span></a><div class="lsvc"><b>Submenu lain</b><span class="note" style="margin:2px 0 0">Menyusul</span></div></div></div>`; }
