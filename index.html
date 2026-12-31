@@ -3684,7 +3684,7 @@ function dtCard(rg) {
   const IN3 = `<thead><tr><th style="min-width:190px"></th>${th('Industri')}${th('Non industri')}${th('Jumlah')}</tr></thead>`;
   const one = (lbl, v) => `<thead><tr><th></th>${th(lbl)}</tr></thead><tbody><tr><td></td><td class="n"><b>${f(v)}</b></td></tr></tbody>`;
   return `<details class="card" data-keep="dtcard" open><summary class="dtsum"><h2 style="margin:0;flex:1 1 auto">Data jasa layanan teknis <span class="note" style="font-weight:400">(format Data Layanan Teknis)</span></h2><span class="tag" style="background:var(--mint);color:var(--teal2)">Periode: ${esc(rg.l)}</span><span class="dtcar" aria-hidden="true">▾</span></summary>
-<p class="lead" style="margin-top:8px">Mengikuti susunan file Data Jasa Layanan Teknis BBSPJPPI. Dihitung otomatis dari menu layanan: <b>sertifikasi</b> (sertifikat/laporan dan hasil surveilen dari tab Penerbitan menurut tanggal terbit, volume kegiatan dari jadwal final yang sudah terlaksana), <b>verifikasi</b> (Hasil terbit jadwal TKDN, B2, IKM dan GRK), <b>halal</b> (Daftar klien LPH yang lulus sidang), <b>bimtek</b> (Jadwal Bimtek dan daftar pesertanya), <b>uji profisiensi</b> (peserta per paket dan Final report di menu Uji profisiensi), <b>konsultansi, teknologi proses & mesin, serta rancang bangun & perekayasaan</b> (menu proyek masing-masing, bila proyeknya sudah dicatat). Layanan lain${konsA ? '' : ', konsultansi'}${tpmA ? '' : ', teknologi proses & mesin'}${rbpiA ? '' : ', rancang bangun & perekayasaan'} dari <b>Isian angka manual</b>${dLast ? ` (data s.d. <b>${dd(dLast)} ${dLast.slice(0, 4)}</b>)` : ''}. Angka periode = data akumulatif terakhir dalam periode dikurangi data sebelum periode.${kasar ? ' <b>Sebelum 13 November 2026 data sertifikasi hanya tersedia per bulan, jadi periode dibulatkan ke bulan penuh.</b>' : ''}</p>
+<p class="lead" style="margin-top:8px">Mengikuti susunan file Data Jasa Layanan Teknis BBSPJPPI. Dihitung otomatis dari menu layanan: ${kinSrc()}<b>sertifikasi</b> (sertifikat/laporan dan hasil surveilen dari tab Penerbitan menurut tanggal terbit, volume kegiatan dari jadwal final yang sudah terlaksana), <b>verifikasi</b> (Hasil terbit jadwal TKDN, B2, IKM dan GRK), <b>halal</b> (Daftar klien LPH yang lulus sidang), <b>bimtek</b> (Jadwal Bimtek dan daftar pesertanya), <b>uji profisiensi</b> (peserta per paket dan Final report di menu Uji profisiensi), <b>konsultansi, teknologi proses & mesin, serta rancang bangun & perekayasaan</b> (menu proyek masing-masing, bila proyeknya sudah dicatat). Layanan lain${konsA ? '' : ', konsultansi'}${tpmA ? '' : ', teknologi proses & mesin'}${rbpiA ? '' : ', rancang bangun & perekayasaan'} dari <b>Isian angka manual</b>${dLast ? ` (data s.d. <b>${dd(dLast)} ${dLast.slice(0, 4)}</b>)` : ''}. Angka periode = data akumulatif terakhir dalam periode dikurangi data sebelum periode.${kasar ? ' <b>Sebelum 13 November 2026 data sertifikasi hanya tersedia per bulan, jadi periode dibulatkan ke bulan penuh.</b>' : ''}</p>
 <div class="dtgrid">
 ${sec(1, 'Layanan Pengujian', IN3 + '<tbody>' + tr3('a. Jumlah pelanggan', dl('pgPi', 'pgPn')) + tr3('b. Jumlah sampel uji (LHU)', dl('pgLi', 'pgLn')) + '</tbody>')}
 ${sec(2, 'Layanan Kalibrasi', IN3 + '<tbody>' + tr3('a. Jumlah pelanggan', dl('klPi', 'klPn')) + tr3('b. Jumlah alat (LHU)', dl('klAi', 'klAn')) + '</tbody>')}
@@ -3929,7 +3929,7 @@ function ikTable(kind, yr) {
       } else if (y26 && m === 10) v = base[r][10];
       row.push({v, a, man: mv != null});
     }
-    return {nm, sat: IKSAT[r], row, auto: !!auto || (r === 10 && pupIkOn(kind, yr)) || ((r === 5 || r === 6 || r === 7) && kmIkOn(r, yr))};
+    return {nm, sat: IKSAT[r], row, auto: !!auto || ((r === 0 || r === 1) && kinOnYr(yr)) || (r === 10 && pupIkOn(kind, yr)) || ((r === 5 || r === 6 || r === 7) && kmIkOn(r, yr))};
   });
 }
 /* konsultansi (baris 6) dan RBPI (baris 8) otomatis dari menu proyek: IK3 = perusahaan/instansi berbeda, IK5 = jumlah proyek (laporan), sejak tanggal SPK */
@@ -3986,7 +3986,7 @@ ${KLAY.map(([g, L]) => `<div class="card"><h2 style="font-size:16px">${esc(g)}</
 }
 /* ===== Kinerja pengujian & kalibrasi dari SINDI (lembar Google "SPM" & "Pelanggan") ===== */
 const KIN0 = 'https://docs.google.com/spreadsheets/d/1LY_aesuK06c56JHUCtCivpKVJQ1JyffNI5Wx4hXttUM/edit';
-const kinUrl = () => (S.umum || {}).kinUrl || KIN0, kinUrlP = () => (S.umum || {}).kinUrlP || '';
+const kinUrl = () => (S.umum || {}).kinUrl || KIN0, kinUrlP = () => (S.umum || {}).kinUrlP || ((S.umum || {}).kinUrl ? '' : KIN0 + '#gid=1089224641');
 const KIN_T = ['RINGKASAN SPM PER LAYANAN', 'SPM PER BULAN PERMOHONAN', 'SPM PER KODE CONTOH'];
 const kinN = (v) => typeof v === 'number' ? Math.round(v) : +String(v ?? '').replace(/[^\d-]/g, '') || 0;
 async function kinRows(url, name) {
@@ -4017,9 +4017,11 @@ async function kinPull(quiet) {
     try { await kinToDlt(o); } catch (e) { console.error(e); }
     if (!quiet) toast('Kinerja diperbarui · data SINDI per ' + (sp.meta.diambil || '-'));
   } catch (e) { err = 'Gagal membaca lembar kinerja SINDI: ' + (e.message || e); if (!quiet) toast('Gagal menarik data kinerja'); }
-  S.kinErr = err; S.kinBusy = false; S.kinLast = Date.now(); render();
+  S.kinErr = err; S.kinBusy = false; S.kinLast = err && !kinD() ? Date.now() - 480000 : Date.now(); render();
 }
 const kinD = () => (S.sindi || []).find((x) => x.id === 'kinerja');
+const kinOnYr = (yr) => { const D = kinD(); return !!(D && String(D.meta.tahun) === String(yr) && kinDltVals(D)); };
+const kinSrc = () => { const D = kinD(); return D && kinDltVals(D) ? `<b>pengujian dan kalibrasi</b> (SINDI, data per ${esc(D.meta.diambil || '-')} WIB, lewat menu Layanan › Pengujian/Kalibrasi), ` : `<b>pengujian dan kalibrasi</b> (menunggu data SINDI${S.kinErr ? ': ' + esc(S.kinErr) : ''}; sementara dari Isian angka manual), `; };
 const kinMaybe = () => { if (!S.kinBusy && (!S.kinLast || Date.now() - S.kinLast > 600000)) { S.kinLast = Date.now(); setTimeout(() => kinPull(true), 50); } };
 function kinDltVals(o) { /* industri = Industri + BUMN/BUMD; non industri = sisanya; jumlah sampel = LHU */
   const P = o.pel || {}, sec = (re) => P[Object.keys(P).find((t) => re.test(t) && !/ dan /i.test(t))] || null, pu = sec(/pengujian/i), ka = sec(/kalibrasi/i); if (!pu || !ka) return null;
@@ -8611,7 +8613,7 @@ function render() {
   try { sindiApply(); } catch (e) { console.error(e); }
   try { pjSindiCek(); } catch (e) { console.error(e); }
   const v = cur();
-  try { if (canWrite() && /^(dlt|dashboard|dashpji|beranda)$/.test(v)) kinMaybe(); } catch (e) { console.error(e); }
+  try { if (canWrite() && store.mode !== 'memuat') kinMaybe(); } catch (e) { console.error(e); }
   const ae = document.activeElement, aid = ae && ae.id, sel = aid && ae.selectionStart;
   lastAlerts = alerts();
   $('nav').innerHTML = NAV.map(([g, it]) => { const vis = it.filter(([k]) => canMenu(k)); if (!vis.length) return ''; const gf = g && grpFold(g) && !document.documentElement.classList.contains('navmini') && !vis.some(([k]) => k === v || inSvc(v, k) || (isSub(v) && subPar(v) === k)); return (g ? `<button type="button" class="grp" data-grp="${esc(g)}" aria-expanded="${!gf}">${g}<span class="gcar">${gf ? '▸' : '▾'}</span></button>` : '<div style="height:6px"></div>') + (gf ? '' : it.filter(([k]) => canMenu(k) && (!isSub(k) || inSvc(v, subPar(k))) && !(/^l_/.test(k) && layFold() && !inSvc(v, k))).map(([k, t, i]) => `<a href="#${k}" title="${esc(String(t).replace(/<[^>]+>/g, ''))}" class="${k === v && !isSub(k) ? 'on' : ''}${isSub(k) ? ' sub' + (k === v ? ' par' : '') : ''}${/^l_/.test(k) && isSub(v) && subPar(v) === k ? ' par' : ''}">${ic(i)}<span>${t}</span>${k === 'surat' ? `<span class="car fold" data-fold="surat" role="button" aria-label="${navFold(k) ? 'Buka' : 'Lipat'} submenu ${t}" aria-expanded="${!navFold(k)}">${navFold(k) ? '▸' : '▾'}</span>` : ''}${isSub(k) ? `<span class="car fold" data-fold="${k}" role="button" aria-label="${navFold(k) ? 'Buka' : 'Lipat'} submenu ${t}" aria-expanded="${!navFold(k)}">${navFold(k) ? '▸' : '▾'}</span>` : ''}${/^l_/.test(k) && (LAYK[k.slice(2)] || [])[2] ? `<span class="car">${inSvc(v, k) ? '▾' : '▸'}</span>` : ''}${k === 'kegiatan' ? `<span class="car fold" data-fold="__lay" role="button" aria-label="${layFold() ? 'Tampilkan' : 'Lipat'} daftar layanan" aria-expanded="${!layFold()}">${layFold() ? '▸' : '▾'}</span>` : ''}${k === 'dashpji' && lastAlerts.length ? `<span class="cnt">${lastAlerts.length}</span>` : ''}${k === 'kampanye' && S.sel.size ? `<span class="cnt">${S.sel.size}</span>` : ''}</a>${k === 'surat' && !navFold(k) ? xsNav(v) : ''}${isSub(k) && !navFold(k) ? subTabs(k).map(([tk, tl, ti]) => { const nh = k[0] === 'j' && tk === 'hasil' ? jHasilN(k.slice(2)) : k === 'k_sert' && tk === 'berakhir' ? S.klien.filter((x) => klStat(x)[0] === 'soon').length : k === 'h_halal' && tk === 'lengkapi' ? lphPending().length : k === 'u_pup' && tk === 'konf' ? pupNew() : k === 'u_pup' && tk === 'timeline' ? pupRemind().length : k === 'b_sert' && tk === 'upload' ? bpPend() : 0; return `<a href="#${k}" class="sub2${v === k && subCur(k) === tk ? ' on' : ''}" ${k[0] === 'j' ? 'data-act="jtab"' : `data-act="svtab" data-p="${k}"`} data-k="${tk}">${ic(ti)}<span>${tl}</span>${nh ? `<span class="cnt">${nh}</span>` : ''}</a>`; }).join('') : ''}`).join('')); }).join('');
